@@ -123,6 +123,17 @@ tr:last-child td{border-bottom:none}
 .rlist .rb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--run),#ffb03a)}
 .rlist .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .note{margin:12px 0 0;color:var(--muted);font-size:.88rem}
+/* placar geral: notas de cada área */
+.gtab{margin-top:18px}.gtab h3{font-family:var(--display);font-size:1.15rem;margin:0 0 4px}.gtab>p{margin:0 0 10px;color:var(--muted);font-size:.9rem}
+.gtab table{min-width:720px}.gtab th,.gtab td{padding:8px 8px}.gtab th.ar{font-size:.72rem}
+.gtab td.nt{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;min-width:44px}
+.gtab td.nt small{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
+.gtab td.gg{font-family:var(--display);font-size:1.15rem;font-weight:800;text-align:center}
+.gtab th.ar{text-align:center;white-space:nowrap}
+.pod .det{display:block;max-width:100%;font-size:.7rem;color:var(--muted);font-weight:600;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+.rlist .det{display:block;font-size:.72rem;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod{min-width:0}
+.telao .det{display:none!important}
 /* tabela ordenável */
 th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
 th button:focus-visible{outline:3px solid var(--run);outline-offset:2px;border-radius:4px}
@@ -369,10 +380,27 @@ function stat(a){const pg=a.progresso||{},r=pg.robo||{},ac=pg.academia||{},lj=pg
 function energiaDe(S){if(!turma||!turma.foco||!S.fo||String(S.fo.id)!=String(turma.foco_em))return null;const g=BIPV.FOCO_AULA*Math.max(0,S.concl-(+S.fo.base||0))+(+S.fo.bonus||0),x=+S.fo.gasto||0,v=+S.fo.volta||0;return {g,x,v,tem:g-x+v}}
 const av=S=>`<span class="bipav" aria-hidden="true">${BIPV.face2d(S.look)}</span>`;
 const pl=(n,um,varios)=>`${nf(n)} ${n==1?um:varios}`;
-let SS=[],tab=ls.get("bipsite-prof-tab")||"rank",crit=ls.get("bipsite-prof-crit")||"ativ",sortK=["apelido",1];
+let SS=[],tab=ls.get("bipsite-prof-tab")||"rank",crit=ls.get("bipsite-prof-crit")||"geral",sortK=["apelido",1];
 
 /* ---- ranking ---- */
+/* ---- PLACAR GERAL: junta a plataforma inteira ----
+   7 áreas (Robô, Academia, Runner, Snake, Defesa, Bomber, Space). Em cada área o 1º da turma ganha nota 100 e os outros
+   ganham nota pela posição: com m alunos pontuando, o 2º tem 100·(m−1)/m, o 3º 100·(m−2)/m… Quem nunca jogou a área fica com 0.
+   A pontuação geral é a MÉDIA das 7 notas: para ficar no topo é preciso ir bem em tudo, não só em um jogo.
+   Usar a posição (e não os pontos) deixa justo comparar jogos com escalas muito diferentes (pontos, vagões, ondas, km…). */
+const AREAS=[{k:"robo",ic:"🤖",n:"Robô",c:["est"]},{k:"acad",ic:"📚",n:"Academia",c:["aulas"]},{k:"run",ic:"🏃",n:"Runner",c:["run","run2"]},
+ {k:"snake",ic:"🐍",n:"Snake",c:["snake"]},{k:"defesa",ic:"🛡️",n:"Defesa",c:["defesa"]},{k:"bomber",ic:"💣",n:"Bomber",c:["bomber"]},{k:"space",ic:"🚀",n:"Space",c:["space"]}];
+function calcGeral(){for(const S of SS){S.notas={};S.posA={}}
+ for(const A of AREAS)for(const ck of A.c){const c=CRIT[ck],P=SS.filter(S=>c.v(S)>0).sort((x,y)=>c.v(y)-c.v(x)||c.tie(y)-c.tie(x)),m=P.length;
+  P.forEach((S,i)=>{const ant=P[i-1],pos=ant&&c.v(S)==c.v(ant)&&c.tie(S)==c.tie(ant)?ant.__p:i+1;S.__p=pos;const n=100*(m-pos+1)/m;
+   if(!(S.notas[A.k]>=n)){S.notas[A.k]=n;S.posA[A.k]=pos}})}
+ for(const S of SS){const v=AREAS.map(A=>S.notas[A.k]||0);S.jogos=v.filter(x=>x>0).length;S.geral=v.reduce((a,b)=>a+b,0)/AREAS.length;
+  S.top=AREAS.filter(A=>S.posA[A.k]==1).map(A=>A.ic).join("")}}
+const nota=x=>Math.round(x||0);
 const CRIT={
+ geral:{n:"⭐ Geral",v:S=>S.geral||0,tie:S=>(S.jogos||0)*1e7+S.ganhos,fmt:S=>`${nota(S.geral)} pontos · ${S.jogos} de ${AREAS.length} áreas`,
+  det:S=>AREAS.map(A=>`${A.ic}${nota(S.notas[A.k])}`).join(" "),
+  note:"Pontuação geral (0 a 100) = média das notas nas 7 áreas: Robô Programador, Academia, Bip Runner, Bip Snake, Bip Defesa, Bip Bomber e Bip Space. Em cada área, o 1º da turma ganha 100 e os outros ganham nota pela posição; quem ainda não jogou a área fica com 0 nela. Por isso só chega ao topo quem vai bem em tudo. Empate: quem jogou mais áreas."},
  ativ:{n:"Atividades",v:S=>S.ativ,tie:S=>S.est,fmt:S=>pl(S.ativ,"atividade","atividades"),note:"Atividades = fases do Robô Programador + aulas da Academia concluídas. Empate: quem tem mais estrelas."},
  coins:{n:"Bipcoins ganhos",v:S=>S.ganhos-BIPV.BONUS,tie:S=>S.ativ,fmt:S=>`${nf(S.ganhos)} ${COIN}`,note:"Conta tudo o que o aluno já ganhou, e não o saldo: gastar na loja não faz ninguém cair no ranking."},
  est:{n:"Estrelas",v:S=>S.est,tie:S=>S.fases,fmt:S=>`${nf(S.est)} ★`,note:"Estrelas do Robô Programador: até 3 por fase."},
@@ -388,16 +416,21 @@ function ranking(c){const R=SS.slice().sort((x,y)=>c.v(y)-c.v(x)||c.tie(y)-c.tie
 function rankHTML(c,max){const R=ranking(c),top=R.filter(S=>c.v(S)>0),zero=R.filter(S=>c.v(S)<=0);
  if(!top.length)return '<p class="empty">Ninguém pontuou ainda. Assim que os alunos jogarem, o ranking aparece aqui.</p>';
  const best=c.v(top[0])||1,lim=max||top.length;
- const pod=[top[1],top[0],top[2]].map((S,i)=>S?`<div class="pod p${[2,1,3][i]}">${av(S)}<b>${esc(S.a.apelido)}</b><span class="val">${c.fmt(S)}</span><div class="step">${S.pos}º</div></div>`:"<div></div>").join("");
- const rest=top.slice(3,lim).map(S=>`<li><span class="pos">${S.pos}º</span><span class="nm">${av(S)}<span>${esc(S.a.apelido)}</span></span><span class="rb"><i style="width:${c.v(S)/best*100}%"></i></span><span class="v">${c.fmt(S)}</span></li>`).join("");
+ const pod=[top[1],top[0],top[2]].map((S,i)=>S?`<div class="pod p${[2,1,3][i]}">${av(S)}<b>${esc(S.a.apelido)}</b><span class="val">${c.fmt(S)}</span>${c.det?`<span class="det" title="Nota em cada área">${c.det(S)}</span>`:""}<div class="step">${S.pos}º</div></div>`:"<div></div>").join("");
+ const rest=top.slice(3,lim).map(S=>`<li><span class="pos">${S.pos}º</span><span class="nm">${av(S)}<span>${esc(S.a.apelido)}${c.det?`<span class="det">${c.det(S)}</span>`:""}</span></span><span class="rb"><i style="width:${c.v(S)/best*100}%"></i></span><span class="v">${c.fmt(S)}</span></li>`).join("");
  return `<div class="podium">${pod}</div>${rest?`<ol class="rlist">${rest}</ol>`:""}`+(!max&&zero.length?`<p class="note">Ainda sem pontos aqui: ${zero.map(S=>esc(S.a.apelido)).join(", ")}.</p>`:"")}
 function segHTML(){return Object.entries(CRIT).map(([k,c])=>`<button data-crit="${k}" aria-pressed="${k==crit}">${c.n}</button>`).join("")}
-function drawRank(){const c=CRIT[crit];$("crit").innerHTML=segHTML();$("rankBox").innerHTML=rankHTML(c);$("rankNote").textContent=c.note;
+function geralHTML(){const R=ranking(CRIT.geral).filter(S=>S.geral>0);if(!R.length)return"";
+ const cel=(S,A)=>{const n=S.notas[A.k];return n?`<td class="nt" style="background:rgba(123,92,255,${(.06+n/100*.32).toFixed(2)})">${nota(n)}<small>${S.posA[A.k]}º</small></td>`:'<td class="nt"><small>—</small></td>'};
+ return `<div class="gtab"><h3>Como cada um somou</h3><p>Nota de 0 a 100 em cada área (embaixo, a posição na turma). A pontuação geral é a média das 7 notas.</p>
+ <div class="tbl"><table><thead><tr><th>#</th><th>Aluno</th><th class="ar">⭐ Geral</th>${AREAS.map(A=>`<th class="ar" title="${A.n}">${A.ic} ${A.n}</th>`).join("")}</tr></thead>
+ <tbody>${R.map(S=>`<tr><td>${S.pos}º</td><td>${esc(S.a.apelido)}${S.top?` <span title="1º lugar nestas áreas">${S.top}</span>`:""}</td><td class="gg">${nota(S.geral)}</td>${AREAS.map(A=>cel(S,A)).join("")}</tr>`).join("")}</tbody></table></div></div>`}
+function drawRank(){const c=CRIT[crit];$("crit").innerHTML=segHTML();$("rankBox").innerHTML=rankHTML(c)+(crit=="geral"?geralHTML():"");$("rankNote").textContent=c.note;
  $("rankHint").textContent=SS.length?"No telão aparecem só os 10 primeiros.":""}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-crit]");if(!b)return;crit=b.dataset.crit;ls.set("bipsite-prof-crit",crit);drawRank();if(!$("telao").hidden)drawTelao()});
 
 /* ---- telão (para projetar na sala) ---- */
-function drawTelao(){const c=CRIT[crit];$("telao").innerHTML=`<div class="in"><div class="th"><h2 id="telTitle">🏆 Ranking da turma<small>${esc(turma.nome)} · ${esc(c.n)}</small></h2>
+function drawTelao(){const c=CRIT[crit];$("telao").innerHTML=`<div class="in"><div class="th"><h2 id="telTitle">🏆 ${crit=="geral"?"Placar geral":"Ranking da turma"}<small>${esc(turma.nome)} · ${crit=="geral"?"todos os jogos e aulas":esc(c.n)}</small></h2>
  <div class="seg" role="group" aria-label="Ordenar o ranking por" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)">${segHTML()}</div><button class="btn" id="telX">✕ Fechar</button></div>${rankHTML(c,10)}</div>`;
  $("telX").onclick=closeTelao}
 function openTelao(){drawTelao();$("telao").hidden=false;document.body.style.overflow="hidden";const t=$("telao");try{t.requestFullscreen&&t.requestFullscreen().catch(()=>{})}catch(e){}$("telX").focus()}
@@ -407,9 +440,9 @@ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement
 $("bTelao").onclick=openTelao;
 
 /* ---- planilha (abre no Excel e no Google Planilhas) ---- */
-$("bCsv").onclick=()=>{const R=ranking(CRIT.ativ),q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const L=[["Posição","Apelido","Fases do Robô","Estrelas","Aulas da Academia","Atividades","Recorde no Bip Runner","Corridas no Bip Runner","Recorde no Bip Snake (vagões)","Partidas no Bip Snake","Bip Defesa: onda alcançada","Bip Defesa: pontos","Partidas no Bip Defesa","Bip Bomber: arenas vencidas","Bip Bomber: pontos","Bip Bomber: estrelas","Partidas no Bip Bomber","Bip Space: altitude máxima","Bip Space: até onde chegou","Decolagens no Bip Space","Bipcoins ganhos","Bipcoins gastos","Saldo de Bipcoins","Itens comprados","Último acesso"],
-  ...R.map(S=>[S.pos,S.a.apelido,S.fases,S.est,S.aulas,S.ativ,S.run,S.runs,S.snake,S.sruns,S.dfx.onda,S.dfx.pts,S.druns,S.bfx.arena,S.bfx.pts,S.best_,S.bruns,S.space?BIPV.spaceFmt(S.space):"",S.space?BIPV.spaceZona(S.space):"",S.xruns,S.ganhos,S.gastos,S.saldo,S.itens,S.a.ultimo_acesso?new Date(S.a.ultimo_acesso).toLocaleString("pt-BR"):"nunca"])].map(r=>r.map(q).join(";"));
+$("bCsv").onclick=()=>{const RG=new Map(ranking(CRIT.geral).map(S=>[S,S.pos])),R=ranking(CRIT.ativ),q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const L=[["Posição","Apelido","Pontuação geral (0-100)","Posição no placar geral",...AREAS.map(A=>"Nota "+A.n),"Fases do Robô","Estrelas","Aulas da Academia","Atividades","Recorde no Bip Runner","Corridas no Bip Runner","Recorde no Bip Snake (vagões)","Partidas no Bip Snake","Bip Defesa: onda alcançada","Bip Defesa: pontos","Partidas no Bip Defesa","Bip Bomber: arenas vencidas","Bip Bomber: pontos","Bip Bomber: estrelas","Partidas no Bip Bomber","Bip Space: altitude máxima","Bip Space: até onde chegou","Decolagens no Bip Space","Bipcoins ganhos","Bipcoins gastos","Saldo de Bipcoins","Itens comprados","Último acesso"],
+  ...R.map(S=>[S.pos,S.a.apelido,nota(S.geral),RG.get(S),...AREAS.map(A=>nota(S.notas[A.k])),S.fases,S.est,S.aulas,S.ativ,S.run,S.runs,S.snake,S.sruns,S.dfx.onda,S.dfx.pts,S.druns,S.bfx.arena,S.bfx.pts,S.best_,S.bruns,S.space?BIPV.spaceFmt(S.space):"",S.space?BIPV.spaceZona(S.space):"",S.xruns,S.ganhos,S.gastos,S.saldo,S.itens,S.a.ultimo_acesso?new Date(S.a.ultimo_acesso).toLocaleString("pt-BR"):"nunca"])].map(r=>r.map(q).join(";"));
  const u=URL.createObjectURL(new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
  a.href=u;a.download=`mundo-do-bip_${turma.nome.replace(/[^\p{L}\p{N}]+/gu,"-")}_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 
@@ -501,7 +534,7 @@ function drawTempo(){const J=BIPV.JOGOS,n=SS.length;
  $("tabTempo").innerHTML=head+leg+call+`<div class="tbl"><table class="tt"><thead><tr><th>Aluno</th><th>Total</th><th>Divisão</th>${J.map(g=>`<th title="${BIPV.NOME_JOGO[g]} (min)">${BIPV.NOME_JOGO[g].replace("Bip ","").replace(" Programador","").replace(" do Bip","")}</th>`).join("")}<th>Menos jogado</th>${FO?'<th title="Modo foco: energia que o aluno tem agora (ganhou com aulas − gastou em partidas)">⚡ Energia</th>':""}<th>Descansando</th></tr></thead>
   <tbody>${rows}</tbody><tfoot><tr><td><b>Turma</b></td><td class="nw"><b>${nf(mins(T))}</b> min</td><td>${bar(tot)}</td>${J.map(g=>`<td><b>${nf(mins(tot[g]))}</b></td>`).join("")}<td></td>${FO?"<td></td>":""}<td></td></tr></tfoot></table></div>`}
 
-function drawAlunos(){SS=alunos.map(stat);const n=SS.length,ativos=SS.filter(S=>S.dias<7).length,tot=k=>SS.reduce((s,S)=>s+S[k],0);
+function drawAlunos(){SS=alunos.map(stat);calcGeral();const n=SS.length,ativos=SS.filter(S=>S.dias<7).length,tot=k=>SS.reduce((s,S)=>s+S[k],0);
  $("nAlunos").textContent=pl(n,"aluno","alunos");
  $("stats").innerHTML=[[nf(n),`aluno${n==1?"":"s"} · ${ativos} jogaram nos últimos 7 dias`],[nf(tot("ativ")),"atividades concluídas pela turma"],
   [n?nf(Math.round(tot("ativ")/n)):0,`atividades por aluno, em média (${n?Math.round(tot("fases")/n):0} fases e ${n?Math.round(tot("aulas")/n):0} aulas)`],

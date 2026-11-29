@@ -45,7 +45,7 @@ async def main():
                 if jogo=='loja' and not itens:continue
                 db(f"insert into progresso(aluno_id,jogo,dados) values('{aid}','{jogo}','{json.dumps(d)}'::jsonb)")
         await P.click('#bReload');await P.wait_for_timeout(800)
-        t=await P.inner_text('#rankBox')
+        await P.click('[data-crit="ativ"]');t=await P.inner_text('#rankBox')
         check('pódio com Ana7 em 1º (mais atividades)','Ana7' in t and '1º' in t and t.index('Ana7')<t.index('Lia') if 'Lia' in t else False,t[:200])
         check('quem não jogou aparece como "sem pontos"','Ainda sem pontos aqui: Lucas, Rafa' in await P.inner_text('#tabRank'),await P.inner_text('#tabRank'))
         await P.screenshot(path=OUT+'p-ranking.png',full_page=True)
