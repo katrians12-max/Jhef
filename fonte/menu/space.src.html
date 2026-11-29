@@ -197,7 +197,7 @@ function contaAS(){let t,c;if(Math.random()<.5){const a=ri(11,59),b=ri(3,29);c=a
 const conta=()=>trilha=="as"?contaAS():contaTab();
 
 /* ---------- 3D ---------- */
-let R,scene,cam,sun,BIP,rocket,flame=[],fLight,deco=[],clouds=[],meteors=[],lines,linePos,earth,earthGlow,ground,stars,smoke=[],fx=[];
+let R,scene,cam,sun,BIP,rocket,fogo=null,fLight,brasa=null,deco=[],clouds=[],meteors=[],lines,linePos,earth,earthGlow,ground,stars,smoke=[],fx=[];
 const K=1.1;   // unidades 3D por unidade de Lp(p)
 function tex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);return t}
 const glowTex=()=>BIPV.glowTex();
@@ -261,10 +261,11 @@ function init(){
  /* planetas */
  planeta("lua",900,4.5,-12,-24);planeta("marte",1600,6,13,-30);planeta("jupiter",3000,16,-24,-55);planeta("saturno",5000,12,22,-50);planeta("urano",8000,8,-16,-40);planeta("netuno",12000,8,15,-40);
  /* riscos de velocidade */
- {const n=80;linePos=new Float32Array(n*6);for(let i=0;i<n;i++)novaLinha(i,rnd(-20,20));const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(linePos,3));
-  lines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));scene.add(lines)}
+ {const n=130;linePos=new Float32Array(n*6);for(let i=0;i<n;i++)novaLinha(i,rnd(-20,20));const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(linePos,3));
+  const cor=new Float32Array(n*6);for(let i=0;i<n;i++)cor.set([1,1,1,0,0,0],i*6);g.setAttribute("color",new THREE.BufferAttribute(cor,3));
+  lines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(lines)}
  /* foguete com o Bip */
- rocket=fazFoguete();scene.add(rocket);
+ rocket=fazFoguete();scene.add(rocket);brasa=fazBrasas();fazPos();
  addEventListener("resize",size);size();return true}
 function novaLinha(i,y){const x=rnd(-14,14),z=rnd(-12,4);if(Math.abs(x)<1.6&&z>-2)return novaLinha(i,y);linePos.set([x,y,z,x,y+1,z],i*6)}
 function rotulo(txt,cor){const t=tex(512,96,(c,w,h)=>{c.font='800 40px "Baloo 2",system-ui,sans-serif';c.textAlign="center";c.textBaseline="middle";c.lineWidth=8;c.strokeStyle="rgba(0,0,0,.55)";c.strokeText(txt,w/2,h/2);c.fillStyle=cor;c.fillText(txt,w/2,h/2)});
@@ -313,11 +314,81 @@ function fazFoguete(){const G=new THREE.Group(),inner=new THREE.Group();G.add(in
  BIP=BIPV.buildBody();BIPV.dress(BIP,LOOK);BIP.g.children.filter(o=>o.isMesh&&o.geometry.type=="CircleGeometry").forEach(o=>o.visible=false);
  BIP.g.scale.setScalar(.52);BIP.g.position.set(0,2.45,0);inner.add(BIP.g);BIP.glow.intensity=.3;
  // chama
- for(let i=0;i<4;i++){const s=glow([0xfff2c0,0xffb02e,0xff6a2b,0xff3b5c][i],.95,1,1);s.userData.k=i;inner.add(s);flame.push(s)}
+ fogo=fazFogo(inner);
  fLight=new THREE.PointLight(0xff9a3c,2,10);fLight.position.y=-.8;inner.add(fLight);
  G.userData.inner=inner;return G}
 
-function size(){if(!R)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,w*h>1.3e6?1.25:1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?66:52;cam.updateProjectionMatrix()}
+
+/* ---------- FOGO DO FOGUETE ----------
+   Feito como nos jogos (pesquisa: Kerbal Space Program, breakdowns de VFX estilizado):
+   1) pluma = malha em cone com shader: ruído que rola para baixo, gradiente branco→laranja→vermelho,
+      bordas e cauda "corroídas" pelo ruído, diamantes de choque perto do chão e pluma que se abre no vácuo;
+   2) núcleo branco-azulado (mistura aditiva = brilha);  3) brilho no bocal;  4) faíscas (partículas leves);
+   5) luz que pisca.  Tudo fica mais forte quanto mais combustível; no turbo vira azul. */
+const GLSL_RUIDO=`float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*rn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}`;
+const FOGO_VS=`uniform float uT,uVac,uCore;varying float vT;varying vec3 vN,vV;varying vec2 vUv;
+${GLSL_RUIDO}
+void main(){vUv=uv;float t=1.-uv.y;vT=t;vec3 p=position;
+ p.xz*=1.+t*(.25+uVac*1.4)*(1.-uCore*.7);
+ float tb=(rn(vec2(uv.x*6.,t*4.-uT*3.))-.5)*t*.3*(1.-uCore*.6);p.xz+=normalize(p.xz+1e-4)*tb;
+ vec4 mv=modelViewMatrix*vec4(p,1.);vV=normalize(-mv.xyz);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
+const FOGO_FS=`uniform float uT,uThr,uVac,uCore,uTurbo,uA;varying float vT;varying vec3 vN,vV;varying vec2 vUv;
+${GLSL_RUIDO}
+void main(){float t=vT;
+ float meio=pow(abs(dot(normalize(vN),normalize(vV))),uCore>.5?1.8:.8);
+ float f=fbm(vec2(vUv.x*5.+uT*.3,t*3.2-uT*5.5));
+ float corpo=pow(1.-t,1.15);
+ float a=smoothstep(.02,.38,corpo*1.2+(f-.5)*.85*t-t*.06)*meio*smoothstep(0.,.04,t);
+ float dia=pow(max(0.,sin(t*24.-1.)),8.)*(1.-uVac)*smoothstep(.04,.14,t)*(1.-smoothstep(.3,.55,t))*uThr*(1.-uTurbo);
+ vec3 c1=mix(vec3(1.,.96,.8),vec3(.88,.97,1.),uTurbo),c2=mix(vec3(1.,.58,.1),vec3(.3,.85,1.),uTurbo),c3=mix(vec3(.92,.16,.1),vec3(.25,.3,1.),uTurbo);
+ vec3 col=mix(c1,c2,smoothstep(.02,.28,t));col=mix(col,c3,smoothstep(.3,.85,t));
+ if(uCore>.5)col=mix(vec3(1.),mix(vec3(1.,.85,.55),vec3(.6,.85,1.),uTurbo),smoothstep(0.,1.,t));
+ col=col*(1.05+f*.5)+vec3(1.,.95,.8)*dia*1.4;
+ gl_FragColor=vec4(col,clamp((a+dia*.6)*uA,0.,1.));}`;
+function fazFogo(inner){
+ const mk=(rTop,core)=>{const g=new THREE.CylinderGeometry(rTop,rTop,1,24,20,true);g.translate(0,-.5,0);
+  const m=new THREE.ShaderMaterial({vertexShader:FOGO_VS,fragmentShader:FOGO_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+   blending:core?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{uT:{value:0},uThr:{value:1},uVac:{value:0},uCore:{value:core?1:0},uTurbo:{value:0},uA:{value:1}}});
+  const o=new THREE.Mesh(g,m);o.position.y=-.06;o.renderOrder=core?3:2;o.frustumCulled=false;inner.add(o);return o};
+ const pluma=mk(.42,0),nucleo=mk(.24,1),bocal=glow(0xffc46b,.9,1.6,1.1);bocal.position.y=-.12;bocal.renderOrder=4;inner.add(bocal);
+ return {pluma,nucleo,bocal,L:0}}
+/* faíscas: um único objeto com 140 pontos (barato até em celular fraco) */
+function fazBrasas(){const N=140,pos=new Float32Array(N*3),vida=new Float32Array(N),tam=new Float32Array(N),P=[];
+ for(let i=0;i<N;i++){P.push({x:0,y:-99,z:0,vx:0,vy:0,vz:0,t:1,d:1});vida[i]=1}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("aVida",new THREE.BufferAttribute(vida,1));g.setAttribute("aTam",new THREE.BufferAttribute(tam,1));
+ const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTurbo:{value:0},uPx:{value:300}},
+  vertexShader:`attribute float aVida,aTam;varying float vV;uniform float uPx;void main(){vV=aVida;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aTam*(1.-aVida*.6)*uPx/max(.1,-mv.z);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying float vV;uniform float uTurbo;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.0,length(d))*(1.-vV);
+   vec3 c=mix(mix(vec3(1.,.95,.7),vec3(1.,.5,.1),smoothstep(0.,.5,vV)),vec3(.8,.15,.05),smoothstep(.5,1.,vV));c=mix(c,vec3(.55,.9,1.),uTurbo);gl_FragColor=vec4(c,a);}`});
+ const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=5;scene.add(o);return {o,P,pos,vida,tam,i:0,acc:0}}
+const _bico=new THREE.Vector3(),_dir=new THREE.Vector3();
+function brasas(dt,forca,desce,turbo){const B=brasa;B.acc+=dt*forca*90;const inner=rocket.userData.inner;
+ inner.localToWorld(_bico.set(0,-.25,0));_dir.set(0,-1,0).applyQuaternion(inner.getWorldQuaternion(new THREE.Quaternion()));
+ while(B.acc>=1){B.acc--;const qi=B.i,q=B.P[qi];B.i=(B.i+1)%B.P.length;const sp=rnd(5,10)*(.6+forca*.5);
+  q.x=_bico.x+rnd(-.18,.18);q.y=_bico.y;q.z=_bico.z+rnd(-.18,.18);q.vx=_dir.x*sp+rnd(-1.6,1.6);q.vy=_dir.y*sp;q.vz=_dir.z*sp+rnd(-1.6,1.6);q.t=0;q.d=rnd(.25,.6);B.tam[qi]=rnd(.08,.2)}
+ for(let i=0;i<B.P.length;i++){const q=B.P[i];if(q.t<q.d){q.t+=dt;q.x+=q.vx*dt;q.y+=(q.vy-desce)*dt;q.z+=q.vz*dt;q.vx*=.96;q.vz*=.96}
+  B.pos[i*3]=q.x;B.pos[i*3+1]=q.t<q.d?q.y:-999;B.pos[i*3+2]=q.z;B.vida[i]=Math.min(1,q.t/q.d)}
+ B.o.geometry.attributes.position.needsUpdate=true;B.o.geometry.attributes.aVida.needsUpdate=true;B.o.geometry.attributes.aTam.needsUpdate=true;B.o.material.uniforms.uTurbo.value=turbo}
+
+/* ---------- SENSAÇÃO DE VELOCIDADE ----------
+   (pesquisa: jogos de corrida, Mass Effect, Unreal) campo de visão que abre com a velocidade, borrão radial
+   (o mundo borra para fora, o foguete fica nítido), traços de velocidade, tremor de câmera e um "soco" no turbo.
+   O borrão é um passe de pós-processamento leve (8 amostras); se o aparelho ficar lento, ele desliga sozinho. */
+let RT=null,PS=null,PC=null,PQ=null,blurOn=true,lento=0;
+function fazPos(){try{const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat};
+  RT=R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(4,4,o):new THREE.WebGLRenderTarget(4,4,o);if(RT.samples!==undefined)RT.samples=4;
+  PS=new THREE.Scene();PC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  PQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tD:{value:RT.texture},uC:{value:new THREE.Vector2(.5,.5)},uS:{value:0},uAsp:{value:1}},
+   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+   fragmentShader:`uniform sampler2D tD;uniform vec2 uC;uniform float uS,uAsp;varying vec2 vUv;
+    void main(){vec2 d=vUv-uC;float r=length(vec2(d.x*uAsp,d.y));float k=uS*smoothstep(.12,.7,r);vec4 c=vec4(0.);
+     for(int i=0;i<8;i++){c+=texture2D(tD,vUv-d*k*.16*float(i)/7.);}c/=8.;
+     c.rgb*=1.-uS*.35*smoothstep(.5,1.1,r);gl_FragColor=c;}`}));PS.add(PQ)}catch(e){blurOn=false}}
+function size(){if(!R)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,w*h>1.3e6?1.25:1.75));R.setSize(w,h,false);cam.aspect=w/h;fovBase=w/h<.8?66:52;cam.fov=fovBase;cam.updateProjectionMatrix();
+ if(RT){const v=R.getDrawingBufferSize(new THREE.Vector2());RT.setSize(v.x,v.y);PQ.material.uniforms.uAsp.value=w/h}}
+let fovBase=52,fovKick=0,soco=0;
 
 /* ---------- jogo ---------- */
 function prepara(){state="prep";st={p:0,v:0,ap:0,E:F.E0,t:0,vazaAte:-1,ok:0,err:0,maxSeq:0,turbo:0,fase:"motor",tq:0,z:ZONAS[0],cd:0,tomb:0};$("enT").textContent="Combustível";seq=0;
@@ -373,8 +444,8 @@ function montaAlt(){let h="";for(const z of ZONAS){if(z.p==0)continue;h+=`<div c
 /* efeitos */
 function anel(c){const s=glow(c,.9,1,1);s.position.set(0,1.6,0);scene.add(s);fx.push({o:s,t:0,d:.45,k:"anel"})}
 function gota(){const s=glow(0x9cff6a,.95,.25,.25);s.position.set(rnd(-.5,.5),rnd(.6,1.8),rnd(-.2,.6));scene.add(s);fx.push({o:s,t:0,d:1,k:"gota",vx:rnd(-2,2),vy:rnd(-1,1.5)})}
-function fumaca(rastro){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:rastro?0x8a8fa8:0xdfe2ee,transparent:true,depthWrite:false,opacity:.75}));s.position.set(rnd(-.4,.4),rastro?rnd(1,2.4):.2,rnd(-.4,.4));s.scale.setScalar(rastro?.7:1.2);scene.add(s);
- fx.push({o:s,t:0,d:rnd(1.2,2.2),k:"fum",vx:rastro?rnd(-.6,.6):rnd(-4,4),vz:rastro?rnd(-.6,.6):rnd(-3,3)})}
+function fumaca(rastro,bocal){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:bocal?0xe9ecf5:rastro?0x8a8fa8:0xdfe2ee,transparent:true,depthWrite:false,opacity:.75}));s.position.set(rnd(-.4,.4),bocal?rnd(-3,-1.6):rastro?rnd(1,2.4):.2,rnd(-.4,.4));s.scale.setScalar(rastro?.7:1.2);scene.add(s);
+ fx.push({o:s,t:0,d:rnd(1.2,2.2),k:"fum",e:bocal?.5:1,op:bocal?.45:.7,vx:rastro?rnd(-.6,.6):rnd(-4,4),vz:rastro?rnd(-.6,.6):rnd(-3,3)})}
 function meteoro(){const s=glow(0xffc07a,.95,.5,.5),tail=glow(0xff7a3c,.6,4,.35);const G=new THREE.Group();G.add(s);tail.position.x=1.8;G.add(tail);
  G.position.set(rnd(-5,25),rnd(10,22),rnd(-30,-8));G.rotation.z=-.55;scene.add(G);fx.push({o:G,t:0,d:1.4,k:"met",vx:-rnd(16,26),vy:-rnd(9,14)})}
 
@@ -407,33 +478,47 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  /* meteoros na mesosfera */
  if(p>95&&p<170&&Math.random()<dt*2.2)meteoro();
  /* riscos de velocidade */
- const sp=vis*K*1.5;for(let i=0;i<linePos.length/6;i++){let y=linePos[i*6+1]-sp*dt*1.4;if(y<-20)novaLinha(i,rnd(18,24));else if(y>24)novaLinha(i,rnd(-20,-16));else{linePos[i*6+1]=y;linePos[i*6+4]=y+Math.sign(sp||1)*Math.min(6,.3+Math.abs(sp)*.2)}}
- lines.geometry.attributes.position.needsUpdate=true;lines.material.opacity=clamp((Math.abs(vis)-3)/10,0,.55)*(p<40?.5:1);
+ const sp=vis*K*1.5;for(let i=0;i<linePos.length/6;i++){let y=linePos[i*6+1]-sp*dt*1.4;if(y<-20)novaLinha(i,rnd(18,24));else if(y>24)novaLinha(i,rnd(-20,-16));else{linePos[i*6+1]=y;linePos[i*6+4]=y+Math.sign(sp||1)*Math.min(9,.3+Math.abs(sp)*.32)}}
+ lines.geometry.attributes.position.needsUpdate=true;lines.material.opacity=clamp((Math.abs(vis)-2.5)/8,0,.9)*(p<40?.55:1);
  /* foguete */
  const inner=rocket.userData.inner,vaz=st&&state=="voo"&&st.t<st.vazaAte;
  const caindo=st&&st.fase=="queda";if(st){st.tomb=caindo?Math.min(1,st.tomb+dt*.7):state=="prep"?0:st.tomb}const tb=st?st.tomb:0;
  inner.rotation.z=lerp(Math.sin(T*2.1)*.03*Math.min(1,Math.abs(v)/20)+(vaz?Math.sin(T*40)*.03:0),2.5+Math.sin(T*3)*.15,tb*tb*(3-2*tb));inner.rotation.x=Math.sin(T*1.7)*.02;
  if(caindo&&state=="voo"&&Math.random()<.35)fumaca(true);
  inner.position.x=vaz?Math.sin(T*55)*.05:0;inner.rotation.y+=dt*(.15+v*.004);
- const fz=voando?.5+E/100*1.3+(st.turbo>0?1:0):state=="cd"&&st.cd<1.2?.6:0;
- flame.forEach((s,i)=>{const k=fz*(1-i*.12)*(.85+Math.random()*.3);s.visible=fz>0;s.scale.set(k*(.9-i*.12),k*(1.4+i*.8),1);s.position.y=-.1-k*(.35+i*.45);
-  s.material.color.set(st&&st.turbo>0?[0xffffff,0x9ff6ff,0x5ef0e0,0x4a7dff][i]:[0xfff2c0,0xffb02e,0xff6a2b,0xff3b5c][i])});
- fLight.intensity=fz*2.2;if(st&&st.turbo>0)st.turbo-=dt;
+ const turbo=st&&st.turbo>0?Math.min(1,st.turbo/.4):0,thr=voando?.35+.65*E/100:state=="cd"&&st.cd<1.4?(1.4-st.cd)/1.4*.7:0;
+ const pisca=.9+.1*Math.sin(T*37)+.06*Math.sin(T*61),vac=clamp((p-120)/350,0,1);
+ fogo.L+=((thr>0?(1.5+thr*3.3)*(1+turbo*.6):0)-fogo.L)*Math.min(1,dt*(thr>0?10:6));const L=fogo.L*pisca,on=L>.05;
+ for(const [o,f] of [[fogo.pluma,1],[fogo.nucleo,.48]]){o.visible=on;o.scale.set(1+turbo*.15,Math.max(.01,L*f),1+turbo*.15);const u=o.material.uniforms;u.uT.value=T;u.uThr.value=thr;u.uVac.value=vac;u.uTurbo.value=turbo;u.uA.value=clamp(L,0,1)}
+ fogo.bocal.visible=on;fogo.bocal.scale.set((1.3+thr)*pisca,(.9+thr*.6)*pisca,1);fogo.bocal.material.color.set(turbo>.3?0x9fe8ff:0xffc46b);
+ fLight.intensity=on?(1.2+thr*2.4)*pisca*(1+turbo):0;fLight.color.set(turbo>.3?0x7fd6ff:0xff9a3c);
+ brasas(dt,on?thr+turbo:0,vis*K*1.2,turbo);
+ if(on&&p<160&&Math.random()<dt*9*arDe(p))fumaca(true,true);
+ if(st&&st.turbo>0)st.turbo-=dt;
  const ar=ground.userData.arm;ar.rotation.z=state=="prep"?0:Math.max(-1.3,ar.rotation.z-dt*1.2);
  /* efeitos */
  for(const f of fx){f.t+=dt;const k=f.t/f.d,o=f.o;
   if(f.k=="anel"){o.scale.setScalar(1+k*6);o.material.opacity=.8*(1-k)}
   else if(f.k=="gota"){o.position.x+=f.vx*dt;o.position.y+=f.vy*dt;f.vy-=6*dt;o.material.opacity=1-k}
-  else if(f.k=="fum"){o.position.x+=f.vx*dt;o.position.z+=f.vz*dt;o.position.y+=(.6-(st.v/(1+st.p/150))*K)*dt;o.scale.setScalar(1.2+k*5);o.material.opacity=.7*(1-k)}
+  else if(f.k=="fum"){o.position.x+=f.vx*dt;o.position.z+=f.vz*dt;o.position.y+=(.6-(st.v/(1+st.p/150))*K)*dt;o.scale.setScalar((1.2+k*5)*(f.e||1));o.material.opacity=(f.op||.7)*(1-k)}
   else if(f.k=="met"){o.position.x+=f.vx*dt;o.position.y+=f.vy*dt;o.children.forEach(c=>c.material.opacity=Math.min(1,(1-k)*1.5))}
-  if(f.t>=f.d)scene.remove(o)}
+  if(f.t>=f.d){scene.remove(o);if(o.material)o.material.dispose()}}
  fx=fx.filter(f=>f.t<f.d);
  /* câmera: perto na plataforma, mais aberta lá em cima */
  const mob=innerWidth/innerHeight<.8,aber=clamp(p/300,0,1);
  const cx=lerp(mob?3.2:4.6,mob?3.6:6.2,aber),cy=lerp(state=="prep"?2.6:1.6,1.4,aber),cz=lerp(mob?11.5:9.5,mob?14:13,aber);
- const sh=vaz?.06:0;cam.position.set(cx+Math.sin(T*.3)*.3+rnd(-sh,sh),cy+rnd(-sh,sh),cz);olhaY+=((state=="prep"&&mob?-.9:mob?1.7:2)-olhaY)*Math.min(1,dt*3);ALVO.set(mob?.9:1.2,olhaY,0);cam.lookAt(ALVO);
+ const rapido=clamp((Math.abs(vis)*K-5)/16,0,1);soco=Math.max(0,soco-dt*1.6);if(st&&st.turbo>1.1)soco=1;
+ fovKick+=((rapido*11+soco*7)-fovKick)*Math.min(1,dt*3);cam.fov=fovBase+fovKick;cam.updateProjectionMatrix();
+ const tre=(voando?(.012+.03*thr*(p<160?1:.35)):0)+soco*.07+(vaz?.05:0),sh=tre;
+ cam.position.set(cx+Math.sin(T*.3)*.3+(Math.sin(T*47)+Math.sin(T*31.7))*sh*.5,cy+(Math.sin(T*53)+Math.sin(T*23.3))*sh*.5,cz);olhaY+=((state=="prep"&&mob?-.9:mob?1.7:2)-olhaY)*Math.min(1,dt*3);ALVO.set(mob?.9:1.2,olhaY,0);cam.lookAt(ALVO);
  BIPV.tick(BIP,T,dt);BIP.g.rotation.y=Math.sin(T*.8)*.25-inner.rotation.y;
- R.render(scene,cam);requestAnimationFrame(loop)}
+ const borra=blurOn&&RT?Math.min(1,rapido*.85+soco*.6):0;
+ if(borra>.02){_cen.set(0,1.6,0).project(cam);PQ.material.uniforms.uC.value.set(_cen.x*.5+.5,_cen.y*.5+.5);PQ.material.uniforms.uS.value=borra;
+  R.setRenderTarget(RT);R.render(scene,cam);R.setRenderTarget(null);R.render(PS,PC);
+  lento=dt>1/24?lento+dt:Math.max(0,lento-dt*.5);if(lento>2.5){blurOn=false;console.info("Bip Space: borrão desligado (aparelho lento)")}}
+ else R.render(scene,cam);
+ requestAnimationFrame(loop)}
+const _cen=new THREE.Vector3();
 
 if(!window.THREE||!init()){$("erro").hidden=false}else{montaAlt();prepara();requestAnimationFrame(loop)}
 </script>
