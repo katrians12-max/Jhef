@@ -142,6 +142,9 @@ async def main():
         await A.evaluate("(()=>{const k='academia-bip-3d-v1:'+cur,a=JSON.parse(localStorage.getItem(k));a.done=ACAD.slice();localStorage.setItem(k,JSON.stringify(a));drawMenu()})()")
         r=await A.evaluate("BIPV.focoAlvo(cur)");check('Academia terminada: manda para o Robô',r['jogo']=='robo' and 'Robô' in r['txt'],r)
         await A.evaluate("(()=>{const k='robo4:'+cur,o=JSON.parse(localStorage.getItem(k)||'{}');o.stars=Object.fromEntries(ROBO.map(l=>[l[0],1]));localStorage.setItem(k,JSON.stringify(o));drawMenu()})()")
+        r=await A.evaluate("BIPV.focoAlvo(cur)");check('Robô terminado: manda para o Bipuzzle',r['jogo']=='puzzle' and 'Bipuzzle' in r['txt'],r)
+        check('ainda falta o Bipuzzle: não vira Mestre',not (await A.evaluate(EN))['mestre'])
+        await A.evaluate("(()=>{const k=BIPV.runKey(cur),o=JSON.parse(localStorage.getItem(k)||'{}');o.pz=Object.fromEntries(BIPV.CONTEUDO.puzzle.map(id=>[id,{s:1,m:1,d:1}]));localStorage.setItem(k,JSON.stringify(o));drawMenu()})()")
         e=await A.evaluate(EN)
         check('terminou tudo: vira Mestre do Bip',e['mestre'] and 'Mestre do Bip' in await A.inner_text('#focoBar'),e)
         g0=e['gasto'];ok1=await A.evaluate("BIPV.focoGasta(cur,'runner')");

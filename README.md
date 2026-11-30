@@ -11,6 +11,7 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 | `fonte/menu/` | Tela inicial: perfis de aluno, menu dos jogos e código de progresso. |
 | `fonte/robo/` | Robô Programador (91 fases, 9 mundos), dividido em módulos. |
 | `fonte/academia/` | Academia do Bip em 3D (Mundo 1: Fundamentos da Geometria, 12 aulas). |
+| `fonte/menu/puzzle.src.html` + `puzzle-fases.js` | Bipuzzle: quebra-cabeças em 3D com câmera do alto (3 mundos × 10 fases: balanças, laser e plano cartesiano). Cada fase é só um mapa em texto no `puzzle-fases.js`. |
 | `fonte/robo-matematica/` | Versão do Robô com 4 mundos de matemática (6º ao 9º ano), testada, ainda fora do site. |
 | `build.py` | Junta tudo da pasta `fonte/` e gera a pasta `dist/`. |
 
@@ -24,6 +25,7 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 ## Regras para não perder o progresso dos alunos
 
 - O progresso fica no navegador de cada aluno, separado por perfil (`robo4:<id>` e `academia-bip-3d-v1:<id>`).
+- O Bipuzzle guarda o progresso dentro da chave do Runner (`bipsite-runner:<id>`, campo `pz`), pelo **id** de cada fase. Não troque o id de uma fase que já existe; fases novas ganham id novo.
 - O código de progresso usa a **ordem** das fases do Robô e das aulas da Academia.
   Fases e aulas novas entram **sempre no final**. Não renomeie nem reordene as que já existem.
 - Não volte a colocar o "Liberar todas as fases" (modo professor). O progresso é fase por fase.

@@ -84,11 +84,13 @@ def page(src,out,extra_head=''):
     m=rd(os.path.join(F,'menu',src))
     m=m.replace('/*ROBO*/[]',json.dumps(ROBO,ensure_ascii=False)).replace('/*ACAD*/[]',json.dumps(ACAD)).replace('/*ROBO_N*/0',str(len(ROBO))).replace('/*ROBOW*/[]',json.dumps(ROBOW,ensure_ascii=False)).replace('/*ACADT*/[]',json.dumps(ACADT,ensure_ascii=False)).replace('/*ACADW*/[]',json.dumps(ACADW,ensure_ascii=False))
     m=patch(m,'<!--LOGO-->','<span class="sr-only">Mundo do Bip</span>'+logo if 'sr-only' in m else logo,src)
+    m=m.replace('/*PUZ_N*/0',str(len(PUZ))).replace('<script>/*FASES*/</script>','<script>'+PUZJS+'</script>')
     m=m.replace('<script>/*BIPV*/</script>','<script>'+BIPVJS+'</script>').replace('<script>/*LOBBY*/</script>','<script>'+rd(os.path.join(F,'menu','lobby.js'))+'</script>').replace('<script>/*CENA*/</script>','<script>'+rd(os.path.join(F,'menu','cenarios.js'))+'</script>')
     m=m.replace('<script>\n',NUV+'<script>\n',1)
     cut=m.index('</style>\n')+len('</style>\n')
     wr(OUT+'/'+out,HEAD+ICONS+extra_head+'<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'+m[:cut]+'</head>\n<body>\n'+m[cut:]+'\n</body>\n</html>\n')
-BIPVJS=BIPVJS.replace('/*CONTEUDO*/{robo:[],academia:[]}',json.dumps({"robo":[l[0] for l in ROBO],"academia":ACAD},ensure_ascii=False));assert '/*CONTEUDO*/' not in BIPVJS
+PUZJS=rd(os.path.join(F,'menu','puzzle-fases.js'));PUZ=re.findall(r"^\{id:'(\w+)',mundo:",PUZJS,re.M);assert len(PUZ)>=30,len(PUZ)
+BIPVJS=BIPVJS.replace('/*CONTEUDO*/{robo:[],academia:[],puzzle:[]}',json.dumps({"robo":[l[0] for l in ROBO],"academia":ACAD,"puzzle":PUZ},ensure_ascii=False));assert '/*CONTEUDO*/' not in BIPVJS
 logo=rd(os.path.join(MK,'logo-cor.svg')).replace('<svg xmlns="http://www.w3.org/2000/svg" ','<svg aria-hidden="true" focusable="false" ')
 page('index.src.html','index.html',SHARE)
 page('professor.src.html','professor.html','<meta name="robots" content="noindex">\n')
@@ -97,14 +99,15 @@ page('snake.src.html','snake.html','<meta name="robots" content="noindex">\n')
 page('defesa.src.html','defesa.html','<meta name="robots" content="noindex">\n')
 page('bomber.src.html','bomber.html','<meta name="robots" content="noindex">\n')
 page('space.src.html','space.html','<meta name="robots" content="noindex">\n')
+page('puzzle.src.html','puzzle.html','<meta name="robots" content="noindex">\n')
 page('criador.src.html','criador.html','<meta name="robots" content="noindex">\n')
 
 # ---------- conferência ----------
-for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','criador.html']:
+for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','puzzle.html','criador.html']:
     h=rd(OUT+'/'+f)
     for js in re.findall(r'<script>(.*?)</script>',h,re.S):
         p=os.path.join(tempfile.gettempdir(),'chk.js');wr(p,js)
         r=subprocess.run(['node','--check',p],capture_output=True,text=True);assert r.returncode==0,(f,r.stderr[:400])
 assert len(ACADT)==len(ACAD) and len(ACADW)>=2 and len(ROBOW)>=5,(len(ACADT),ACADW,ROBOW)
-print(f"dist/ pronto · {len(ROBO)} fases do robô · {len(ACAD)} aulas da academia")
-for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','criador.html']:print(f"  {f}: {os.path.getsize(OUT+'/'+f)//1024} KB")
+print(f"dist/ pronto · {len(ROBO)} fases do robô · {len(ACAD)} aulas da academia · {len(PUZ)} fases do Bipuzzle")
+for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','puzzle.html','criador.html']:print(f"  {f}: {os.path.getsize(OUT+'/'+f)//1024} KB")
