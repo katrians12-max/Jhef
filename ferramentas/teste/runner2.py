@@ -56,7 +56,7 @@ async def main():
         await P.keyboard.press('ArrowUp');await P.wait_for_timeout(180);y=await P.evaluate("Bip.y")
         check('↑ pula',y>.6,y);await P.wait_for_timeout(700);check('e volta ao chão',await P.evaluate("Bip.y")<.02)
         await P.keyboard.press(' ');await P.wait_for_timeout(150);check('espaço também pula',await P.evaluate("Bip.y")>.4);await P.wait_for_timeout(700)
-        await P.keyboard.press('ArrowDown');await P.wait_for_timeout(120);check('↓ rola (Bip encolhe)',await P.evaluate("rol>0&&P.g.scale.y<.85"),await P.evaluate("[rol,P.g.scale.y]"))
+        await P.keyboard.press('ArrowDown');await P.wait_for_timeout(120);check('↓ rola (cambalhota: o Bip gira para frente, sem amassar)',await P.evaluate("rol>0&&P.inner.rotation.x>.3&&Math.abs(P.g.scale.x-P.g.scale.y)<.01"),await P.evaluate("[rol,P.inner.rotation.x,P.g.scale.x,P.g.scale.y]"))
         await P.wait_for_timeout(700)
         # barreira baixa: bater = tropeço, sem perder vida; pular = passa
         await P.evaluate("add({tipo:'baixa',lane:1,z:-4})");await P.wait_for_timeout(700)
