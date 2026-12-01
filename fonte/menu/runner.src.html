@@ -101,6 +101,16 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 .coinline:empty{display:none}
 .coinline svg{width:26px;height:26px;flex:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.estr{display:block;margin-top:2px;font-family:var(--display);font-weight:800;font-size:1.05rem;color:#ffd24a;font-variant-numeric:tabular-nums}
+.estr.pop{animation:pop3 .25s ease}@keyframes pop3{50%{transform:scale(1.25)}}
+.pw{display:flex;flex-direction:column;gap:4px;padding:7px 12px;font-weight:800;font-size:.9rem;min-width:118px}
+.pw i{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}.pw i b{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#ff4fd8);transform-origin:left}
+.touch .mid{display:flex;gap:10px}
+.touch button.sm{width:72px}
+.dica{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:10px 16px;border-radius:16px;font-weight:800;font-size:1.05rem;text-align:center;width:max-content;max-width:min(92vw,440px);transition:opacity .35s;pointer-events:none}
+.dica.off{opacity:0}
+.dica kbd{font-size:.9rem}
+body.toque .dica{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 100px)}
 @media (max-width:760px){.chip:disabled{display:none}.more{display:block}.scr{background:linear-gradient(0deg,rgba(7,10,26,.92) 0,rgba(7,10,26,.75) 55%,rgba(7,10,26,.15) 100%);align-items:end}.card{justify-self:center;margin:0;padding:18px}
  .score{min-width:0}.score b{font-size:1.5rem}.q{top:auto;bottom:auto;position:relative;left:auto;transform:none;margin:8px auto 0;width:fit-content}.q.pop{animation:none}.keys{display:none}}
 @media (prefers-reduced-motion:reduce){.newrec,.q.pop{animation:none}}
@@ -112,20 +122,22 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
  <div class="htop">
   <div class="lives glass" id="lives" aria-label="Vidas"></div>
   <button class="ib" id="bPause" aria-label="Pausar (zera os pontos da corrida)" title="Pausar zera os pontos da corrida">⏸</button>
+  <div class="pw glass" id="pw" hidden><span id="pwN"></span><i><b id="pwT"></b></i></div>
   <span class="sp"></span>
-  <div class="score glass"><small>Pontos</small><b id="sc">0</b><span class="combo" id="cb"></span></div>
+  <div class="score glass"><small>Pontos</small><b id="sc">0</b><span class="combo" id="cb"></span><span class="estr" id="estr" title="Estrelas desta corrida">⭐ 0</span></div>
  </div>
  <div class="q glass" id="q" aria-live="polite"><div class="lab" id="qlab">Tabuada</div><b id="qt">7 × 8 = ?</b><div class="tm"><i id="qtm"></i></div></div>
  <div class="toast" id="toast" aria-live="assertive"></div>
- <div class="keys glass" id="keys">Troque de faixa com <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> · <kbd>P</kbd> pausa (zera os pontos)</div>
- <div class="touch" id="touch" hidden><button id="tL" aria-label="Faixa da esquerda">◀</button><button id="tR" aria-label="Faixa da direita">▶</button></div>
+ <div class="keys glass" id="keys"><kbd>←</kbd> <kbd>→</kbd> faixa · <kbd>↑</kbd> ou <kbd>espaço</kbd> pula · <kbd>↓</kbd> rola · <kbd>P</kbd> pausa (zera os pontos)</div>
+ <div class="dica glass off" id="dica" aria-live="polite"></div>
+ <div class="touch" id="touch" hidden><button id="tL" aria-label="Faixa da esquerda">◀</button><div class="mid"><button class="sm" id="tD" aria-label="Rolar">▼</button><button class="sm" id="tU" aria-label="Pular">▲</button></div><button id="tR" aria-label="Faixa da direita">▶</button></div>
 </div>
 <div class="cd" id="cd" aria-live="assertive"></div>
 
 <section class="scr" id="sStart">
  <div class="card glass">
   <div class="brandrow"><!--LOGO--></div>
-  <div><h1>Bip Runner</h1><p>A conta aparece no alto. Troque de faixa e passe pelo portal com a resposta certa. Quanto mais acertos seguidos, mais rápido e mais pontos! <b>Pausar zera os pontos.</b></p></div>
+  <div><h1>Bip Runner</h1><p>A conta aparece no alto. Troque de faixa e passe pelo portal com a resposta certa. Entre uma conta e outra: <b>pule</b>, <b>role</b>, suba nos trens e pegue estrelas. Acertos seguidos dão <b>skate</b> e <b>foguete</b>! <b>Pausar zera os pontos.</b></p></div>
   <div><div class="lbl">Trilha</div><div class="chips" id="trilhas" role="group" aria-label="Escolha a trilha"></div><p class="more">+ 5 trilhas chegando: operações, inteiros, frações, porcentagem e potência.</p></div>
   <div><div class="lbl">Modo</div><div class="chips" role="group" aria-label="Modo de jogo">
    <button class="chip" data-modo="normal" aria-pressed="true"><svg class="hrt" viewBox="0 0 32 28" aria-hidden="true"><path d="M16 27C6 19 1 14 1 8.5 1 4.4 4.2 1 8.3 1c3 0 5.6 1.7 7.7 4.4C18.1 2.7 20.7 1 23.7 1 27.8 1 31 4.4 31 8.5 31 14 26 19 16 27z" fill="#ff4f6d" stroke="#8a1630" stroke-width="2"/><path d="M7 6.5c1.4-1.6 3.6-1.8 5-.6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/></svg> Normal <small>3 vidas, acelera</small></button>
@@ -144,7 +156,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 <section class="scr" id="sEnd" hidden>
  <div class="card glass" role="dialog" aria-modal="true" aria-labelledby="eT">
   <div><div class="lbl" id="eSub">Fim da corrida</div><h2 id="eT" class="big">0</h2><span class="newrec" id="eNew" hidden><svg class="trf" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h14v8a7 7 0 0 1-14 0z" fill="#ffd24a" stroke="#a87000" stroke-width="2"/><path d="M9 6H4v2a5 5 0 0 0 5 5M23 6h5v2a5 5 0 0 1-5 5" fill="none" stroke="#a87000" stroke-width="2"/><path d="M14 18h4v5h-4z" fill="#e9a500"/><rect x="9" y="23" width="14" height="5" rx="1.5" fill="#5a3a00"/><path d="M12.5 6v5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg> Novo recorde!</span></div>
-  <div class="rec"><div><b id="eOk">0</b><span>acertos</span></div><div><b id="eCombo">0</b><span>maior sequência</span></div><div><b id="eLv">1</b><span>nível</span></div></div>
+  <div class="rec"><div><b id="eOk">0</b><span>acertos</span></div><div><b id="eCombo">0</b><span>maior sequência</span></div><div><b id="eLv">1</b><span>nível</span></div><div><b id="eEst">0</b><span id="eEstS">estrelas</span></div></div>
   <div class="coinline" id="eCoin"></div>
   <div id="eRev"><div class="lbl">Para revisar</div><div class="facts" id="eFacts"></div></div>
   <div class="row"><button class="btn go" id="bAgain">↻ Correr de novo</button><button class="btn" id="bMenu">Trocar trilha</button><a class="back" href="./" id="bBack2">← Mundo do Bip</a></div>
@@ -247,7 +259,8 @@ function perguntaTab(lv){
 /* ---------- som (curtinho, sintetizado) ---------- */
 let AC=null,mute=!!ls.get("bipsite-runner-mute");
 function tone(f,d,type="sine",v=.12,when=0,slide=0){if(mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const SFX={ok:c=>{const b=520*Math.pow(1.06,Math.min(c,12));tone(b,.12,"triangle",.14);tone(b*1.5,.18,"triangle",.12,.08)},no:()=>{tone(220,.35,"sawtooth",.08,0,110)},lane:()=>tone(880,.04,"sine",.04),
+const SFX={ok:c=>{const b=520*Math.pow(1.06,Math.min(c,12));tone(b,.12,"triangle",.14);tone(b*1.5,.18,"triangle",.12,.08)},no:()=>{tone(220,.35,"sawtooth",.08,0,110)},lane:()=>tone(880,.04,"sine",.04),pulo:()=>tone(420,.14,"square",.05,0,880),rola:()=>tone(320,.16,"triangle",.07,0,150),est:()=>tone(1400+Math.random()*200,.07,"triangle",.06),
+ bate:()=>tone(150,.28,"square",.08,0,70),poder:()=>[0,7,12,16].forEach((s,i)=>tone(523*Math.pow(2,s/12),.14,"square",.06,i*.07)),
  lv:()=>[0,4,7,12].forEach((s,i)=>tone(440*Math.pow(2,s/12),.16,"triangle",.12,i*.09)),go:()=>tone(660,.25,"triangle",.14),cd:()=>tone(440,.12,"sine",.1)};
 
 /* ---------- cena 3D ---------- */
@@ -293,6 +306,7 @@ function init(){
  /* o Bip, correndo de costas para a câmera */
  P=BIPV.buildBody();BIPV.dress(P,LOOK);P.g.rotation.y=Math.PI;scene.add(P.g);
  const sh=new THREE.Mesh(new THREE.CircleGeometry(.6,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;P.shadow=sh;scene.add(sh);
+ fazBug();fazPoderes();if(TOQUE)document.body.classList.add("toque");
  window.addEventListener("resize",size);size();return true}
 function size(){if(!R)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.max(.5,Math.min(devicePixelRatio||1,w*h>1.3e6?1.25:1.6)*Q));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?70:58;cam.updateProjectionMatrix()}
 
@@ -312,12 +326,124 @@ function makeGate(q,z){const G=new THREE.Group();G.position.z=z;const parts=[];
 function burst(x,z,col,n=26){for(let i=0;i<n;i++){const s=glow(col,.9,.35);s.position.set(x,rnd(.4,2.6),z);s.userData={v:new THREE.Vector3(rnd(-3,3),rnd(1,5),rnd(-2,4)),t:0};scene.add(s);bursts.push(s)}}
 function dropGate(g){scene.remove(g.G);g.G.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}if(o.geometry)o.geometry.dispose()})}
 
+/* ---------- pista entre as contas: barreiras, trens, rampas e estrelas ----------
+   Depois de cada portal vem um "trecho livre" para correr, pular, rolar, subir nos trens e pegar estrelas.
+   Quando a conta aparece, a pista até o portal fica LIMPA: na hora de pensar, só a matemática.
+   Bater num obstáculo nunca tira vida (vida é só da matemática): o Bip tropeça e o Bug vem atrás. */
+const TETO=2,RAMPA=5,GRAV=27,PULO=8.6;
+let curso=[],GEO=null;const VISTO=new Set();
+function geo(){if(GEO)return GEO;
+ const sh=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.17:.4,a=i/10*Math.PI*2+Math.PI/2;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}sh.closePath();
+ const star=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1});star.center();
+ const seta=(ch,col)=>new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:tex(128,128,c=>{c.beginPath();c.arc(64,64,56,0,Math.PI*2);c.fillStyle="rgba(10,14,40,.85)";c.fill();c.lineWidth=7;c.strokeStyle=col;c.stroke();
+  c.font='800 84px "Baloo 2",system-ui,sans-serif';c.textAlign="center";c.textBaseline="middle";c.fillStyle="#fff";c.fillText(ch,64,70)})});
+ const ang=Math.atan2(TETO,RAMPA),hyp=Math.hypot(TETO,RAMPA);
+ GEO={box:new THREE.BoxGeometry(1,1,1),star,ang,hyp,
+  mStar:new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0xffa800,emissiveIntensity:.6,metalness:.3,roughness:.35}),
+  mBar:new THREE.MeshStandardMaterial({color:0x2a2f6a,metalness:.3,roughness:.5}),
+  mC:new THREE.MeshBasicMaterial({color:0x5ef0e0}),mM:new THREE.MeshBasicMaterial({color:0xff4fd8}),mY:new THREE.MeshBasicMaterial({color:0xffd24a}),
+  mTrem:new THREE.MeshStandardMaterial({color:0x3a2f8c,metalness:.35,roughness:.45}),mTrem2:new THREE.MeshStandardMaterial({color:0x1e6f86,metalness:.35,roughness:.45}),
+  mJan:new THREE.MeshBasicMaterial({color:0x9ff6ff}),mRampa:new THREE.MeshStandardMaterial({color:0x34409c,metalness:.3,roughness:.5}),
+  sUp:seta("↑","#ffd24a"),sDn:seta("↓","#ff4fd8")};
+ return GEO}
+const laneX=l=>(l-1)*LANE;
+function bx(G,mat,sx,sy,sz,x,y,z){const m=new THREE.Mesh(geo().box,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);G.add(m);return m}
+function placa(G,mat,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),mat);m.position.set(0,y,z);G.add(m);return m}
+/* peças: "baixa" (pular), "alta" (rolar), "trem" (subir pela rampa ou desviar), "rampa", "estrela", "marca" (onde começa a próxima conta) */
+function peca(o){const g=geo(),G=new THREE.Group();G.position.set(o.lane==null?0:laneX(o.lane),0,o.z);
+ if(o.tipo=="baixa"){bx(G,g.mBar,1.8,.5,.28,0,.27,0);bx(G,g.mY,1.84,.09,.3,0,.56,0);bx(G,g.mY,.09,.5,.3,-.88,.27,0);bx(G,g.mY,.09,.5,.3,.88,.27,0);placa(G,g.sUp,.28,.16)}
+ else if(o.tipo=="alta"){[-.93,.93].forEach(x=>bx(G,g.mBar,.14,1.9,.18,x,.95,0));bx(G,g.mM,1.98,.3,.2,0,1.45,0);bx(G,g.mBar,1.98,.07,.22,0,1.28,0);placa(G,g.sDn,1.45,.12);
+  const gl=glow(0xff4fd8,.25,2.6,.9);gl.position.y=1.45;G.add(gl)}
+ else if(o.tipo=="trem"){const L=o.len,m=o.cor?g.mTrem2:g.mTrem;bx(G,m,1.86,TETO-.12,L,0,(TETO+.12)/2,-L/2);bx(G,g.mBar,1.6,.2,L-.5,0,.1,-L/2);
+  [-1,1].forEach(sx=>{bx(G,g.mC,.04,.07,L,sx*.94,TETO-.3,-L/2);bx(G,g.mJan,.03,.42,L-1.4,sx*.94,1.2,-L/2)});
+  bx(G,g.mBar,1.7,.04,L-.3,0,TETO+.01,-L/2);[-1,1].forEach(sx=>bx(G,g.mM,.08,.07,L,sx*.9,TETO+.02,-L/2));for(let k=2;k<L-1;k+=3)bx(G,g.mC,1.5,.05,.06,0,TETO+.03,-k);bx(G,g.mJan,1.2,.5,.04,0,1.3,.01);[-.6,.6].forEach(x=>bx(G,g.mY,.22,.14,.05,x,.55,.02))}
+ else if(o.tipo=="rampa"){const p=bx(G,g.mRampa,1.8,.12,g.hyp,0,TETO/2,-RAMPA/2);p.rotation.x=g.ang;
+  [-1,1].forEach(sx=>{const r=bx(G,g.mC,.06,.08,g.hyp,sx*.9,TETO/2+.08,-RAMPA/2);r.rotation.x=g.ang});
+  for(let k=0;k<3;k++){const c=bx(G,g.mY,1.2,.03,.14,0,TETO*(k+1)/4+.08,-RAMPA*(k+1)/4);c.rotation.x=g.ang}}
+ else if(o.tipo=="estrela"){const m=new THREE.Mesh(g.star,g.mStar);m.scale.setScalar(.95);m.position.y=o.y;G.add(m);o.st=m}
+ scene.add(G);return G}
+function add(o){o.m=o.tipo=="marca"?null:peca(o);curso.push(o);return o}
+function tiraPeca(o){if(o.m)scene.remove(o.m);o.m=null}/* as geometrias e materiais são compartilhados: não descarta */
+function limpaCurso(){curso.forEach(tiraPeca);curso=[]}
+function linhaEstrelas(l,za,zb,y){for(let z=za;z>=zb;z-=1.7)add({tipo:"estrela",lane:l,z,y})}
+/* planeja o trecho livre que fica DEPOIS do portal em gz (gz < 0) */
+function planeja(gz){const v=S.speed,tre=modo=="treino";S.ciclo++;const c=S.ciclo;
+ const comTrem=!tre&&c>=5&&Math.random()<.55,tf=tre?1.5:comTrem?3.4:2.5,len=v*tf;
+ const ini=gz-Math.max(8,v*.85),fim=gz-len;
+ add({tipo:"marca",z:fim});
+ if(tre){linhaEstrelas(ri(0,2),ini,Math.max(fim+6,ini-v*1.1),.8);return}
+ const ocup=[[],[],[]];
+ if(comTrem){const n=c>=8&&Math.random()<.4?2:1,ls=shuffle([0,1,2]).slice(0,n);
+  ls.forEach((l,i)=>{const rampa=i==0||Math.random()<.5,zr=ini-rnd(0,v*.25),zf=rampa?zr-RAMPA:zr,L=Math.max(6,Math.min(rnd(12,22),zf-(fim+v*.9)));
+   if(rampa)add({tipo:"rampa",lane:l,z:zr});add({tipo:"trem",lane:l,z:zf,len:L,rampa,cor:Math.random()<.5});
+   ocup[l].push([zf-L-v*.6,rampa?zr+1.5:zf+v*.6]);linhaEstrelas(l,zf-1.2,zf-L+1.2,TETO+.85)})}
+ const passo=Math.max(7.5,v*.7),livreFim=fim+v*.6;
+ for(let z=ini;z>livreFim;z-=passo*rnd(1,1.3)){
+  const ls=[0,1,2].filter(l=>!ocup[l].some(([a,b])=>z>=a&&z<=b));if(ls.length<2){continue}
+  const nb=ls.length==3&&c>=4&&Math.random()<.45?2:1,quais=shuffle(ls.slice()).slice(0,nb);
+  quais.forEach(l=>{const tipo=c<=2?"baixa":Math.random()<.5?"baixa":"alta";add({tipo,lane:l,z});
+   if(tipo=="baixa"&&Math.random()<.6){const h=v*.3;for(let k=-2;k<=2;k++)add({tipo:"estrela",lane:l,z:z-k*h/2,y:.85+1.15*(1-(k/2)**2)})}});
+  const sobra=ls.filter(l=>!quais.includes(l));if(sobra.length&&Math.random()<.55)linhaEstrelas(pick(sobra),z+passo*.3,z-passo*.3,.8)}}
+const noLane=l=>l==Bip.lane;
+function superficie(){let h=0;for(const o of curso){if(o.lane!=Bip.lane)continue;
+ if(o.tipo=="trem"&&o.z>=0&&o.z-o.len<=0)h=Math.max(h,TETO);
+ else if(o.tipo=="rampa"&&o.z>=0&&o.z-RAMPA<=0)h=Math.max(h,TETO*Math.min(1,o.z/RAMPA))}return h}
+const tremEm=(l,a,b)=>curso.find(o=>o.tipo=="trem"&&o.lane==l&&o.z>=a&&o.z-o.len<=b);
+/* bateu de frente no trem: tropeça e o Bip pula para a faixa livre mais perto */
+function batida(o){tropeco();const op=[0,1,2].filter(l=>l!=Bip.lane&&!tremEm(l,-1.5,1.5)).sort((a,b)=>Math.abs(a-Bip.lane)-Math.abs(b-Bip.lane));if(op.length)Bip.lane=op[0];else{Bip.y=TETO;Bip.vy=0}}
+function derruba(o){o.cai=1}
+function pegaEstrela(o){o.feito=true;tiraPeca(o);S.est++;drawEst();SFX.est();if(S.est%25==0)toast(`⭐ ${S.est}!`,"lv")}
+function drawEst(){const e=$("estr");e.textContent=`⭐ ${S.est}`;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}
+/* tropeço: o skate protege; sem skate, o Bug vem atrás. Tropeçou de novo com o Bug perto: ele pega as estrelas da corrida */
+function tropeco(){if(S.skate>0){S.skate=0;drawPw();SFX.bate();shake=.2;toast("O skate te salvou!","lv");burst(Bip.x,0,0x5ef0e0,18);return}
+ S.trop++;stumble=.5;shake=.35;SFX.bate();BIPV.setMood(P,"ops");
+ if(bug.t>0){const perdeu=S.est;S.est=0;drawEst();bug.t=0;bug.pega=.7;toast(perdeu?`O Bug pegou ${perdeu} estrela${perdeu==1?"":"s"}!`:"O Bug te pegou!","no",true)}
+ else{bug.t=6;dica("bug",`<b>O Bug está atrás de você!</b> Se tropeçar de novo logo, ele pega suas estrelas.`)}}
+/* poderes: vêm SÓ de acertos seguidos */
+function poder(p){if(p=="foguete"){S.fog=5;Bip.vy=0;SFX.poder();toast("🚀 Foguete!<small style=\"display:block;font-size:.5em;color:#fff\">10 acertos seguidos!</small>","lv",true);
+  const v=S.speed;let l=Bip.lane;for(let z=-10;z>-v*5;z-=1.8){if(Math.random()<.18)l=Math.max(0,Math.min(2,l+(Math.random()<.5?-1:1)));add({tipo:"estrela",lane:l,z,y:5.25})}}
+ else{S.skate=20;SFX.poder();toast("🛹 Skate!<small style=\"display:block;font-size:.5em;color:#fff\">5 seguidos · protege de 1 tropeço</small>","lv",true)}drawPw()}
+function drawPw(){const f=S.fog>0,k=S.skate>0;$("pw").hidden=!(f||k);if(!(f||k))return;$("pwN").textContent=f?"🚀 Foguete":"🛹 Skate";$("pwT").style.transform=`scaleX(${f?S.fog/5:S.skate/20})`}
+let dicaT=0;
+function dica(id,html){if(id&&VISTO.has(id))return;if(id)VISTO.add(id);const d=$("dica");clearTimeout(dicaT);if(!html){d.classList.add("off");return}d.innerHTML=html;d.classList.remove("off");dicaT=setTimeout(()=>d.classList.add("off"),4200)}
+const TOQUE=matchMedia("(pointer:coarse)").matches;
+const DICAS={baixa:TOQUE?"Barreira baixa: <b>pule!</b> Deslize o dedo para cima ou toque ▲":"Barreira baixa: <b>pule!</b> <kbd>↑</kbd> ou <kbd>espaço</kbd>",
+ alta:TOQUE?"Barreira alta: <b>role por baixo!</b> Deslize para baixo ou toque ▼":"Barreira alta: <b>role por baixo!</b> <kbd>↓</kbd>",
+ trem:"Trem! <b>Suba pela rampa</b> ou troque de faixa"};
+/* o Bug: robozinho-inseto que corre atrás do Bip depois de um tropeço */
+const bug={g:null,t:0,pega:0};
+function fazBug(){const G=new THREE.Group(),m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.45,metalness:.2});
+ const corpo=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),m(0xd8304e));corpo.scale.set(1,.72,1.15);corpo.position.y=.45;G.add(corpo);
+ const vis=new THREE.Mesh(new THREE.SphereGeometry(.3,16,10,0,Math.PI*2,0,Math.PI/2),m(0x1b1f3a));vis.rotation.x=-Math.PI/2+.5;vis.position.set(0,.55,-.32);G.add(vis);
+ [-.12,.12].forEach(x=>{const o=glow(0x5ef0e0,1,.28);o.position.set(x,.6,-.5);G.add(o)});
+ const an=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.4,6),m(0x1b1f3a));an.position.set(0,.95,-.1);an.rotation.x=-.4;G.add(an);const bo=glow(0xff4fd8,1,.3);bo.position.set(0,1.15,-.2);G.add(bo);
+ const pernas=[];[-1,1].forEach(sx=>[-.22,0,.22].forEach(z=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.42,5),m(0x1b1f3a));p.position.set(sx*.38,.22,z);p.rotation.z=sx*.7;G.add(p);pernas.push(p)}));
+ G.userData.pernas=pernas;G.position.set(0,0,10);G.rotation.y=Math.PI;G.visible=false;scene.add(G);bug.g=G}
+/* skate e foguete ficam presos no Bip */
+let skateM=null,fogoM=null;
+function fazPoderes(){skateM=new THREE.Group();bx(skateM,new THREE.MeshStandardMaterial({color:0x1b1f3a,roughness:.4}),.62,.07,1.25,0,.05,0);bx(skateM,geo().mC,.66,.03,1.28,0,.1,0);
+ const sg=glow(0x5ef0e0,.55,1.5,.6);sg.position.y=.02;skateM.add(sg);skateM.visible=false;P.g.add(skateM);
+ fogoM=new THREE.Group();[-.22,.22].forEach(x=>{const tb=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.5,10),new THREE.MeshStandardMaterial({color:0xcfd8e3,metalness:.6,roughness:.3}));tb.position.set(x,.95,.32);fogoM.add(tb);
+  const f=glow(0xff8a3c,.95,.45,.9);f.position.set(x,.5,.36);fogoM.add(f)});fogoM.visible=false;P.g.add(fogoM)}
+function atualizaCurso(dz,dt,t){
+ for(let i=curso.length-1;i>=0;i--){const o=curso[i],z0=o.z;o.z+=dz;if(o.m)o.m.position.z=o.z;const cruzou=z0<0&&o.z>=0;
+  if(o.tipo=="marca"){if(o.z>=0){curso.splice(i,1);proxConta()}continue}
+  if(o.tipo=="estrela"){if(o.st)o.st.rotation.y=t*3+o.z*.3;if(!o.feito&&state=="run"&&Math.abs(o.z)<.8&&Math.abs(Bip.x-laneX(o.lane))<.9&&Math.abs(Bip.y+.75-o.y)<1.05)pegaEstrela(o)}
+  else if(state=="run"&&!o.feito){
+   if(DICAS[o.tipo]&&o.z>-34&&!gates.some(g=>!g.done))dica(o.tipo,DICAS[o.tipo]);
+   if(cruzou&&noLane(o.lane)){
+    if(o.tipo=="baixa"&&Bip.y<.68){o.feito=true;derruba(o);tropeco()}
+    else if(o.tipo=="alta"&&rol<=0&&Bip.y<1.5){o.feito=true;derruba(o);tropeco()}
+    else if(o.tipo=="trem"&&Bip.y<TETO-.4){o.feito=true;batida(o)}}}
+  if(o.cai&&o.m){o.cai+=dt;o.m.position.y+=dt*4;o.m.rotation.x-=dt*6;o.m.position.x+=dt*(o.lane-1||1)*3}
+  const fimZ=o.tipo=="trem"?o.z-o.len:o.tipo=="rampa"?o.z-RAMPA:o.z;if(fimZ>14){tiraPeca(o);curso.splice(i,1)}}}
+
 /* ---------- regras ---------- */
 let S=null,state="menu",last=performance.now(),tAll=0;
 const LV=lv=>({v:Math.min(21,11+lv*1.5),T:Math.max(2.4,4.6-lv*.32)});
 function start(){if(!BIPV.focoGasta(PID,"runner"))return;for(const g of gates)dropGate(g);gates=[];recent=[];
- S={score:0,ok:0,okM:0,pausas:0,bad:0,combo:0,best:0,lives:modo=="treino"?Infinity:3,lv:0,erros:[],q:null,dist:0,speed:LV(0).v};
- Bip.lane=1;Bip.x=0;drawLives();$("sc").textContent="0";$("cb").textContent="";
+ S={score:0,ok:0,okM:0,pausas:0,bad:0,combo:0,best:0,lives:modo=="treino"?Infinity:3,lv:0,erros:[],q:null,dist:0,speed:LV(0).v,ciclo:0,est:0,trop:0,skate:0,fog:0,querQ:false};
+ limpaCurso();bug.t=0;bug.pega=0;rol=0;Bip.lane=1;Bip.x=0;Bip.y=0;Bip.vy=0;drawLives();drawPw();$("sc").textContent="0";$("cb").textContent="";$("estr").textContent="⭐ 0";
  ["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;$("q").style.visibility="hidden";
  $("touch").hidden=!matchMedia("(pointer:coarse)").matches;state="count";turn=0;BIPV.setMood(P,"feliz");
  let n=3;const tick=()=>{if(state!="count")return;$("cd").innerHTML=n?`<span>${n}</span>`:`<span>JÁ!</span>`;n?SFX.cd():SFX.go();if(n--)setTimeout(tick,800);else setTimeout(()=>{$("cd").innerHTML="";state="run";nextQ()},500)};tick()}
@@ -326,7 +452,7 @@ function nextQ(pend){const L=LV(modo=="treino"?0:S.lv);let q;
  if(pend){const opts=shuffle(pend.q.opts.slice());q=Object.assign({},pend.q,{opts,ok:opts.indexOf(pend.q.c)})}
  else q=pergunta(modo=="treino"?Math.min(3,Math.floor(S.ok/6)):S.lv);
  const T=(modo=="treino"?6:L.T)*tempoExtra(modo=="treino"?Math.min(3,Math.floor(S.ok/6)):S.lv),z=-Math.max(26,L.v*T);S.speed=modo=="treino"?LV(0).v*.8:L.v;S.q=q;S.qz=z;
- gates.push(makeGate(q,pend?Math.min(pend.z,z*.6):z));$("qt").textContent=q.txt+" = ?";$("qlab").textContent=nomeTrilha()+(modo=="treino"?" · treino":" · nível "+(S.lv+1));
+ const gz=pend?Math.min(pend.z,z*.6):z;gates.push(makeGate(q,gz));if(!pend)planeja(gz);$("qt").textContent=q.txt+" = ?";$("qlab").textContent=nomeTrilha()+(modo=="treino"?" · treino":" · nível "+(S.lv+1));
  const qq=$("q");qq.style.visibility="visible";qq.classList.remove("pop");void qq.offsetWidth;qq.classList.add("pop")}
 function toast(html,cls,long){const t=$("toast");t.className="toast";void t.offsetWidth;t.innerHTML=html;t.className="toast show "+cls+(long?" long":"")}
 function drawLives(){$("lives").innerHTML=S.lives==Infinity?'<b class="inf" title="Modo treino">∞</b><span style="font-size:.85rem;font-weight:700">treino</span>':[0,1,2].map(i=>`<span class="${i<S.lives?"":"off"}">${HEART}</span>`).join("");$("lives").setAttribute("aria-label",S.lives==Infinity?"Modo treino":`${S.lives} vidas`)}
@@ -334,6 +460,7 @@ function judge(g){g.done=true;const lane=Bip.lane,ok=lane==g.q.ok,cx=(g.q.ok-1)*
  if(ok){S.ok++;S.okM++;S.combo++;S.best=Math.max(S.best,S.combo);const mult=Math.min(5,1+Math.floor(S.combo/5)),pts=10*mult+(S.lv*2);S.score+=pts;
   SFX.ok(S.combo);burst(cx,g.G.position.z,GCOL[g.q.ok]);toast(`+${pts}${S.combo>=3?` <small style="font-size:.55em">sequência ${S.combo}!</small>`:""}`,"ok");
   BIPV.setMood(P,S.combo%5==0?"festa":"feliz");
+  if(S.combo%10==0)setTimeout(()=>{if(state=="run")poder("foguete")},700);else if(S.combo%5==0)setTimeout(()=>{if(state=="run")poder("skate")},700);
   if(modo!="treino"&&S.ok%5==0){S.lv++;setTimeout(()=>{SFX.lv();toast(`Nível ${S.lv+1}!<small style="display:block;font-size:.5em;color:#fff">mais rápido</small>`,"lv")},450)}}
  else{S.bad++;S.combo=0;S.erros.push(`${g.q.txt} = <b>${g.q.c}</b>`);
   {const e=REC.err[g.q.txt]||(REC.err[g.q.txt]={n:0,r:{}}),resp=String(g.q.opts[lane]);e.n++;e.r[resp]=(e.r[resp]||0)+1}if(S.lives!=Infinity)S.lives--;drawLives();SFX.no();shake=.45;
@@ -342,8 +469,11 @@ function judge(g){g.done=true;const lane=Bip.lane,ok=lane==g.q.ok,cx=(g.q.ok-1)*
  g.parts.forEach((p,i)=>{if(i!=g.q.ok){p.fm.opacity=.25;p.lab.material.opacity=.3}else{p.fill.material.opacity=.5}});
  $("sc").textContent=S.score.toLocaleString("pt-BR");$("cb").textContent=S.combo>=2?`×${Math.min(5,1+Math.floor(S.combo/5))} · ${S.combo} seguidos`:"";
  if(S.lives<=0||(modo=="treino"&&S.ok+S.bad>=20)){state="over";setTimeout(end,1100);return}
- setTimeout(()=>{if(state=="run")nextQ()},ok?120:900)}
-function end(){state="end";$("hud").hidden=true;turn=1;Bip.lane=1;
+ setTimeout(()=>{if(state=="run"&&!gates.some(g=>!g.done))$("q").style.visibility="hidden"},ok?650:1300);
+ if(S.querQ){S.querQ=false;setTimeout(()=>{if(state=="run")nextQ()},ok?150:900)}}
+/* a marca no fim do trecho livre chegou: vem a próxima conta (se ainda houver portal pela frente, espera ele) */
+function proxConta(){if(state!="run"){if(state=="pause"||state=="count")S.querQ=true;return}if(gates.some(g=>!g.done)){S.querQ=true;return}nextQ()}
+function end(){state="end";$("hud").hidden=true;turn=1;Bip.lane=1;dica(null,"");S.skate=0;S.fog=0;bug.t=0;
  const novo=modo!="treino"&&S.score>(REC.best[trilha]||0);if(modo!="treino"){REC.runs++;if(novo)REC.best[trilha]=S.score}
  const tt=REC.tot[trilha]||(REC.tot[trilha]={ok:0,bad:0});tt.ok+=S.ok;tt.bad+=S.bad;
  /* Bipcoins: 1 a cada 8 pontos (no treino, 1 a cada 2 acertos), até 60 por dia */
@@ -353,6 +483,7 @@ function end(){state="end";$("hud").hidden=true;turn=1;Bip.lane=1;
   :antes>=BIPV.RUN_DIA?`${BIPV.COIN}<span>Você já ganhou os ${BIPV.RUN_DIA} Bipcoins de hoje no Runner. Amanhã tem mais! Continue treinando para bater o recorde.</span>`:"";
  $("eSub").textContent=modo=="treino"?"Fim do treino":"Fim da corrida · pontos";$("eT").textContent=S.score.toLocaleString("pt-BR");$("eNew").hidden=!novo;
  $("eOk").textContent=S.ok;$("eCombo").textContent=S.best;$("eLv").textContent=S.lv+1;
+ {const re=+REC.best.estrelas||0,nv=S.est>re&&S.est>0;if(nv){REC.best.estrelas=S.est;salvar()}$("eEst").textContent="⭐ "+S.est;$("eEstS").textContent=nv?"estrelas · recorde!":`estrelas · recorde ${Math.max(re,S.est)}`}
  const uniq=[...new Set(S.erros)];$("eRev").hidden=!uniq.length;$("eFacts").innerHTML=uniq.map(e=>`<span>${e}</span>`).join("");
  BIPV.setMood(P,novo?"festa":"feliz");$("sEnd").hidden=false;$("bAgain").focus();drawRec()}
 /* pausa: ZERA os pontos da corrida (e, no treino, os acertos que valem Bipcoins). A conta e os portais somem;
@@ -362,16 +493,30 @@ function pause(v){if(v&&state=="run"){state="pause";const perdeu=S.score;S.score
    :perdeu?`Você perdeu os <b>${perdeu.toLocaleString("pt-BR")} pontos</b> desta corrida. Quando você voltar, a <b>mesma conta</b> aparece de novo e a contagem de pontos recomeça do zero.`
    :`Pausar zera os pontos da corrida. Quando você voltar, a <b>mesma conta</b> aparece de novo.`;{const g=gates.find(x=>!x.done);S.pend=g?{q:g.q,z:g.G.position.z}:null}$("q").style.visibility="hidden";gates.forEach(g=>{if(!g.done)g.G.visible=false});$("sPause").hidden=false;$("bResume").focus()}
  else if(!v&&state=="pause"){$("sPause").hidden=true;const tinha=gates.some(g=>!g.done);gates=gates.filter(g=>{if(!g.done){dropGate(g);return false}return true});
-  state="count";let n=3;const tick=()=>{if(state!="count")return;$("cd").innerHTML=n?`<span>${n}</span>`:`<span>JÁ!</span>`;n?SFX.cd():SFX.go();if(n--)setTimeout(tick,600);else setTimeout(()=>{$("cd").innerHTML="";state="run";last=performance.now();const pd=S.pend;S.pend=null;nextQ(pd)},350)};tick()}}
-function move(d){if(state!="run"&&state!="count")return;const n=Math.max(0,Math.min(2,Bip.lane+d));if(n!=Bip.lane){Bip.lane=n;SFX.lane()}}
+  state="count";let n=3;const tick=()=>{if(state!="count")return;$("cd").innerHTML=n?`<span>${n}</span>`:`<span>JÁ!</span>`;n?SFX.cd():SFX.go();if(n--)setTimeout(tick,600);else setTimeout(()=>{$("cd").innerHTML="";state="run";last=performance.now();const pd=S.pend;S.pend=null;if(pd)nextQ(pd);else if(S.querQ&&!gates.some(g=>!g.done)){S.querQ=false;nextQ()}},350)};tick()}}
+function move(d){if(state!="run"&&state!="count")return;const n=Math.max(0,Math.min(2,Bip.lane+d));if(n==Bip.lane)return;
+ /* trocar de faixa para o lado de um trem (estando embaixo) = esbarrar nele */
+ if(state=="run"&&Bip.y<TETO-.4&&tremEm(n,-.4,.4)){tropeco();shake=.3;return}
+ Bip.lane=n;SFX.lane()}
+/* pular (só com o pé no chão ou no teto do trem; apertar um pouquinho antes de cair também vale) e rolar (no ar, desce rápido) */
+let rol=0,noChao=true,bufPulo=0;
+function pula(){if(state!="run")return;if(noChao&&S.fog<=0){Bip.vy=PULO;noChao=false;rol=0;SFX.pulo()}else bufPulo=.15}
+function rola(){if(state!="run"||S.fog>0)return;rol=.62;if(!noChao)Bip.vy=Math.min(Bip.vy,-16);SFX.rola()}
 document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();
  if(k=="arrowleft"||k=="a"){move(-1);e.preventDefault()}else if(k=="arrowright"||k=="d"){move(1);e.preventDefault()}
- else if(k=="p"||k=="escape"){state=="pause"?pause(false):pause(true)}else if((k==" "||k=="enter")&&!$("sStart").hidden&&document.activeElement==document.body){start()}});
-let tx=null;$("cv").addEventListener("pointerdown",e=>{tx=e.clientX});
-$("cv").addEventListener("pointerup",e=>{if(tx==null)return;const dx=e.clientX-tx;tx=null;if(Math.abs(dx)>30)move(dx>0?1:-1);else move(e.clientX<innerWidth/2?-1:1)});
-$("tL").onclick=()=>move(-1);$("tR").onclick=()=>move(1);
+ else if(k=="arrowup"||k=="w"){pula();e.preventDefault()}else if(k=="arrowdown"||k=="s"){rola();e.preventDefault()}
+ else if(k=="p"||k=="escape"){state=="pause"?pause(false):pause(true)}
+ else if((k==" "||k=="enter")&&!$("sStart").hidden&&document.activeElement==document.body){start()}
+ else if(k==" "&&state=="run"){pula();e.preventDefault()}});
+/* toque: deslizar o dedo (esquerda/direita = faixa, cima = pula, baixo = rola) vale na hora em que o dedo anda; toque curto = faixa do lado tocado */
+let tx=null,ty=null,usou=false;$("cv").addEventListener("pointerdown",e=>{tx=e.clientX;ty=e.clientY;usou=false});
+$("cv").addEventListener("pointermove",e=>{if(tx==null||usou)return;const dx=e.clientX-tx,dy=e.clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<28)return;usou=true;
+ if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<0)pula();else rola()});
+$("cv").addEventListener("pointerup",e=>{if(tx==null)return;const dx=e.clientX-tx,dy=e.clientY-ty;tx=null;if(usou)return;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<28)move(e.clientX<innerWidth/2?-1:1);else if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<0)pula();else rola()});
+$("tL").onclick=()=>move(-1);$("tR").onclick=()=>move(1);$("tU").onclick=pula;$("tD").onclick=rola;
 $("bGo").onclick=start;$("bAgain").onclick=start;$("bPause").onclick=()=>pause(true);$("bResume").onclick=()=>pause(false);
-$("bQuit").onclick=()=>{state="menu";$("sPause").hidden=true;$("hud").hidden=true;for(const g of gates)dropGate(g);gates=[];$("sStart").hidden=false;turn=1};
+$("bQuit").onclick=()=>{state="menu";$("sPause").hidden=true;$("hud").hidden=true;for(const g of gates)dropGate(g);gates=[];limpaCurso();bug.t=0;S.skate=0;S.fog=0;$("sStart").hidden=false;turn=1};
 $("bMenu").onclick=()=>{$("sEnd").hidden=true;$("sStart").hidden=false;$("bGo").focus()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause(true)});
 
@@ -385,24 +530,43 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
  trackTex.offset.y+=dz/8;deco[0].grid.offset.y+=dz/8;
  deco.forEach(d=>{if(!d.o)return;d.o.position.z+=dz;if(d.o.position.z>10)d.o.position.z-=d.len});
  syms.forEach((s,i)=>{s.position.z+=dz*.5;if(s.position.z>10)s.position.z-=160;s.position.y+=Math.sin(t+i)*.004});
+ if(state=="run"||state=="over")atualizaCurso(dz,dt,t);
  if(state=="run"){for(const g of gates){g.G.position.z+=dz;if(!g.done&&g.G.position.z>=-.2)judge(g)}
   const g=gates.find(x=>!x.done);if(g){const f=Math.max(0,Math.min(1,-g.G.position.z/(-S.qz)));$("qtm").style.transform=`scaleX(${f})`}}
  else if(state=="over")for(const g of gates)g.G.position.z+=dz;
  for(let i=gates.length-1;i>=0;i--){const g=gates[i];if(g.done)g.parts.forEach(p=>{p.L.position.y+=dt*(p.fill.material.opacity>.3?3:0)});if(g.G.position.z>12){dropGate(g);gates.splice(i,1)}}
  for(let i=bursts.length-1;i>=0;i--){const s=bursts[i],u=s.userData;u.t+=dt;u.v.y-=9*dt;s.position.addScaledVector(u.v,dt);s.material.opacity=Math.max(0,.9-u.t*1.2);if(u.t>.8){scene.remove(s);s.material.dispose();bursts.splice(i,1)}}
+ /* altura: pulo, gravidade, rampa e teto dos trens; foguete voa por cima de tudo */
+ let chaoY=0;
+ if(S&&(state=="run"||state=="over")){chaoY=superficie();rol=Math.max(0,rol-dt);bufPulo=Math.max(0,bufPulo-dt);
+  if(state=="run"){if(S.fog>0){S.fog-=dt;if(S.fog<=0)S.fog=0;drawPw()}if(S.skate>0){S.skate=Math.max(0,S.skate-dt);if(!S.skate)drawPw();else if(Math.random()<.1)drawPw()}}
+  if(S.fog>0){Bip.y+=(5-Bip.y)*Math.min(1,dt*4);Bip.vy=0;noChao=false}
+  else{Bip.vy-=GRAV*dt;Bip.y+=Bip.vy*dt;if(Bip.y<=chaoY){Bip.y=chaoY;Bip.vy=0;noChao=true;if(bufPulo>0){bufPulo=0;pula()}}else noChao=Bip.y-chaoY<.02}}
+ else if(state!="pause"&&state!="count"){Bip.y+=(0-Bip.y)*Math.min(1,dt*6);Bip.vy=0;rol=0}
+ /* Bug: aparece atrás depois de um tropeço */
+ if(bug.g){const alvoZ=bug.pega>0?.9:bug.t>0?2.4:10;if(state=="run"&&bug.t>0)bug.t=Math.max(0,bug.t-dt);bug.pega=Math.max(0,bug.pega-dt);
+  bug.g.position.z+=(alvoZ-bug.g.position.z)*Math.min(1,dt*(bug.pega>0?9:3));bug.g.position.x+=(Bip.x-bug.g.position.x)*Math.min(1,dt*4);bug.g.position.y=Math.abs(Math.sin(t*14))*.12;
+  bug.g.visible=bug.g.position.z<9.5&&!turn;bug.g.userData.pernas.forEach((p,i)=>p.rotation.x=Math.sin(t*22+i)*.6)}
+ if(skateM){skateM.visible=!!(S&&S.skate>0&&!turn);fogoM.visible=!!(S&&S.fog>0&&!turn);fogoM.children.forEach((c,i)=>{if(c.isSprite)c.scale.y=.8+Math.sin(t*40+i)*.25})}
  /* Bip: corre, troca de faixa inclinando, tropeça quando erra */
  Bip.x+=((Bip.lane-1)*LANE-Bip.x)*Math.min(1,dt*14);lean+=(((Bip.lane-1)*LANE-Bip.x)*.25-lean)*Math.min(1,dt*10);
- const running=sp>4;run+=dt*(running?sp*.9:0);stumble=Math.max(0,stumble-dt);
+ const running=sp>4&&noChao&&rol<=0&&!(S&&S.fog>0);run+=dt*(running?sp*.9:0);stumble=Math.max(0,stumble-dt);
  const sw=running?Math.sin(run):0,k=running?.75:0;
  P.legs[0].rotation.x=sw*k;P.legs[1].rotation.x=-sw*k;P.arms[0].rotation.set(-sw*k*.9,0,.12);P.arms[1].rotation.set(sw*k*.9,0,-.12);
  if(!running){P.arms[1].rotation.set(0,0,-.14+(state=="menu"?(2.6+Math.sin(t*10)*.3):0));P.legs[0].rotation.x=P.legs[1].rotation.x=0}
  P.inner.position.y=running?Math.abs(Math.sin(run))*.14:Math.sin(t*2.4)*.03;P.body.rotation.z=-lean*.5+(stumble>0?Math.sin(t*30)*.12:0);P.inner.rotation.x=stumble>0?.25:(running?.12:0);
  yaw+=((turn?0:Math.PI)-yaw)*Math.min(1,dt*5);P.g.rotation.y=yaw;P.g.position.x=Bip.x;P.shadow.position.x=Bip.x;
+ const sk=S&&S.skate>0&&!turn?.12:0;P.g.position.y=Bip.y+sk;P.shadow.position.y=chaoY+.01;P.shadow.scale.setScalar(Math.max(.4,1-(Bip.y-chaoY)*.22));
+ /* rolando: o Bip encolhe e se inclina; no ar, encolhe as pernas; no foguete, deita para frente */
+ const enc=rol>0?.55:1;P.g.scale.y+=(enc-P.g.scale.y)*Math.min(1,dt*18);
+ if(rol>0){P.inner.rotation.x=.9;P.legs[0].rotation.x=P.legs[1].rotation.x=-1.2}
+ else if(S&&S.fog>0&&!turn){P.inner.rotation.x=.55;P.arms[0].rotation.set(-2.6,0,.2);P.arms[1].rotation.set(-2.6,0,-.2);P.legs[0].rotation.x=P.legs[1].rotation.x=.3}
+ else if(!noChao&&!turn&&S&&state=="run"){P.legs[0].rotation.x=-.9;P.legs[1].rotation.x=.4;P.arms[0].rotation.set(-2.2,0,.3);P.arms[1].rotation.set(-2.2,0,-.3)}
  BIPV.tick(P,t,dt);
  /* câmera atrás do Bip (no menu, de frente para ele) */
  shake=Math.max(0,shake-dt);const sx=shake?rnd(-.12,.12)*shake*2:0,sy=shake?rnd(-.1,.1)*shake*2:0;
  if(turn){cam.position.lerp(new THREE.Vector3(innerWidth>760?-1.6:0,1.9,innerWidth>760?5.2:6.2),Math.min(1,dt*3));cam.lookAt(innerWidth>760?-2.2:0,innerWidth>760?1.3:1.9,0)}
- else{cam.position.lerp(new THREE.Vector3(Bip.x*.55+sx,3.9+sy,6.4),Math.min(1,dt*5));cam.lookAt(Bip.x*.4,1.6,-8)}
+ else{cam.position.lerp(new THREE.Vector3(Bip.x*.55+sx,3.9+Bip.y*.75+sy,6.4),Math.min(1,dt*5));cam.lookAt(Bip.x*.4,1.6+Bip.y*.6,-8)}
  R.render(scene,cam)}
 if(init()){requestAnimationFrame(loop)}else{document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;bottom:16px;left:16px;z-index:9">Seu navegador não conseguiu abrir o 3D. Tente atualizar a página.</p>')}
 </script>
