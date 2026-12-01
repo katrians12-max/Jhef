@@ -77,6 +77,12 @@ async def main():
         await PR.click('#aoGo')
         await PR.wait_for_function("document.getElementById('aoCd')&&!document.getElementById('aoCd').hidden",timeout=6000);check('telão faz a contagem',True)
         for f in F:await f.wait_for_function("state=='run'",timeout=20000)
+        # setas funcionam logo no começo, sem o aluno clicar no jogo (ele digitou o código no menu)
+        l0=await F[0].evaluate("Bip.lane");await C[0][1].keyboard.press('ArrowLeft' if l0>0 else 'ArrowRight');await asyncio.sleep(.4)
+        check('setas funcionam logo que começa, sem clicar no jogo',await F[0].evaluate("Bip.lane")!=l0,(l0,await F[0].evaluate("Bip.lane")))
+        await C[1][1].evaluate("document.getElementById('bAoVivo').focus()");l1=await F[1].evaluate("Bip.lane")
+        await C[1][1].keyboard.press('ArrowLeft' if l1>0 else 'ArrowRight');await asyncio.sleep(.4)
+        check('mesmo se o foco voltar para o menu, a tecla chega ao jogo',await F[1].evaluate("Bip.lane")!=l1,(l1,await F[1].evaluate("Bip.lane")))
         ts=[await f.evaluate("performance.timeOrigin+performance.now()") for f in F]
         inicio=[await f.evaluate("AOVIVO.t()") for f in F]
         check('os 3 começam juntos (diferença menor que 1,5 s)',max(inicio)-min(inicio)<1.5,inicio)

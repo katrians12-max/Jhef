@@ -2108,9 +2108,18 @@ $("fAo").onsubmit=async e=>{e.preventDefault();const p=curP(),c=$("aoCod").value
  try{const r=await NUVEM.rpc("aluno_aovivo_entrar",{p_token:p.cloud.token,p_codigo:c});
   ls.raw("bip-aovivo",JSON.stringify({sala:r.id,codigo:r.codigo,jogo:r.jogo,opcao:r.opcao,semente:r.semente,token:p.cloud.token,pid:p.id,t:Date.now()}));
   $("aoEnt").hidden=true;jogoAberto=r.jogo;usoAdd("n",r.jogo,1);ultimoToque=Date.now();LOBBY.pause(true);
-  $("frame").src=r.jogo+".html#p-"+cur+"&ao";$("play").hidden=false;document.body.style.overflow="hidden"}
+  $("aoCod").blur();$("frame").addEventListener("load",focaJogo,{once:true});
+  $("frame").src=r.jogo+".html#p-"+cur+"&ao";$("play").hidden=false;document.body.style.overflow="hidden";focaJogo()}
  catch(err){$("aoErr").textContent=erroBip(err)}finally{$("aoOk").disabled=false}};
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("aoEnt").hidden){$("aoEnt").hidden=true}});
+/* teclado sempre no jogo: quem entrou pelo código digitou aqui no menu, e o foco ficava aqui.
+   Enquanto o jogo está aberto, o foco vai para ele; se uma tecla ainda cair no menu, ela é repassada ao jogo. */
+function focaJogo(){try{const f=$("frame");f.focus();f.contentWindow&&f.contentWindow.focus()}catch(e){}}
+const TECLAS_JOGO=new Set(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","w","a","s","d","W","A","S","D","p","P","2","3","5","7","Enter"]);
+["keydown","keyup"].forEach(tipo=>document.addEventListener(tipo,e=>{
+ if($("play").hidden||!$("aoEnt").hidden||document.activeElement==$("frame")||!TECLAS_JOGO.has(e.key))return;
+ try{const d=$("frame").contentDocument;if(!d)return;e.preventDefault();
+  d.dispatchEvent(new KeyboardEvent(tipo,{key:e.key,code:e.code,keyCode:e.keyCode,bubbles:true,cancelable:true}));if(tipo=="keydown")focaJogo()}catch(err){}}));
 
 /* ---- ilustrações dos cartões ---- */
 (function(){

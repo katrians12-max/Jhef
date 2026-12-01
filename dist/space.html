@@ -806,7 +806,7 @@ const AOVIVO=(()=>{
    if(!trocando){trocando=true;clearTimeout(timer);cfg.jogo=r.jogo;cfg.opcao=r.opcao;try{localStorage.setItem("bip-aovivo",JSON.stringify(cfg))}catch(e){}
     setTimeout(()=>location.replace(r.jogo+".html"+location.hash),Math.max(1200,mostrarApos-Date.now()+1500))}return}
   if(r.estado=="jogando"&&!disparou){disparou=true;fase="contagem";tela();
-   const falta=inicioMs-agora()-(G.contagemMs||0);setTimeout(()=>{fase="jogando";box.hidden=true;G.iniciar&&G.iniciar();hudDraw()},Math.max(0,falta))}
+   const falta=inicioMs-agora()-(G.contagemMs||0);setTimeout(()=>{fase="jogando";box.hidden=true;try{window.focus();if(document.activeElement&&document.activeElement!=document.body)document.activeElement.blur()}catch(e){}G.iniciar&&G.iniciar();hudDraw()},Math.max(0,falta))}
   if(r.eu&&!r.eu.vivo&&vivo&&fase=="jogando"){/* o servidor marcou como fora (ficou sem sinal) */vivo=false;G.acabar&&G.acabar()}
   if(fase=="espera"||(fase=="fora"&&Date.now()>=mostrarApos))tela();else hudDraw()}
  function erro(msg){fase="saiu";clearTimeout(timer);hud.hidden=true;box.hidden=false;
