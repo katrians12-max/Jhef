@@ -172,9 +172,12 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 <script>/*BIPV*/</script>
 <script>
 "use strict";
+/*AOVIVO_JS*/
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* sorteios do CONTEÚDO (números e contas): no Desafio ao vivo usam a semente da sala, iguais para todos */
+let CR=Math.random;const cr=()=>CR(),crnd=(a,b)=>a+cr()*(b-a),cri=(a,b)=>Math.floor(crnd(a,b+1)),cpick=a=>a[Math.floor(cr()*a.length)],cshuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(cr()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -216,31 +219,31 @@ const PRIMOS=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59];
 const divs=N=>{const d=[];for(let i=1;i<=N;i++)if(N%i==0)d.push(i);return d};
 const menorFator=v=>{for(let i=2;i*i<=v;i++)if(v%i==0)return i;return v};
 const MULT=k=>({t:`múltiplos de ${k}`,test:v=>v%k==0,
- bom:()=>k*ri(1,k<=5?10:9),
- ruim:()=>{const m=k*ri(1,9)+ri(1,k-1);return pick([m,m,k*ri(2,9)+(Math.random()<.5?1:-1),ri(2,k*9)])},
+ bom:()=>k*cri(1,k<=5?10:9),
+ ruim:()=>{const m=k*cri(1,9)+cri(1,k-1);return cpick([m,m,k*cri(2,9)+(cr()<.5?1:-1),cri(2,k*9)])},
  por:v=>`${v} não é múltiplo de ${k}: ${v} ÷ ${k} deixa resto ${v%k}`});
-const DIV=N=>{const D=divs(N);return {t:`divisores de ${N}`,test:v=>N%v==0,bom:()=>pick(D),ruim:()=>{let v;do{v=ri(2,Math.min(N,30))}while(N%v==0);return v},por:v=>`${v} não é divisor de ${N}: ${N} ÷ ${v} deixa resto ${N%v}`}};
+const DIV=N=>{const D=divs(N);return {t:`divisores de ${N}`,test:v=>N%v==0,bom:()=>cpick(D),ruim:()=>{let v;do{v=cri(2,Math.min(N,30))}while(N%v==0);return v},por:v=>`${v} não é divisor de ${N}: ${N} ÷ ${v} deixa resto ${N%v}`}};
 const RULES=[
- {t:"números pares",test:v=>v%2==0,bom:()=>2*ri(1,20),ruim:()=>2*ri(0,19)+1,por:v=>`${v} é ímpar: não termina em 0, 2, 4, 6 ou 8`},
+ {t:"números pares",test:v=>v%2==0,bom:()=>2*cri(1,20),ruim:()=>2*cri(0,19)+1,por:v=>`${v} é ímpar: não termina em 0, 2, 4, 6 ou 8`},
  MULT(3),MULT(5),
- {t:"números ímpares",test:v=>v%2==1,bom:()=>2*ri(0,19)+1,ruim:()=>2*ri(1,20),por:v=>`${v} é par: termina em ${v%10}`},
+ {t:"números ímpares",test:v=>v%2==1,bom:()=>2*cri(0,19)+1,ruim:()=>2*cri(1,20),por:v=>`${v} é par: termina em ${v%10}`},
  MULT(4),DIV(24),
- {t:"números primos",test:v=>PRIMOS.includes(v),bom:()=>pick(PRIMOS.slice(0,15)),ruim:()=>pick([1,9,15,21,25,27,33,35,39,45,49,51,4,6,8,12,14]),
+ {t:"números primos",test:v=>PRIMOS.includes(v),bom:()=>cpick(PRIMOS.slice(0,15)),ruim:()=>cpick([1,9,15,21,25,27,33,35,39,45,49,51,4,6,8,12,14]),
   por:v=>v==1?"1 não é primo: um primo tem exatamente 2 divisores":`${v} não é primo: ${v} = ${menorFator(v)} × ${v/menorFator(v)}`},
  MULT(6),DIV(36),MULT(9),MULT(7),DIV(60),MULT(8)];
 
 /* ---------- "coma a resposta": tabuada, com respostas erradas que são erros comuns ---------- */
 let recent=[];
-function pergunta(lv){
- const div=lv>=2&&Math.random()<(lv>=4?.4:.28),hi=lv<1?5:lv<3?9:10;
+function pergunta(lv){if(AOVIVO.on&&S)CR=AOVIVO.rng("c",S.nc=(S.nc||0)+1);
+ const div=lv>=2&&cr()<(lv>=4?.4:.28),hi=lv<1?5:lv<3?9:10;
  let a,b,key,tries=0;
- do{a=ri(2,hi);b=ri(lv<1?1:2,lv<1?10:hi);key=(div?"d":"m")+Math.min(a,b)+"x"+Math.max(a,b)}while(recent.includes(key)&&++tries<20);
- recent.push(key);if(recent.length>8)recent.shift();if(Math.random()<.5)[a,b]=[b,a];
+ do{a=cri(2,hi);b=cri(lv<1?1:2,lv<1?10:hi);key=(div?"d":"m")+Math.min(a,b)+"x"+Math.max(a,b)}while(recent.includes(key)&&++tries<20);
+ recent.push(key);if(recent.length>8)recent.shift();if(cr()<.5)[a,b]=[b,a];
  let txt,c,errs;
  if(!div){c=a*b;txt=`${a} × ${b}`;const sw=c>9&&c%10!=Math.floor(c/10)?+(String(c%10)+String(Math.floor(c/10))):null;errs=[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,sw,a+b,c+1,c-1,c+10]}
  else{c=b;const p=a*b;txt=`${p} ÷ ${a}`;errs=[b+1,b-1,a!=b?a:null,b+2,b-2,p-a]}
- const pool=shuffle([...new Set(errs.filter(x=>x!=null&&x>0&&x!=c))]).slice(0,3);
- while(pool.length<3){const x=c+ri(2,6)*(Math.random()<.5?-1:1);if(x>0&&x!=c&&!pool.includes(x))pool.push(x)}
+ const pool=cshuf([...new Set(errs.filter(x=>x!=null&&x>0&&x!=c))]).slice(0,3);
+ while(pool.length<3){const x=c+cri(2,6)*(cr()<.5?-1:1);if(x>0&&x!=c&&!pool.includes(x))pool.push(x)}
  return {txt,c,wrong:pool}}
 
 /* ---------- som ---------- */
@@ -330,9 +333,9 @@ const POR_FASE=8,VIDAS=3,SP=.86,RAIO=.74,GIRO=4.4,N_REGRA=5;
 const XM=NC/2-.45,ZM=NR/2-.45;
 let S=null,state="menu",last=performance.now(),tAll=0;
 let head={x:0,z:0},ang=Math.PI/2,trail=[],wagons=[],tokens=[];
-const vel=()=>Math.min(4.6,2.3+S.ok*.05);/* casas por segundo: começa devagar e acelera com os acertos */
+const vel=()=>Math.min(4.6,2.3+S.ok*.05)*(S.morte?1.3:1);/* casas por segundo: começa devagar e acelera com os acertos */
 const difAng=(a,b)=>{let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d};
-function start(){if(!BIPV.focoGasta(PID,"snake"))return;clearBoard();recent=[];
+function start(){if(!AOVIVO.on&&!BIPV.focoGasta(PID,"snake"))return;if(AOVIVO.on)modo=AOVIVO.cfg.opcao;clearBoard();recent=[];
  S={ok:0,bad:0,combo:0,best:0,lives:VIDAS,phase:0,inPhase:0,okConta:0,erros:[],kind:"regra",rule:null,q:null,intro:true,t:0,parede:false,mexeu:false};
  head={x:cellX(Math.min(4,NC-5)),z:0};ang=Math.PI/2;ctl=null;teclas.clear();
  trail=[];for(let d=0;d<=4;d+=.08)trail.push({x:head.x-d,z:0});
@@ -346,7 +349,7 @@ let dicaT=0;
 function dica(html){const d=$("dica");clearTimeout(dicaT);if(!html){d.classList.add("off");return}d.innerHTML=html;d.classList.remove("off");dicaT=setTimeout(()=>d.classList.add("off"),9000)}
 function clearBoard(){wagons.forEach(dispose);wagons=[];tokens.forEach(t=>dispose(t.G));tokens=[]}
 /* fase: no misturado alterna "coma só os certos" e "coma a resposta" */
-function newPhase(first){S.inPhase=0;
+function newPhase(first){S.inPhase=0;if(AOVIVO.on)CR=AOVIVO.rng("fase",S.phase);
  S.kind=modo=="regras"?"regra":modo=="contas"?"conta":(S.phase%2==0?"regra":"conta");
  if(S.kind=="regra"){const idx=modo=="misto"?Math.floor(S.phase/2):S.phase;S.rule=RULES[idx%RULES.length]}else S.q=pergunta(contaLv());
  drawQ();if(!first){tokens.forEach(t=>dispose(t.G));tokens=[];fillTokens();SFX.lv();
@@ -366,10 +369,10 @@ function freeSpot(){const fx=Math.sin(ang),fz=Math.cos(ang);
 function addToken(v,ok){const F=freeSpot();if(!F)return;const [x,z]=F;
  tokens.push({x,z,v,ok,G:makeToken(x,z,v),age:0,vida:(S.kind=="regra"&&!ok)?rnd(8,11):1e9})}
 function fillTokens(){const have=new Set(tokens.map(t=>t.v));
- if(S.kind=="conta"){if(tokens.length)return;const vs=shuffle([S.q.c,...S.q.wrong]);vs.forEach(v=>addToken(v,v==S.q.c));return}
+ if(S.kind=="conta"){if(tokens.length)return;const vs=cshuf([S.q.c,...S.q.wrong]);vs.forEach(v=>addToken(v,v==S.q.c));return}
  /* começo do jogo: só números certos, para aprender a guiar sem perder vida */
  const quer=S.intro?3:N_REGRA;
- let guard=0;while(tokens.length<quer&&guard++<80){const okNow=tokens.filter(t=>t.ok).length,wantOk=S.intro||okNow<2||(okNow<3&&Math.random()<.35);
+ let guard=0;while(tokens.length<quer&&guard++<80){const okNow=tokens.filter(t=>t.ok).length,wantOk=S.intro||okNow<2||(okNow<3&&cr()<.35);
   const v=wantOk?S.rule.bom():S.rule.ruim();if(v<1||v>99||have.has(v)||S.rule.test(v)!=wantOk)continue;have.add(v);addToken(v,wantOk)}}
 function drawLives(){const H=`<svg class="hrt" viewBox="0 0 32 28" aria-hidden="true"><path d="M16 27C6 19 1 14 1 8.5 1 4.4 4.2 1 8.3 1c3 0 5.6 1.7 7.7 4.4C18.1 2.7 20.7 1 23.7 1 27.8 1 31 4.4 31 8.5 31 14 26 19 16 27z" fill="#ff4f6d" stroke="#8a1630" stroke-width="2"/></svg>`;
  $("lives").innerHTML=[0,1,2].map(i=>`<span class="${i<S.lives?"":"off"}">${H}</span>`).join("");$("lives").setAttribute("aria-label",`${S.lives} vidas`)}
@@ -393,6 +396,7 @@ function eat(t){tokens.splice(tokens.indexOf(t),1);const x=t.x,z=t.z;dispose(t.G
   if(S.lives<=0){over();return}fillTokens()}}
 function over(){state="over";setTimeout(end,1200)}
 function end(){state="end";$("hud").hidden=true;turn=1;dica("");joy(null);
+ if(AOVIVO.on){AOVIVO.perdi(S.ok,{acertos:S.ok,erros:S.bad,lista:[...new Set(S.erros)].map(x=>x.replace(/<[^>]*>/g,"")).slice(0,12)});$("bAgain").hidden=true;$("bMenu").hidden=true}
  const k=recKey(),novo=S.ok>(REC.best[k]||0);REC.sruns=(REC.sruns||0)+1;if(novo)REC.best[k]=S.ok;
  /* Bipcoins: 1 por vagão, até o limite do dia */
  const antes=hojeCoins(),add=Math.max(0,Math.min(S.ok,BIPV.SNAKE_DIA-antes));if(add)REC.scoins[dia()]=antes+add;salvar();
@@ -403,7 +407,7 @@ function end(){state="end";$("hud").hidden=true;turn=1;dica("");joy(null);
  BIPV.setMood(P,novo?"festa":"feliz");$("sEnd").hidden=false;$("bAgain").focus();drawRec()}
 /* pausa: o trem continua do mesmo tamanho. Os números somem e voltam em outros lugares; a sequência zera.
    Se havia uma conta, ela é trocada e vai para a lista "Para revisar" (pausar para pular conta não esconde nada). */
-function pause(v){if(v&&state=="run"){state="pause";joy(null);S.combo=0;drawScore();
+function pause(v){if(AOVIVO.on)return;if(v&&state=="run"){state="pause";joy(null);S.combo=0;drawScore();
   let pulou="";if(S.kind=="conta"){pulou=`${S.q.txt} = <b>${S.q.c}</b>`;S.erros.push(pulou)}
   $("pTx").innerHTML=`O trem continua com os vagões. Na volta, os números aparecem em outros lugares e a sequência recomeça.`+(pulou?` A conta <b>${S.q.txt}</b> vai ser trocada e fica na lista para revisar no fim.`:"");
   $("q").classList.add("hide");tokens.forEach(t=>t.G.visible=false);$("sPause").hidden=false;$("bResume").focus()}
@@ -445,7 +449,9 @@ function querAng(){
  if(ctl=="joy"&&joyV)return Math.atan2(joyV.dx,joyV.dy);
  if((ctl=="mouse"||ctl=="ponto")&&mira){const dx=mira.x-head.x,dz=mira.z-head.z;if(Math.hypot(dx,dz)<.45){if(ctl=="ponto")ctl=null;return null}return Math.atan2(dx,dz)}
  return null}
-function mover(dt){S.t+=dt;let w=querAng();
+function mover(dt){S.t+=dt;
+ /* Desafio ao vivo: 8 min = morte súbita (1 vida e mais rápido); 10 min = acaba para todos */
+ if(AOVIVO.on){if(AOVIVO.limite())return over();if(!S.morte&&AOVIVO.morte()){S.morte=true;if(S.lives>1){S.lives=1;drawLives()}toast("☠ Morte súbita!<small>1 vida e mais rápido</small>","no",true)}}let w=querAng();
  /* ajuda de mira: se o jogador já aponta quase para um número logo à frente, o Bip acerta a curva (vale para qualquer número, certo ou errado) */
  const base=w==null?ang:w;let melhor=null,md=9;
  for(const t of tokens){const dx=t.x-head.x,dz=t.z-head.z,d=Math.hypot(dx,dz);if(d>2.3||d<.05)continue;const a=Math.atan2(dx,dz);if(Math.abs(difAng(a,base))<.32&&Math.abs(difAng(a,ang))<.9&&d<md){md=d;melhor=a}}
@@ -503,5 +509,8 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
  else{cam.position.lerp(new THREE.Vector3(camGame.x+kx,camGame.y+ky,camGame.z),Math.min(1,dt*4));cam.lookAt(kx*.3,0,0)}
  R.render(scene,cam)}
 
+/* Desafio ao vivo: o professor começa, todos jogam juntos até o último cair */
+if(AOVIVO.on){$("sStart").hidden=true;$("bPause").hidden=true;
+ AOVIVO.liga({morte:true,contagemMs:2700,hudBaixo:16,hudTopo:TOUCH?0:64,iniciar:start,pontos:()=>S?S.ok:0,acabar:()=>{if(state=="run"||state=="count"){$("cd").innerHTML="";over()}},voltar:()=>{if(INFRAME)window.parent.postMessage({bip:"menu"},"*");else location.href="./"}})}
 if(init()){requestAnimationFrame(loop)}else{document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;bottom:16px;left:16px;z-index:9">Seu navegador não conseguiu abrir o 3D. Tente atualizar a página.</p>')}
 </script>

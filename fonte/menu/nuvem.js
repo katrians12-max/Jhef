@@ -42,5 +42,12 @@ const ERROS_BIP={
  user_already_exists:"Já existe uma conta com esse e-mail. Use “Entrar”.",
  weak_password:"Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.",
  over_email_send_rate_limit:"Muitos e-mails enviados agora. Espere alguns minutos e tente de novo.",
- validation_failed:"Confira o e-mail digitado."};
+ validation_failed:"Confira o e-mail digitado.",
+ sala_nao_encontrada:"Não achei essa sala. Confira o código de 4 números no telão.",
+ sala_outra_turma:"Essa sala é de outra turma. Confira se você entrou na turma certa.",
+ sala_ja_comecou:"Esse desafio já começou. Espere o próximo!",
+ sala_cheia:"A sala está cheia.",
+ sala_vazia:"Espere pelo menos um aluno entrar na sala.",
+ fora_da_sala:"Você não está mais nesta sala.",
+ jogo_invalido:"Escolha um jogo para o desafio."};
 const erroBip=e=>(e&&ERROS_BIP[e.code])||(e&&e.msg)||"Algo deu errado. Tente de novo.";

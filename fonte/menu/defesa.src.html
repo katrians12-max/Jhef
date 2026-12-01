@@ -222,6 +222,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 <script>/*BIPV*/</script>
 <script>
 "use strict";
+/*AOVIVO_JS*/
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let PID=(location.hash.match(/^#p-([\w-]+)/)||[])[1]||null;if(!PID)try{PID=localStorage.getItem("bipsite-cur")}catch(e){}
@@ -631,7 +632,7 @@ const liberadas=()=>new Set(LIBERA.slice(0,wi+1).flat());
 const towerAt=i=>towers.find(t=>t.pad==i);
 const proxima=()=>cache[wi]||(cache[wi]=gerarOnda(wi));
 function limpar(){bugs.forEach(b=>dispose(b.G));bugs=[];shots.forEach(s=>dispose(s.o));shots=[];fila=[];towers.forEach(t=>dispose(t.G));towers=[];soltar();fecharMenu()}
-function novoJogo(){if(!BIPV.focoGasta(PID,"defesa"))return;REC.druns=(REC.druns||0)+1;ganhoJogo=0;novoRec=false;salvar();limpar();
+function novoJogo(){if(!AOVIVO.on&&!BIPV.focoGasta(PID,"defesa"))return;REC.druns=(REC.druns||0)+1;ganhoJogo=0;novoRec=false;salvar();limpar();
  wi=0;en=EN0;vidas=VIDAS;kills=0;pts=0;vencidas=0;carga=CMAX;combo=0;acertos=0;erros=0;escaparam=[];cache={};ondas={};visto=new Set();tSpawn=0;cedoVis=false;
  ["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;abrePortal(1,false);visaoGeral();padsVisiveis();planejar()}
 function planejar(){state="plan";if(wi>=ONDA_NORTE&&portais[1]&&!portais[1].aberto){abrePortal(1,true);burst(new THREE.Vector3(ROTAS_P[1][0][0],1.4,ROTAS_P[1][0][1]),0xc07aff,40);toast("O Portal Norte abriu!","lv",true)}const L=proxima(),bo=$("bOnda");bo.hidden=false;bo.classList.remove("cedo");bo.textContent=`▶ Chamar onda ${wi+1}`;cedoVis=false;
@@ -797,6 +798,7 @@ function step(dt){tSpawn+=dt;while(fila.length&&fila[0].t<=tSpawn)spawn(fila.shi
  if(!fila.length&&!bugs.length&&!shots.length)planejar()}
 function perdeu(){if(state=="over"||state=="end")return;state="over";soltar();fecharMenu();registrar();setTimeout(fim,1000)}
 function fim(){state="end";$("hud").hidden=true;fecharMenu();$("sPause").hidden=true;
+ if(AOVIVO.on){AOVIVO.perdi(pts,{acertos,erros,lista:[...new Map(escaparam.map(b=>[b.n0,b])).values()].slice(0,8).map(b=>String(fatTxt(b.n0)).replace(/<[^>]*>/g,""))});$("bNovo").hidden=true}
  $("eT").textContent=vencidas?`Você venceu ${vencidas} ${vencidas==1?"onda":"ondas"}`:"Nenhuma onda vencida";
  $("ePts").textContent=nf(pts);$("ePtsL").textContent=novoRec?"pontos · novo recorde!":"pontos";$("eKill").textContent=nf(kills);
  $("eConta").textContent=nf(acertos);$("eContaL").textContent=erros?`contas certas · ${erros} ${erros==1?"errada":"erradas"}`:"contas certas";
@@ -815,7 +817,7 @@ const SFX={div:d=>tone(300+d*90,.08,"triangle",.05),kill:()=>{tone(660,.1,"trian
 $("bGo").onclick=novoJogo;$("bOnda").onclick=chamarOnda;$("bNovo").onclick=novoJogo;
 $("bVel").onclick=()=>{vel=vel==1?2:1;$("bVel").textContent=vel+"×"};
 let antesPausa=null;
-function pausar(v){if(v&&(state=="wave"||state=="plan")){antesPausa=state;state="pause";fecharMenu();$("sPause").hidden=false;$("bResume").focus()}else if(!v&&state=="pause"){state=antesPausa;$("sPause").hidden=true;last=performance.now()}}
+function pausar(v){if(AOVIVO.on)return;if(v&&(state=="wave"||state=="plan")){antesPausa=state;state="pause";fecharMenu();$("sPause").hidden=false;$("bResume").focus()}else if(!v&&state=="pause"){state=antesPausa;$("sPause").hidden=true;last=performance.now()}}
 $("bPause").onclick=()=>pausar(true);$("bResume").onclick=()=>pausar(false);
 $("bQuit").onclick=()=>{$("sPause").hidden=true;if(antesPausa)state=antesPausa;perdeu()};
 const TECLA={"2":2,"3":3,"5":5,"7":7,"enter":"primo"};
@@ -867,5 +869,9 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
  if(menuPad!=null){const [x,z]=PADS[menuPad],[sx,sy]=screenOf(new THREE.Vector3(x,.4+(colina(menuPad)?.5:0),z));$("ring").style.left=sx+"px";$("ring").style.top=sy+"px"}
  R.render(scene,cam)}
 drawRec();
+/* Desafio ao vivo / Maratona: começa junto com a turma, sem pausa; acaba quando perde ou quando o tempo do jogo termina */
+if(AOVIVO.on){$("sStart").hidden=true;$("bPause").hidden=true;
+ AOVIVO.liga({contagemMs:0,hudTopo:66,iniciar:novoJogo,pontos:()=>pts,acabar:perdeu,voltar:()=>{if(INFRAME)window.parent.postMessage({bip:"menu"},"*");else location.href="./"}});
+ setInterval(()=>{if(AOVIVO.limite()&&state!="over"&&state!="end"&&state!="menu")perdeu()},500)}
 if(init()){requestAnimationFrame(loop)}else{document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;bottom:16px;left:16px;z-index:9">Seu navegador não conseguiu abrir o 3D. Tente atualizar a página.</p>')}
 </script>

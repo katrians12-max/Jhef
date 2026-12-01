@@ -247,6 +247,7 @@ body:not(.toque) .bdet{display:none}
 <script>/*BIPV*/</script>
 <script>
 "use strict";
+/*AOVIVO_JS*/
 /* =====================================================================
    BIP BOMBER (protótipo): arena em grade, bombas com número.
    Regra: a bomba d destrói a caixa/robô de número n quando n é múltiplo de d.
@@ -646,7 +647,7 @@ function escolheCarta(k){if(state!="carta"||!CARTAS[k])return;cartas[k]=nivel(k)
  if(k=="bomba")cap++;else if(k=="fogo")fogo++;else if(k=="patins")patins++;else if(k=="coracao")vidas++;else if(k=="escudo")escudo=true;
  $("sCarta").hidden=true;state="play";montarArena(arena);toast(`${CARTAS[k].ic} ${CARTAS[k].n}!`,"ok");SFX.abre()}
 $("cartas").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)escolheCarta(b.dataset.c)});
-function fim(){state="end";$("hud").hidden=true;$("eT").textContent=concluidas?`${concluidas} ${concluidas==1?"arena vencida":"arenas vencidas"}`:"Arena 1";$("eSub").textContent=`Fim de jogo na arena ${arena}`;
+function fim(){state="end";$("hud").hidden=true;if(AOVIVO.on){AOVIVO.perdi(pts,{acertos:stats.rob,erros:stats.erro,lista:[]});$("bNovo").hidden=true}$("eT").textContent=concluidas?`${concluidas} ${concluidas==1?"arena vencida":"arenas vencidas"}`:"Arena 1";$("eSub").textContent=`Fim de jogo na arena ${arena}`;
  $("ePts").textContent=nf(pts);$("ePtsL").textContent=novoRec?"pontos · novo recorde!":"pontos";$("eRob").textContent=stats.rob;$("eCx").textContent=stats.cx;
  $("eErro").textContent=stats.erro?`Bombas desperdiçadas (só bateram em número que não era múltiplo): ${stats.erro}. Escolher a bomba certa poupa munição!`:"Nenhuma bomba gasta à toa. Mandou bem!";
  const falta=bestIni-concluidas;$("eRec").innerHTML=novoRec&&concluidas>bestIni?`<span class="newrec">🏆 Novo recorde!</span>`:bestIni&&falta>=0?(falta==0?`Igualou o seu recorde de <b>${bestIni}</b> ${bestIni==1?"arena":"arenas"}! Mais uma e ele é seu.`:`Faltou <b>${falta}</b> ${falta==1?"arena":"arenas"} para o seu recorde (${bestIni}).`):"";
@@ -655,7 +656,7 @@ function fim(){state="end";$("hud").hidden=true;$("eT").textContent=concluidas?`
  $("eGanho").innerHTML=ganhoJogo?`Você ganhou <b style="color:#ffd24a">${ganhoJogo} Bipcoins</b> nesta partida.`:hojeCoins()>=BIPV.BOMB_DIA?"Você já ganhou todos os Bipcoins do Bip Bomber hoje. O recorde continua valendo!":"";
  const pc=proximaConq();$("eProx").innerHTML=pc?`Próxima conquista: <b>${pc.c.n}</b>: ${pc.c.d} (${nf(pc.v)}/${nf(pc.c.alvo)})${pc.c.lib?`, libera a carta <b>${CARTAS[pc.c.lib].n}</b>`:""}`:"Você liberou todas as conquistas!";
  drawRec();$("sEnd").hidden=false;$("bNovo").focus()}
-function novoJogo(){if(!BIPV.focoGasta(PID,"bomber"))return;arena=1;concluidas=0;pts=0;vidas=3;estoque={};sel=2;cap=1;fogo=0;patins=0;escudo=false;stats={rob:0,cx:0,erro:0};novoRec=false;visto=REC.partidas>2?new Set(["ini"]):new Set();
+function novoJogo(){if(!AOVIVO.on&&!BIPV.focoGasta(PID,"bomber"))return;arena=1;concluidas=0;pts=0;vidas=3;estoque={};sel=2;cap=1;fogo=0;patins=0;escudo=false;stats={rob:0,cx:0,erro:0};novoRec=false;visto=REC.partidas>2?new Set(["ini"]):new Set();
  cartas={};combinando=false;novasConq=[];ganhoJogo=0;estrelasJogo=0;avisouRec=false;bestIni=DEC(REC.best).arena;REC.partidas=(REC.partidas||0)+1;salvaREC();["sCarta"].forEach(id=>$(id).hidden=true);
  ["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;state="play";montarArena(1)}
 
@@ -700,7 +701,7 @@ function detonar(){if(state!="play"||!nivel("detona")||!bombas.length)return;bom
 $("bDet").addEventListener("pointerdown",e=>{e.preventDefault();detonar()});
 $("bRestart").onclick=()=>{pausar(false);novoJogo()};
 let antesPausa=null;
-function pausar(v){if(v&&state=="play"){antesPausa=state;state="pause";$("sPause").hidden=false;$("bResume").focus()}else if(!v&&state=="pause"){state=antesPausa;$("sPause").hidden=true;last=performance.now()}}
+function pausar(v){if(AOVIVO.on)return;if(v&&state=="play"){antesPausa=state;state="pause";$("sPause").hidden=false;$("bResume").focus()}else if(!v&&state=="pause"){state=antesPausa;$("sPause").hidden=true;last=performance.now()}}
 $("bPause").onclick=()=>pausar(true);$("bResume").onclick=()=>pausar(false);
 $("bQuit").onclick=()=>{$("sPause").hidden=true;state="over";registrar();fim()};
 $("bGo").onclick=novoJogo;$("bNovo").onclick=novoJogo;
@@ -729,6 +730,11 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
  else{cam.setViewOffset(innerWidth,innerHeight,0,vY,innerWidth,innerHeight);cam.position.lerp(new THREE.Vector3(camGame.x+kx,camGame.y,camGame.z),Math.min(1,dt*5));cam.lookAt(kx*.3,0,0)}
  R.render(scene,cam)}
 drawRec();
+/* Desafio ao vivo / Maratona: começa junto com a turma, sem pausa; acaba quando perde as vidas ou quando o tempo do jogo termina */
+function acabaAoVivo(){if(state!="over"&&state!="end"&&state!="menu"){$("sCarta").hidden=true;state="over";registrar();setTimeout(fim,900)}}
+if(AOVIVO.on){$("sStart").hidden=true;$("bPause").hidden=true;
+ AOVIVO.liga({contagemMs:0,hudTopo:64,iniciar:novoJogo,pontos:()=>pts,acabar:acabaAoVivo,voltar:()=>{if(INFRAME)window.parent.postMessage({bip:"menu"},"*");else location.href="./"}});
+ setInterval(()=>{if(AOVIVO.limite())acabaAoVivo()},500)}
 if(init()){
  /* arena de enfeite atrás da tela inicial */
  G=[];caixa=[];for(let r=0;r<H;r++){G.push([]);caixa.push([]);for(let c=0;c<W;c++){G[r].push(r==0||c==0||r==H-1||c==W-1||(r%2==0&&c%2==0)?1:0);caixa[r].push(null)}}

@@ -164,6 +164,35 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
 .segbar i{display:block;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 12px;font-size:.85rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+/* Desafio ao vivo */
+.btn.ao{background:linear-gradient(90deg,#ff4fd8,#ff8c28);color:#fff;border-color:transparent;font-weight:800}
+.aoc .aoq{margin:0;font-size:clamp(1rem,1.8vw,1.35rem);color:#cfd8ff}
+.aoc .jogos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.aoc .jg{text-align:left;padding:14px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.aoc .jg span{font-weight:700;opacity:.85}.aoc .jg b{font-family:var(--display);font-size:1.3rem;line-height:1.15}
+.aoc .jg[aria-pressed=true]{border-color:#ffd24a;background:rgba(255,210,74,.16)}
+.aoc .jg.mara{grid-column:1/-1;background:linear-gradient(90deg,rgba(255,79,216,.18),rgba(255,140,40,.18))}
+.aoc .btn.go{background:linear-gradient(180deg,#ffe45c,#f5b70f);color:#3a2600;border:none;font-size:1.3rem;padding:12px 28px}
+.aoc .btn.go:disabled{opacity:.45}
+.aoc .entra{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.aoc .codigo{font-family:var(--display);font-weight:800;font-size:clamp(4.5rem,16vw,10rem);letter-spacing:.14em;line-height:1;color:#ffd24a;text-shadow:0 0 40px rgba(255,210,74,.35)}
+.aoc .aoN{font-weight:800;font-size:clamp(1.1rem,2vw,1.5rem);align-self:center}
+.aoc .gente{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:8px}
+.aoc .gente div{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;text-align:center;animation:aoin .4s ease;min-width:0}
+.aoc .gente div span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aoc .gente .bipav{width:72px;margin:0}
+@keyframes aoin{from{transform:scale(.6);opacity:0}}
+.aoc .info{display:flex;flex-wrap:wrap;gap:10px}.aoc .info span{padding:6px 16px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:800;font-size:clamp(1rem,1.9vw,1.45rem);font-variant-numeric:tabular-nums}
+.aoc .info .morte{background:#d8304e}
+.aoc .lista{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px}
+.aoc .lista li{display:grid;grid-template-columns:46px 42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:clamp(1rem,1.7vw,1.3rem);font-weight:700;transition:opacity .4s}
+.aoc .lista li.caiu{opacity:.42}.aoc .lista li small{font-size:.7em;opacity:.8}
+.aoc .lista .bipav{width:42px;margin:0}.aoc .lista .pos{color:#cfd8ff}.aoc .lista .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aoc .lista .v{font-variant-numeric:tabular-nums}
+.aoc .cdg{position:fixed;inset:0;z-index:2;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:clamp(6rem,26vw,15rem);background:rgba(7,10,26,.55);pointer-events:none}
+.aoc .aoerr{color:#ff9aa8;font-weight:700;margin:0;min-height:1.2em}
+.aoc .errs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:6px}
+.aoc .errs li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,90,100,.14);border:1px solid rgba(255,90,100,.4);font-weight:700}
+.aoc .errs li span{min-width:0;overflow-wrap:anywhere}
 /* telão: só os 10 primeiros, letras grandes, para projetar na sala */
 .telao{position:fixed;inset:0;z-index:50;overflow:auto;color:#fff;padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px));
  background:radial-gradient(ellipse 70% 50% at 50% 0%,#3a2a8a 0%,rgba(58,42,138,0) 70%),linear-gradient(180deg,#121a3a,#070a1a)}
@@ -259,6 +288,7 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
     <button role="tab" id="tb-tempo" data-tab="tempo" aria-selected="false" aria-controls="tabTempo">⏱ Tempo de jogo</button>
    </div>
    <span class="sp"></span>
+   <button class="btn sm ao" id="bAoVivo">⚡ Desafio ao vivo</button>
    <button class="btn sm" id="bTelao">📺 Mostrar no telão</button>
    <button class="btn sm" id="bCsv">⬇ Baixar planilha</button>
    <button class="btn sm" id="bReload">↻ Atualizar</button>
@@ -280,6 +310,7 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
  </section>
 </div>
 <div class="telao" id="telao" hidden role="dialog" aria-modal="true" aria-labelledby="telTitle"></div>
+<div class="telao" id="aoTel" hidden role="dialog" aria-modal="true" aria-labelledby="aoTitle"></div>
 
 <script>/*BIPV*/</script>
 <script>
@@ -439,6 +470,77 @@ function closeTelao(){$("telao").hidden=true;document.body.style.overflow="";try
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("telao").hidden)closeTelao()});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&!$("telao").hidden)closeTelao()});
 $("bTelao").onclick=openTelao;
+/* ---- Desafio ao vivo (telão): o professor escolhe o jogo, mostra o código, começa; todos jogam até o último cair ---- */
+const AO_JOGOS=[{j:"runner",o:"tabuada",n:"Bip Runner",s:"Tabuada",ic:"🏃"},{j:"runner",o:"somasub",n:"Bip Runner",s:"Adição e subtração",ic:"🏃"},
+ {j:"snake",o:"misto",n:"Bip Snake",s:"Regras e contas",ic:"🐍"},{j:"snake",o:"regras",n:"Bip Snake",s:"Só regras (pares, múltiplos, primos…)",ic:"🐍"},{j:"snake",o:"contas",n:"Bip Snake",s:"Só contas",ic:"🐍"},
+ {j:"defesa",o:"",n:"Bip Defesa",s:"Divisores e primos",ic:"🛡️"},{j:"bomber",o:"",n:"Bip Bomber",s:"Múltiplos",ic:"💣"},{j:"space",o:"",n:"Bip Space",s:"Contas no voo",ic:"🚀"},
+ {j:"maratona",o:"",n:"🏁 Maratona",s:"Os 5 jogos em sequência",ic:"",mara:true}];
+const AO_NOME={runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space"},AO_IC={runner:"🏃",snake:"🐍",defesa:"🛡️",bomber:"💣",space:"🚀"};
+let AO=null,aoSel=0,aoTimer=0,aoTick=0,aoOff=0,aoDesenhado="",aoErro="";
+const aoJogo=s=>AO_JOGOS.find(x=>x.j==s.jogo&&x.o==(s.opcao||""))||AO_JOGOS[0];
+const aoMara=()=>!!(AO&&AO.etapas);
+/* título: na maratona mostra em qual jogo está */
+const aoTitulo=()=>aoMara()?`🏁 Maratona · jogo ${AO.etapa+1} de ${AO.etapas.length}: ${AO_IC[AO.jogo]||""} ${AO_NOME[AO.jogo]||""}`:`⚡ ${aoJogo(AO).n} · ${aoJogo(AO).s}`;
+const aoAgora=()=>Date.now()+aoOff,aoT=()=>AO&&AO.inicio?(aoAgora()-Date.parse(AO.inicio))/1000:0;
+const aoAv=r=>`<span class="bipav" aria-hidden="true">${BIPV.face2d(Object.assign({},BIPV.DEFAULT,r.look||{}))}</span>`;
+const aoUn=r=>AO&&AO.jogo=="snake"?(r.pontos==1?"vagão":"vagões"):AO&&AO.jogo=="space"?"alt.":"pts";
+function aoAbrir(){AO=null;aoErro="";aoDesenhado="";aoDraw();$("aoTel").hidden=false;document.body.style.overflow="hidden";try{const t=$("aoTel");t.requestFullscreen&&t.requestFullscreen().catch(()=>{})}catch(e){}}
+function aoFechar(){clearTimeout(aoTimer);clearInterval(aoTick);$("aoTel").hidden=true;document.body.style.overflow="";try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$("bAoVivo").focus()}
+async function aoCriar(){const g=AO_JOGOS[aoSel];if(g.mara){aoErro="";try{aoRecebe(await rpc("professor_aovivo_criar",{p_turma:turma.id,p_jogo:"maratona",p_opcao:""}));aoLoop()}catch(e){aoErro=erroBip(e);aoDraw()}return}aoErro="";try{aoRecebe(await rpc("professor_aovivo_criar",{p_turma:turma.id,p_jogo:g.j,p_opcao:g.o}));aoLoop()}catch(e){aoErro=erroBip(e);aoDraw()}}
+async function aoComecar(){aoErro="";try{aoRecebe(await rpc("professor_aovivo_comecar",{p_sala:AO.id}))}catch(e){aoErro=erroBip(e);aoDraw()}}
+async function aoEncerrar(){try{aoRecebe(await rpc("professor_aovivo_encerrar",{p_sala:AO.id}))}catch(e){}}
+function aoRecebe(r,t0,t1){if(t0)aoOff=Date.parse(r.agora)-(t0+t1)/2;AO=r;aoDraw()}
+async function aoLoop(){clearTimeout(aoTimer);if(!AO||$("aoTel").hidden||AO.estado=="fim")return;const t0=Date.now();
+ try{const r=await rpc("professor_aovivo_estado",{p_sala:AO.id});aoRecebe(r,t0,Date.now())}catch(e){}
+ aoTimer=setTimeout(aoLoop,AO&&AO.estado=="espera"?1500:2000)}
+function aoErros(){const c={};(AO.jogadores||[]).forEach(r=>((r.extra&&Array.isArray(r.extra.lista))?r.extra.lista:[]).forEach(x=>{x=String(x).slice(0,90);c[x]=(c[x]||0)+1}));
+ return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8)}
+function aoLinhas(){return (AO.jogadores||[]).map(r=>`<li class="${r.vivo||AO.estado=="fim"?"":"caiu"}"><span class="pos">${r.pos}º</span>${aoAv(r)}<span class="nm">${esc(r.apelido)}${r.vivo||AO.estado=="fim"?"":" <small>caiu</small>"}${aoMara()&&AO.etapa>0?` <small>· geral ${r.posg}º</small>`:""}</span><span class="v">${nf(r.pontos)} <small>${aoUn(r)}</small></span></li>`).join("")}
+/* maratona: classificação pela soma; mostra a colocação em cada jogo */
+function aoGeral(){return [...(AO.jogadores||[])].sort((a,b)=>a.posg-b.posg).map(r=>`<li><span class="pos">${r.posg}º</span>${aoAv(r)}<span class="nm">${esc(r.apelido)} <small>${(r.hist||[]).map(h=>`${AO_IC[h.j]||""}${h.pos}º`).join(" ")}</small></span><span class="v">${nf(r.total)} <small>pts</small></span></li>`).join("")}
+/* desenha a moldura quando o estado muda; nas outras vezes só troca as partes que mudam (sem piscar) */
+function aoDraw(){const st=AO?AO.estado:"escolha",tel=$("aoTel");
+ if(st!=aoDesenhado){aoDesenhado=st;clearInterval(aoTick);
+  if(st=="escolha")tel.innerHTML=`<div class="in aoc"><div class="th"><h2 id="aoTitle">⚡ Desafio ao vivo<small>${esc(turma.nome)} · todos jogam a mesma partida, ao mesmo tempo, até o último cair</small></h2><button class="btn" id="aoX">✕ Fechar</button></div>
+   <p class="aoq">Escolha o jogo:</p><div class="jogos" role="group" aria-label="Jogo do desafio">${AO_JOGOS.map((g,i)=>`<button class="jg${g.mara?" mara":""}" data-aoj="${i}" aria-pressed="${i==aoSel}"><span>${g.ic} ${g.n}</span><b>${g.s}</b></button>`).join("")}</div>
+   <p class="aoerr" id="aoErr"></p><div class="acts"><button class="btn main go" id="aoCria">Criar sala</button></div>
+   <p class="hint" style="color:#cfd8ff">Só os alunos desta turma conseguem entrar. Ninguém gasta energia, e não dá para pausar. Um jogo dura até o último cair ou 10 minutos (no Runner e no Snake, aos 8 minutos vem a <b>morte súbita</b>: 1 vida e mais rápido).<br><b>Maratona:</b> Runner → Snake → Defesa → Bomber → Space, até 3 minutos cada. Em cada jogo, o 1º lugar ganha tantos pontos quantos alunos na sala, e o último ganha 1. Vence quem somar mais.</p></div>`;
+  else if(st=="espera")tel.innerHTML=`<div class="in aoc"><div class="th"><h2 id="aoTitle">${aoMara()?"🏁 Maratona":esc(aoTitulo())}<small>${esc(turma.nome)}${aoMara()?" · "+AO.etapas.map(e=>AO_IC[e.split(":")[0]]+" "+AO_NOME[e.split(":")[0]]).join(" → "):""}</small></h2><button class="btn" id="aoCanc">Cancelar</button></div>
+   <div class="entra"><div><p class="aoq">No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p><div class="codigo" aria-label="Código da sala">${esc(AO.codigo)}</div></div>
+   <div class="acts"><span class="aoN" id="aoN"></span><button class="btn main go" id="aoGo">▶ Começar</button></div></div>
+   <p class="aoerr" id="aoErr"></p><div class="gente" id="aoGente"></div></div>`;
+  else if(st=="jogando")tel.innerHTML=`<div class="in aoc"><div class="th"><h2 id="aoTitle"></h2><button class="btn" id="aoFim">■ Encerrar agora</button></div>
+   <div class="info"><span id="aoTempo">⏱ 0:00</span><span id="aoVivos"></span><span class="morte" id="aoMorte" hidden>☠ Morte súbita</span></div>
+   <div id="aoInter" hidden><p class="aoq" id="aoProx"></p><h3 style="margin:10px 0 6px;font-family:var(--display);font-size:1.6rem">Classificação geral</h3><ol class="lista" id="aoGer"></ol></div>
+   <ol class="lista" id="aoLista"></ol><div class="cdg" id="aoCd" hidden></div></div>`;
+  else tel.innerHTML=`<div class="in aoc"><div class="th"><h2 id="aoTitle">${aoMara()?"🏁 Fim da maratona":"🏆 Fim do desafio"}<small>${aoMara()?"soma dos pontos de colocação em cada jogo":esc(aoJogo(AO).n)+" · "+esc(aoJogo(AO).s)} · ${esc(turma.nome)}</small></h2><button class="btn" id="aoNovo">↻ Novo desafio</button><button class="btn" id="aoX">✕ Fechar</button></div>
+   <div id="aoPod"></div><ol class="lista" id="aoLista"></ol><div id="aoErrs"></div></div>`;
+  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};on("aoX",aoFechar);on("aoCria",aoCriar);on("aoGo",aoComecar);on("aoCanc",async()=>{await aoEncerrar();AO=null;aoDraw()});
+  on("aoFim",aoEncerrar);on("aoNovo",()=>{AO=null;aoDraw()});
+  tel.querySelectorAll("[data-aoj]").forEach(b=>b.onclick=()=>{aoSel=+b.dataset.aoj;tel.querySelectorAll("[data-aoj]").forEach(x=>x.setAttribute("aria-pressed",x==b))});
+  if(st=="jogando")aoTick=setInterval(aoRelogio,250);
+  const f=tel.querySelector("#aoGo,#aoCria,#aoNovo");if(f)f.focus()}
+ if($("aoErr"))$("aoErr").textContent=aoErro;
+ if(st=="espera"){const n=(AO.jogadores||[]).length;$("aoN").textContent=`${n} ${n==1?"aluno na sala":"alunos na sala"}`;$("aoGo").disabled=!n;
+  $("aoGente").innerHTML=n?(AO.jogadores||[]).map(r=>`<div>${aoAv(r)}<span>${esc(r.apelido)}</span></div>`).join(""):'<p class="aoq" style="opacity:.7">Esperando os alunos entrarem…</p>'}
+ if(st=="jogando"){$("aoTitle").innerHTML=`${esc(aoTitulo())}<small>${esc(turma.nome)} · sala ${esc(AO.codigo)}</small>`;
+  $("aoVivos").textContent=`jogando: ${AO.vivos} de ${AO.total}`;$("aoLista").innerHTML=aoLinhas();
+  if(aoMara()&&AO.etapa>0)$("aoGer").innerHTML=aoGeral();aoRelogio()}
+ if(st=="fim"){const M=aoMara(),R=M?[...(AO.jogadores||[])].sort((a,b)=>a.posg-b.posg):(AO.jogadores||[]),med=["🥇","🥈","🥉"],P_=r=>M?r.posg:r.pos,V_=r=>M?`${nf(r.total)} pts`:`${nf(r.pontos)} ${aoUn(r)}`;
+  $("aoPod").innerHTML=R.length?`<div class="podium">${[R[1],R[0],R[2]].map((r,i)=>r?`<div class="pod p${[2,1,3][i]}">${aoAv(r)}<b>${med[[1,0,2][i]]} ${esc(r.apelido)}</b><span class="val">${V_(r)}</span><div class="step">${P_(r)}º</div></div>`:"<div></div>").join("")}</div>`:'<p class="aoq">Ninguém jogou.</p>';
+  $("aoLista").innerHTML=M?aoGeral():aoLinhas();const E=aoErros();
+  $("aoErrs").innerHTML=E.length?`<h3 style="margin:18px 0 8px;font-family:var(--display);font-size:1.5rem">O que a turma mais errou</h3><ul class="errs">${E.map(([x,n])=>`<li><span>${esc(x)}</span><b>${n} ${n==1?"aluno":"alunos"}</b></li>`).join("")}</ul>`:""}}
+function aoRelogio(){if(!AO||AO.estado!="jogando")return;const t=aoT(),cd=$("aoCd"),inter=aoMara()&&AO.etapa>0&&t<-3.5;
+ /* intervalo da maratona: classificação geral até faltar 3 s para o próximo jogo */
+ $("aoInter").hidden=!inter;$("aoLista").hidden=inter;
+ if(inter)$("aoProx").innerHTML=`Próximo jogo: <b>${AO_IC[AO.jogo]||""} ${esc(AO_NOME[AO.jogo]||"")}</b> começa em <b>${Math.ceil(-t)} s</b>`;
+ if(t<0&&!inter){cd.hidden=false;cd.textContent=Math.ceil(-t)>3?"Prontos?":String(Math.ceil(-t))}else if(t>=0&&t<1){cd.hidden=false;cd.textContent="JÁ!"}else cd.hidden=true;
+ const s=Math.max(0,Math.floor(t)),lim=AO.limite||600,resta=Math.max(0,Math.ceil(lim-t));
+ $("aoTempo").hidden=t<0;$("aoTempo").textContent=aoMara()?`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} · faltam ${Math.floor(resta/60)}:${String(resta%60).padStart(2,"0")}`:`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+ $("aoMorte").hidden=!(t>=lim*.8&&(AO.jogo=="runner"||AO.jogo=="snake"))}
+$("bAoVivo").onclick=aoAbrir;
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("aoTel").hidden&&(!AO||AO.estado!="jogando"))aoFechar()});
+
 
 /* ---- planilha (abre no Excel e no Google Planilhas) ---- */
 $("bCsv").onclick=()=>{const RG=new Map(ranking(CRIT.geral).map(S=>[S,S.pos])),R=ranking(CRIT.ativ),q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};

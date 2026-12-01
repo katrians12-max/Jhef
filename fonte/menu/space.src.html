@@ -133,6 +133,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 <script>/*BIPV*/</script>
 <script>
 "use strict";
+/*AOVIVO_JS*/
 const $=id=>document.getElementById(id);
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),rnd=(a,b)=>a+Math.random()*(b-a),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -395,7 +396,7 @@ function prepara(){state="prep";st={p:0,v:0,ap:0,E:F.E0,t:0,vazaAte:-1,ok:0,err:
  $("prep").hidden=false;$("q").hidden=true;$("res").hidden=true;$("hA").textContent="0 km";$("hC").textContent="Plataforma";drawRec();drawEn();BIPV.setMood(BIP,"feliz")}
 function drawRec(){$("pCoins").textContent=`${REC().hoje}/${BIPV.SPACE_DIA}`;$("hB").textContent=best?fmtKm((best)):"—";$("pRec").innerHTML=best?`Seu recorde: <b>${fmtKm((best))}</b> · ${zonaDe(best).n}`:"Primeira missão: até onde você consegue chegar?";
  $("altB").hidden=!best;if(best)$("altB").style.bottom=altPos(best)+"%"}
-function decolar(){if(state!="prep")return;if(!BIPV.focoGasta(PID,"space"))return;$("prep").hidden=true;state="cd";st.cd=3.2;$("cd").hidden=false;BIPV.setMood(BIP,"festa")}
+function decolar(){if(state!="prep")return;if(!AOVIVO.on&&!BIPV.focoGasta(PID,"space"))return;$("prep").hidden=true;state="cd";st.cd=3.2;$("cd").hidden=false;BIPV.setMood(BIP,"festa")}
 $("bGo").onclick=decolar;
 function passo(dt){
  st.t+=dt;const vaza=st.t<st.vazaAte,arr=F.c*arDe(st.p)*st.v*Math.abs(st.v);
@@ -423,6 +424,7 @@ function drawEn(){const E=st?st.E:F.E0;$("enI").style.width=E+"%";$("enV").textC
  $("seq").textContent=state=="voo"?"🔥".repeat(seq)+"·".repeat(3-seq):""}
 let tt;function toast(t,c){const e=$("toast");e.textContent=t;e.style.color=c;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),600)}
 function fim(){if(state!="voo")return;state="fim";if(Q){$("q").hidden=true;Q=null}
+ if(AOVIVO.on){AOVIVO.perdi(Math.round(st.ap),{acertos:st.ok,erros:st.err,lista:[]});$("bAgain").hidden=true}
  const A=st.ap,novo=A>best,ant=best;if(novo)best=A;
  const antes=REC().hoje,moedas=Math.max(0,Math.min(moedasDoVoo(A,st.ok),BIPV.SPACE_DIA-antes));salvaVoo(A,st.ok,st.err,moedas);
  $("rG").textContent=moedas?`+${moedas} Bipcoins · hoje ${antes+moedas}/${BIPV.SPACE_DIA}`:antes>=BIPV.SPACE_DIA?`Você já ganhou as ${BIPV.SPACE_DIA} Bipcoins de hoje no Bip Space. Amanhã tem mais!`:"";
@@ -520,5 +522,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  requestAnimationFrame(loop)}
 const _cen=new THREE.Vector3();
 
-if(!window.THREE||!init()){$("erro").hidden=false}else{montaAlt();prepara();requestAnimationFrame(loop)}
+if(!window.THREE||!init()){$("erro").hidden=false}else{montaAlt();prepara();requestAnimationFrame(loop);
+ /* Desafio ao vivo / Maratona: decola junto com a turma; o voo acaba sozinho ou quando o tempo do jogo termina */
+ if(AOVIVO.on){$("prep").hidden=true;const acaba=()=>{if(state=="cd")state="voo";if(state=="voo")fim()};
+  AOVIVO.liga({contagemMs:3200,hudBaixo:16,iniciar:()=>{prepara();decolar()},pontos:()=>st?Math.round(st.ap):0,acabar:acaba,voltar:()=>{if(INFRAME)window.parent.postMessage({bip:"menu"},"*");else location.href="./"}});
+  setInterval(()=>{if(AOVIVO.limite())acaba()},500)}}
 </script>

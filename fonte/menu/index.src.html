@@ -131,6 +131,14 @@ body.full .brand{display:none}
 .who-chip>div:last-child{min-width:0}
 .hud-btn{border:1px solid rgba(255,255,255,.2);background:rgba(10,14,36,.62);color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;font-size:.85rem;min-height:44px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .hud-btn .sh{display:none}
+.hud-btn.ao{background:linear-gradient(90deg,rgba(255,79,216,.85),rgba(255,140,40,.85));border-color:rgba(255,255,255,.35);font-weight:800}
+.aoent{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:rgba(7,10,26,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.aoent[hidden]{display:none}
+.aoent form{width:min(400px,100%);padding:22px;border-radius:22px;background:rgba(10,14,36,.94);border:1px solid rgba(255,255,255,.2);color:#fff;display:flex;flex-direction:column;gap:12px}
+.aoent h2{margin:0;font-family:var(--display);font-size:1.8rem}
+.aoent p{margin:0;color:var(--muted,#c9d3f5);line-height:1.45}
+.aoent input{font:inherit;font-family:var(--display);font-weight:800;font-size:2.6rem;letter-spacing:.3em;text-align:center;padding:8px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;width:100%}
+.aoent .err{color:#ff8a8a;font-weight:700;min-height:1.2em;margin:0}
 .hud-btn:hover{background:rgba(40,50,90,.75)}
 .coins{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;font-family:var(--display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.05}
 .st-top .coins{margin-left:auto}
@@ -482,6 +490,7 @@ body.full .foot{padding:0 16px 30px}
       <div class="hud-brand" id="hudBrand" aria-hidden="true"></div>
       <div class="who-chip glass"><div class="av" id="meAv"></div><div><b id="meHi">Olá!</b><small id="meSub">Toque no Bip ou arraste para girar</small></div></div>
       <button class="hud-btn" id="bSwitch"><span class="lg">Trocar de aluno</span><span class="sh">Trocar</span></button>
+      <button class="hud-btn ao" id="bAoVivo"><span class="lg">⚡ Desafio ao vivo</span><span class="sh">⚡ Ao vivo</span></button>
       <span class="sp"></span>
       <div class="coins glass" id="coins" title="Seus Bipcoins"><span id="coinIc"></span><span><b id="coinN">0</b><br><small>Bipcoins</small></span></div>
      </div>
@@ -670,6 +679,11 @@ body.full .foot{padding:0 16px 30px}
 </div>
 
 <div id="play" hidden><iframe id="frame" title="Jogo" allow="fullscreen"></iframe></div>
+<div class="aoent" id="aoEnt" hidden role="dialog" aria-modal="true" aria-labelledby="aoT"><form id="fAo" novalidate>
+ <h2 id="aoT">⚡ Desafio ao vivo</h2><p id="aoTx">Digite o código de 4 números que o professor mostrou no telão.</p>
+ <input id="aoCod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Código da sala">
+ <p class="err" id="aoErr" aria-live="assertive"></p>
+ <div class="acts"><button class="btn main" type="submit" id="aoOk">Entrar na sala</button><button class="btn ghost" type="button" id="aoNo">Voltar</button></div></form></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/*BIPV*/</script>
@@ -1072,6 +1086,23 @@ function festa(id,txt){const {l}=shopState();LOBBY.look(l.look);LOBBY.gesture("c
   s.style.cssText=`background:${cols[i%cols.length]};--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d-60).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;animation-delay:${(Math.random()*.15).toFixed(2)}s`;
   st.appendChild(s);setTimeout(()=>s.remove(),1900)}}
 window.addEventListener("message",e=>{if(e.data&&e.data.bip=="menu")closeGame()});
+/* ============ Desafio ao vivo: entrar na sala com o código do telão ============
+   Só para quem entrou na turma (precisa da sessão da turma). O jogo abre em modo sala (#p-<id>&ao)
+   e ele mesmo mostra a espera, começa junto com todos e mostra o placar. Não gasta energia. */
+function aoAbre(){const p=curP();if(!p)return;$("aoErr").textContent="";$("aoCod").value="";
+ const tem=!!(p.cloud&&p.cloud.token&&NUVEM.on);$("aoTx").innerHTML=tem?"Digite o código de 4 números que o professor mostrou no telão.":"Para entrar no desafio, primeiro <b>entre na sua turma</b> (toque em “Trocar”, depois em “Entrar na turma”, com o código da turma, seu apelido e seu PIN).";
+ $("aoCod").hidden=!tem;$("aoOk").hidden=!tem;$("aoEnt").hidden=false;(tem?$("aoCod"):$("aoNo")).focus()}
+$("bAoVivo").onclick=aoAbre;$("aoNo").onclick=()=>{$("aoEnt").hidden=true;$("bAoVivo").focus()};
+$("aoCod").addEventListener("input",()=>{$("aoCod").value=$("aoCod").value.replace(/\D/g,"").slice(0,4)});
+$("fAo").onsubmit=async e=>{e.preventDefault();const p=curP(),c=$("aoCod").value;if(!p||!p.cloud)return;
+ if(!/^\d{4}$/.test(c)){$("aoErr").textContent="O código tem 4 números.";return}
+ $("aoOk").disabled=true;$("aoErr").textContent="";
+ try{const r=await NUVEM.rpc("aluno_aovivo_entrar",{p_token:p.cloud.token,p_codigo:c});
+  ls.raw("bip-aovivo",JSON.stringify({sala:r.id,codigo:r.codigo,jogo:r.jogo,opcao:r.opcao,semente:r.semente,token:p.cloud.token,pid:p.id,t:Date.now()}));
+  $("aoEnt").hidden=true;jogoAberto=r.jogo;usoAdd("n",r.jogo,1);ultimoToque=Date.now();LOBBY.pause(true);
+  $("frame").src=r.jogo+".html#p-"+cur+"&ao";$("play").hidden=false;document.body.style.overflow="hidden"}
+ catch(err){$("aoErr").textContent=erroBip(err)}finally{$("aoOk").disabled=false}};
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("aoEnt").hidden){$("aoEnt").hidden=true}});
 
 /* ---- ilustrações dos cartões ---- */
 (function(){
