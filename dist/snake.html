@@ -122,10 +122,14 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 .q .tm i{transition:transform .3s}
 .q.hide b,.q.hide .lab{visibility:hidden}
 .score b small{font-size:.5em;color:var(--muted);margin-left:4px}
-.pad{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(2,62px);gap:6px}
-.pad button{border-radius:18px;font-size:1.7rem;color:#fff;background:var(--glass);border:1px solid var(--line);touch-action:manipulation}
-.pad button:active{background:rgba(255,255,255,.28)}
-.pad #dU{grid-column:2;grid-row:1}.pad #dL{grid-column:1;grid-row:2}.pad #dD{grid-column:2;grid-row:2}.pad #dR{grid-column:3;grid-row:2}
+.joy{position:fixed;z-index:3;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.07);pointer-events:none;opacity:0;transition:opacity .15s}
+.joy.on{opacity:1}
+.joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,210,74,.85);box-shadow:0 0 18px rgba(255,210,74,.6)}
+.dica{position:absolute;left:50%;bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px));transform:translateX(-50%);padding:10px 16px;border-radius:16px;font-weight:800;font-size:1.05rem;text-align:center;width:max-content;max-width:min(92vw,420px);transition:opacity .4s}
+.dica.off{opacity:0}
+.dica .mao{display:inline-block;animation:arrasta 1.6s ease-in-out infinite}
+@keyframes arrasta{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.dica .mao{animation:none}}
 .rules{margin:0;padding-left:18px;color:var(--muted);line-height:1.5}
 .rules b{color:#fff}
 @media (max-width:760px){.q{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top,0px)) + 62px);margin:0;width:auto}}
@@ -138,24 +142,25 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 <div class="hud" id="hud" hidden>
  <div class="htop">
   <div class="lives glass" id="lives" aria-label="Vidas"></div>
-  <button class="ib" id="bPause" aria-label="Pausar (zera os vagões)" title="Pausar zera os vagões do trem">⏸</button>
+  <button class="ib" id="bPause" aria-label="Pausar" title="Pausar">⏸</button>
   <span class="sp"></span>
   <div class="score glass"><small>Trem</small><b id="sc">0<small>vagões</small></b><span class="combo" id="cb"></span></div>
  </div>
  <div class="q glass" id="q" aria-live="polite"><div class="lab" id="qlab">Coma só os</div><b id="qt">pares</b><div class="tm"><i id="qtm"></i></div></div>
  <div class="toast" id="toast" aria-live="assertive"></div>
- <div class="keys glass" id="keys">Mova o trem com <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> ou <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> · <kbd>P</kbd> pausa (zera os vagões)</div>
- <div class="pad" id="pad" hidden><button id="dU" aria-label="Para cima">▲</button><button id="dL" aria-label="Para a esquerda">◀</button><button id="dD" aria-label="Para baixo">▼</button><button id="dR" aria-label="Para a direita">▶</button></div>
+ <div class="keys glass" id="keys">Guie o Bip com o <b>mouse</b> ou com as setas <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> · <kbd>P</kbd> pausa</div>
+ <div class="dica glass off" id="dica" aria-live="polite"></div>
 </div>
 <div class="cd" id="cd" aria-live="assertive"></div>
+<div class="joy" id="joy" aria-hidden="true"><i id="joyK"></i></div>
 
 <section class="scr" id="sStart">
  <div class="card glass">
   <div class="brandrow"><span class="sr-only">Mundo do Bip</span><svg aria-hidden="true" focusable="false" viewBox="0 0 250 96" role="img" aria-label="Mundo do Bip"><g transform="translate(4 6)"><line x1="42" y1="16" x2="42" y2="4" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="5" r="6.5" fill="#ee5f2b"/>
 <rect x="4" y="15" width="76" height="66" rx="20" fill="#f2c230" stroke="#b98d10" stroke-width="3.5"/><rect x="14" y="26" width="56" height="42" rx="12" fill="#172536"/>
 <path d="M24 49q7-10 14 0M46 49q7-10 14 0" stroke="#5ef0e0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M33 57q9 7 18 0" stroke="#5ef0e0" stroke-width="4" fill="none" stroke-linecap="round"/></g><path d="M101.171875 44.0H107.1484375V35.5625C107.1484375 34.15625 107.03125 31.3583984375 106.9580078125 28.6630859375C107.6611328125 31.3291015625 108.3935546875 34.0830078125 108.84765625 35.5625L111.42578125 44.0H116.34765625L118.8818359375 35.5625C119.3359375 34.0244140625 120.09765625 31.138671875 120.7861328125 28.3994140625C120.7275390625 31.16796875 120.595703125 34.09765625 120.595703125 35.5625V44.0H126.572265625V22.173828125H117.4462890625L115.5126953125 29.0C115.087890625 30.4794921875 114.443359375 33.013671875 113.88671875 35.2548828125C113.330078125 33.013671875 112.6708984375 30.4794921875 112.24609375 29.0L110.283203125 22.173828125H101.171875ZM134.21875 44.3515625C136.650390625 44.3515625 138.2177734375 43.1943359375 139.2431640625 41.421875V44.0H145.029296875V28.53125H139.169921875V36.734375C139.169921875 38.521484375 138.3935546875 39.400390625 137.0166015625 39.400390625C135.6396484375 39.400390625 134.86328125 38.521484375 134.86328125 36.96875V28.53125H129.00390625V38.287109375C129.00390625 42.0078125 130.7763671875 44.3515625 134.21875 44.3515625ZM153.408203125 35.796875C153.408203125 34.009765625 154.1845703125 33.130859375 155.5615234375 33.130859375C156.9384765625 33.130859375 157.71484375 34.009765625 157.71484375 35.5625V44.0H163.57421875V34.244140625C163.57421875 30.5234375 161.8017578125 28.1796875 158.359375 28.1796875C155.927734375 28.1796875 154.3603515625 29.3369140625 153.3349609375 31.109375V28.53125H147.548828125V44.0H153.408203125ZM172.1875 44.3515625C174.23828125 44.3515625 175.8056640625 43.4140625 176.5087890625 41.59765625H176.5234375V44.0H182.32421875V22.173828125H176.46484375V30.552734375H176.4501953125C175.46875 28.9267578125 174.1357421875 28.1796875 172.12890625 28.1796875C168.2470703125 28.1796875 165.5078125 31.5048828125 165.5078125 36.236328125C165.5078125 41.158203125 168.1298828125 44.3515625 172.1875 44.3515625ZM173.9306640625 39.751953125C172.333984375 39.751953125 171.42578125 38.375 171.42578125 36.236328125C171.42578125 34.1123046875 172.333984375 32.75 173.9306640625 32.75C175.52734375 32.75 176.669921875 34.1123046875 176.669921875 36.236328125C176.669921875 38.375 175.52734375 39.751953125 173.9306640625 39.751953125ZM192.6953125 44.3515625C197.734375 44.3515625 201.1328125 41.216796875 201.1328125 36.265625C201.1328125 31.3291015625 197.734375 28.1796875 192.6953125 28.1796875C187.6708984375 28.1796875 184.2578125 31.3291015625 184.2578125 36.265625C184.2578125 41.2314453125 187.6708984375 44.3515625 192.6953125 44.3515625ZM192.6953125 39.78125C191.3037109375 39.78125 190.17578125 38.5947265625 190.17578125 36.265625C190.17578125 33.9365234375 191.3037109375 32.75 192.6953125 32.75C194.0869140625 32.75 195.21484375 33.9365234375 195.21484375 36.265625C195.21484375 38.5947265625 194.0869140625 39.78125 192.6953125 39.78125ZM214.66796875 44.3515625C216.71875 44.3515625 218.2861328125 43.4140625 218.9892578125 41.59765625H219.00390625V44.0H224.8046875V22.173828125H218.9453125V30.552734375H218.9306640625C217.94921875 28.9267578125 216.6162109375 28.1796875 214.609375 28.1796875C210.7275390625 28.1796875 207.98828125 31.5048828125 207.98828125 36.236328125C207.98828125 41.158203125 210.6103515625 44.3515625 214.66796875 44.3515625ZM216.4111328125 39.751953125C214.814453125 39.751953125 213.90625 38.375 213.90625 36.236328125C213.90625 34.1123046875 214.814453125 32.75 216.4111328125 32.75C218.0078125 32.75 219.150390625 34.1123046875 219.150390625 36.236328125C219.150390625 38.375 218.0078125 39.751953125 216.4111328125 39.751953125ZM235.17578125 44.3515625C240.21484375 44.3515625 243.61328125 41.216796875 243.61328125 36.265625C243.61328125 31.3291015625 240.21484375 28.1796875 235.17578125 28.1796875C230.1513671875 28.1796875 226.73828125 31.3291015625 226.73828125 36.265625C226.73828125 41.2314453125 230.1513671875 44.3515625 235.17578125 44.3515625ZM235.17578125 39.78125C233.7841796875 39.78125 232.65625 38.5947265625 232.65625 36.265625C232.65625 33.9365234375 233.7841796875 32.75 235.17578125 32.75C236.5673828125 32.75 237.6953125 33.9365234375 237.6953125 36.265625C237.6953125 38.5947265625 236.5673828125 39.78125 235.17578125 39.78125Z" fill="currentColor"/><path d="M100.640625 84.0H115.037109375C121.6611328125 84.0 125.578125 80.349609375 125.578125 75.345703125C125.578125 71.0390625 122.583984375 68.0859375 118.646484375 67.9423828125V67.9013671875C122.1943359375 67.224609375 124.552734375 64.6201171875 124.552734375 61.072265625C124.552734375 56.6220703125 120.861328125 53.443359375 113.888671875 53.443359375H100.640625ZM108.92578125 77.6015625V71.572265625H113.4375C115.5087890625 71.572265625 116.841796875 72.76171875 116.841796875 74.5869140625C116.841796875 76.412109375 115.5087890625 77.6015625 113.4375 77.6015625ZM108.92578125 65.54296875V59.841796875H112.9248046875C114.8115234375 59.841796875 116.021484375 60.9697265625 116.021484375 62.6923828125C116.021484375 64.4150390625 114.8115234375 65.54296875 112.9248046875 65.54296875ZM127.0595703125 84.0H135.2626953125V62.34375H127.0595703125ZM131.140625 60.908203125C133.7041015625 60.908203125 135.5087890625 59.267578125 135.5087890625 56.9501953125C135.5087890625 54.6533203125 133.7041015625 53.033203125 131.140625 53.033203125C128.5771484375 53.033203125 126.7724609375 54.6533203125 126.7724609375 56.9501953125C126.7724609375 59.267578125 128.5771484375 60.908203125 131.140625 60.908203125ZM137.7900390625 92.572265625H145.9931640625V80.80078125H146.0751953125C147.0595703125 83.1796875 149.1103515625 84.4921875 151.9814453125 84.4921875C157.662109375 84.4921875 161.3330078125 80.021484375 161.3330078125 73.130859375C161.3330078125 66.5068359375 157.498046875 61.8515625 152.0634765625 61.8515625C149.25390625 61.8515625 147.28515625 62.9384765625 146.013671875 65.05078125H145.9111328125V62.34375H137.7900390625ZM149.541015625 78.052734375C147.3056640625 78.052734375 145.7060546875 76.125 145.7060546875 73.130859375C145.7060546875 70.1572265625 147.3056640625 68.25 149.541015625 68.25C151.7763671875 68.25 153.0478515625 70.1572265625 153.0478515625 73.130859375C153.0478515625 76.125 151.7763671875 78.052734375 149.541015625 78.052734375Z" fill="#ee5f2b"/></svg></div>
-  <div><h1>Bip Snake</h1><p>O Bip puxa um trenzinho. Pegue só os números certos: cada acerto vira um vagão. Vence quem deixar o trem maior! <b>Pausar zera os vagões.</b></p></div>
-  <ul class="rules"><li><b>Coma só os certos:</b> a regra aparece no alto (pares, múltiplos, primos…).</li><li><b>Coma a resposta:</b> aparece uma conta; pegue o resultado.</li><li>Comer errado ou bater tira <b>1 vida</b>. São 3 vidas.</li></ul>
+  <div><h1>Bip Snake</h1><p>O Bip puxa um trenzinho. Guie o Bip até os números certos: cada acerto vira um vagão. Vence quem fizer o trem maior!</p></div>
+  <ul class="rules"><li><b>Como guiar:</b> no celular, arraste o dedo em qualquer lugar da tela (ou toque onde quer ir). No computador, use o mouse ou as setas.</li><li><b>Coma só os certos:</b> a regra aparece no alto (pares, múltiplos, primos…).</li><li><b>Coma a resposta:</b> aparece uma conta; pegue o resultado.</li><li>Só errar a matemática tira vida (são <b>3 vidas</b>). Bater na parede ou passar por cima do trem não tira.</li></ul>
   <div><div class="lbl">Modo</div><div class="chips" id="modos" role="group" aria-label="Escolha o modo"></div></div>
   <div class="rec"><div><b id="rBest">0</b><span>seu recorde (vagões)</span></div><div><b id="rCoins">0/60</b><span>Bipcoins hoje</span></div></div>
   <div id="turmaRec" hidden><div class="lbl"><svg class="trf" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h14v8a7 7 0 0 1-14 0z" fill="#ffd24a" stroke="#a87000" stroke-width="2"/><path d="M9 6H4v2a5 5 0 0 0 5 5M23 6h5v2a5 5 0 0 1-5 5" fill="none" stroke="#a87000" stroke-width="2"/><path d="M14 18h4v5h-4z" fill="#e9a500"/><rect x="9" y="23" width="14" height="5" rx="1.5" fill="#5a3a00"/><path d="M12.5 6v5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg> Maiores trens da turma</div><ol class="trec" id="trec"></ol></div>
@@ -164,7 +169,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 </section>
 
 <section class="scr center" id="sPause" hidden>
- <div class="card glass" role="dialog" aria-modal="true" aria-labelledby="pT"><h2 id="pT">Pausado</h2><p id="pTx">Pausar zera os vagões do trem.</p>
+ <div class="card glass" role="dialog" aria-modal="true" aria-labelledby="pT"><h2 id="pT">Pausado</h2><p id="pTx">Jogo pausado.</p>
   <div class="row"><button class="btn go" id="bResume">▶ Continuar</button><button class="btn" id="bQuit">Sair do jogo</button></div></div>
 </section>
 
@@ -837,7 +842,7 @@ let camGame=new THREE.Vector3(0,14,12);
 function size(){if(!R)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.max(.5,Math.min(devicePixelRatio||1,w*h>1.3e6?1.25:1.6)*Q));R.setSize(w,h,false);
  cam.aspect=w/h;cam.fov=w/h<.8?52:40;
  /* acha a menor distância em que os 4 cantos do tabuleiro cabem entre a barra de cima e os botões de baixo */
- const top=w<=760?150:112,bot=TOUCH?160:46,e=62*Math.PI/180;vY=(bot-top)/2;
+ const top=w<=760?150:112,bot=TOUCH?64:46,e=62*Math.PI/180;vY=(bot-top)/2;
  cam.setViewOffset(w,h,0,vY,w,h);cam.updateProjectionMatrix();const mx=NC/2+.45,mz=NR/2+.45,C=[];[[-mx,-mz],[mx,-mz],[-mx,mz],[mx,mz]].forEach(([x,z])=>{C.push([x,0,z]);C.push([x,.7,z])});
  const keep=cam.position.clone(),v=new THREE.Vector3();let lo=4,hi=80;
  for(let it=0;it<24;it++){const d=(lo+hi)/2;cam.position.set(0,d*Math.sin(e),d*Math.cos(e));cam.lookAt(0,0,0);cam.updateMatrixWorld();
@@ -851,10 +856,13 @@ function numTex(v,big){return tex(160,160,(c,w,h)=>{c.beginPath();c.arc(80,80,72
 function plateTex(v){return tex(128,128,(c,w,h)=>{c.fillStyle="#fff";c.beginPath();c.roundRect?c.roundRect(6,6,116,116,22):c.rect(6,6,116,116);c.fill();
  const s=String(v);c.font=`800 ${s.length>2?50:s.length>1?66:78}px "Baloo 2",system-ui,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillStyle="#172536";c.fillText(s,64,72)})}
 function dispose(o){scene.remove(o);o.traverse(n=>{if(n.material){[].concat(n.material).forEach(m=>{if(m.map&&m.map!==BIPV.glowTex())m.map.dispose();m.dispose()})}if(n.geometry)n.geometry.dispose()})}
-function makeToken(c,r,v){const G=new THREE.Group();G.position.set(cellX(c),0,cellZ(r));
- const ring=new THREE.Mesh(new THREE.RingGeometry(.3,.44,28),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;G.add(ring);
- const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:numTex(v),transparent:true,depthWrite:false}));sp.scale.set(1.12,1.12,1);sp.position.y=.8;G.add(sp);
- const gl=glow(0xffd24a,.35,1.4);gl.position.y=.2;G.add(gl);G.userData={sp,ph:Math.random()*6};scene.add(G);return G}
+/* número deitado no chão, exatamente onde ele está (antes ficava flutuando e enganava a mira) */
+function makeToken(x,z,v){const G=new THREE.Group();G.position.set(x,0,z);
+ const mats=[];const M=(m,op)=>{m.userData.op=op;m.opacity=op;mats.push(m);return m};
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.6,32),M(new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,side:THREE.DoubleSide,depthWrite:false}),.55));ring.rotation.x=-Math.PI/2;ring.position.y=.02;G.add(ring);
+ const gl=glow(0xffd24a,.3,1.6);gl.position.y=.15;M(gl.material,.3);G.add(gl);
+ const num=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1.02),M(new THREE.MeshBasicMaterial({map:numTex(v),transparent:true,depthWrite:false}),1));num.rotation.x=-Math.PI/2;num.position.y=.05;num.renderOrder=2;G.add(num);
+ G.userData={ring,mats,ph:Math.random()*6};scene.add(G);return G}
 const WCOL=[0x5ef0e0,0xff4fd8,0xffd24a,0x8a7bff];
 const wheelGeo=new THREE.CylinderGeometry(.13,.13,.08,14),wheelMat=new THREE.MeshStandardMaterial({color:0x1b1f3a,roughness:.6});
 function makeWagon(i,v){const G=new THREE.Group(),col=WCOL[i%WCOL.length];
@@ -862,22 +870,30 @@ function makeWagon(i,v){const G=new THREE.Group(),col=WCOL[i%WCOL.length];
  const rim=new THREE.Mesh(new THREE.BoxGeometry(.86,.06,.86),new THREE.MeshStandardMaterial({color:0x232a5a,roughness:.5}));rim.position.y=.49;G.add(rim);
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.66,.66),new THREE.MeshBasicMaterial({map:plateTex(v==null?"★":v),transparent:true}));pl.rotation.x=-Math.PI/2;pl.position.y=.53;G.add(pl);
  const wh=[];[[-.3,-.24],[.3,-.24],[-.3,.24],[.3,.24]].forEach(([x,z])=>{const w=new THREE.Mesh(wheelGeo,wheelMat);w.rotation.z=Math.PI/2;w.position.set(x>0?.39:-.39,.13,z);G.add(w);wh.push(w)});
- G.userData={wh,pl};G.rotation.y=Math.atan2(dir[0],dir[1]);scene.add(G);return G}
+ G.userData={wh,pl};G.rotation.y=ang;const L=wagons.length?wagons[wagons.length-1].position:P.g.position;G.position.copy(L);scene.add(G);return G}
 function burst(x,z,col,n=22){for(let i=0;i<n;i++){const s=glow(col,.9,.3);s.position.set(x,rnd(.3,1.2),z);s.userData={v:new THREE.Vector3(rnd(-3,3),rnd(2,5),rnd(-3,3)),t:0};scene.add(s);bursts.push(s)}}
 
 /* ---------- regras do jogo ---------- */
-const POR_FASE=8,VIDAS=3;
-let S=null,state="menu",last=performance.now(),tAll=0,acc=0;
-let body=[],prev=[],dir=[1,0],queue=[],wagons=[],tokens=[],plates=[],grow=0;
-function stepTime(){return Math.max(.19,.4-S.ok*.006)}
+/* movimento livre (como os jogos de cobrinha de hoje): o Bip vai para onde o jogador aponta, com curvas suaves,
+   e os vagões seguem o rastro. Parede só desvia; passar por cima do trem não faz nada. Só a matemática tira vida. */
+const POR_FASE=8,VIDAS=3,SP=.86,RAIO=.74,GIRO=4.4,N_REGRA=5;
+const XM=NC/2-.45,ZM=NR/2-.45;
+let S=null,state="menu",last=performance.now(),tAll=0;
+let head={x:0,z:0},ang=Math.PI/2,trail=[],wagons=[],tokens=[];
+const vel=()=>Math.min(4.6,2.3+S.ok*.05);/* casas por segundo: começa devagar e acelera com os acertos */
+const difAng=(a,b)=>{let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d};
 function start(){if(!BIPV.focoGasta(PID,"snake"))return;clearBoard();recent=[];
- S={ok:0,bad:0,combo:0,best:0,lives:VIDAS,phase:0,inPhase:0,okConta:0,erros:[],kind:"regra",rule:null,q:null};
- body=[[4,6],[3,6],[2,6]];prev=body.map(p=>p.slice());dir=[1,0];queue=[];grow=0;plates=[];
- for(let i=1;i<body.length;i++)wagons.push(makeWagon(i-1,null));
+ S={ok:0,bad:0,combo:0,best:0,lives:VIDAS,phase:0,inPhase:0,okConta:0,erros:[],kind:"regra",rule:null,q:null,intro:true,t:0,parede:false,mexeu:false};
+ head={x:cellX(Math.min(4,NC-5)),z:0};ang=Math.PI/2;ctl=null;teclas.clear();
+ trail=[];for(let d=0;d<=4;d+=.08)trail.push({x:head.x-d,z:0});
+ for(let i=0;i<2;i++)wagons.push(makeWagon(i,null));
  drawLives();drawScore();
- ["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;$("pad").hidden=!TOUCH;$("keys").hidden=TOUCH;
+ ["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;$("keys").hidden=TOUCH;
+ dica(TOUCH?`<span class="mao">👆</span> Arraste o dedo para guiar o Bip`:`Mova o <b>mouse</b> ou use as <b>setas</b> para guiar o Bip`);
  newPhase(true);$("q").classList.add("hide");state="count";turn=0;BIPV.setMood(P,"feliz");
- let n=3;const tick=()=>{if(state!="count")return;$("cd").innerHTML=n?`<span>${n}</span>`:`<span>JÁ!</span>`;n?SFX.cd():SFX.go();if(n--)setTimeout(tick,750);else setTimeout(()=>{$("cd").innerHTML="";$("q").classList.remove("hide");fillTokens();state="run";acc=0},450)};tick()}
+ let n=3;const tick=()=>{if(state!="count")return;$("cd").innerHTML=n?`<span>${n}</span>`:`<span>JÁ!</span>`;n?SFX.cd():SFX.go();if(n--)setTimeout(tick,750);else setTimeout(()=>{$("cd").innerHTML="";$("q").classList.remove("hide");fillTokens();state="run"},450)};tick()}
+let dicaT=0;
+function dica(html){const d=$("dica");clearTimeout(dicaT);if(!html){d.classList.add("off");return}d.innerHTML=html;d.classList.remove("off");dicaT=setTimeout(()=>d.classList.add("off"),9000)}
 function clearBoard(){wagons.forEach(dispose);wagons=[];tokens.forEach(t=>dispose(t.G));tokens=[]}
 /* fase: no misturado alterna "coma só os certos" e "coma a resposta" */
 function newPhase(first){S.inPhase=0;
@@ -889,23 +905,31 @@ const contaLv=()=>Math.min(6,Math.floor(S.okConta/6));
 function drawQ(){const qq=$("q");if(S.kind=="regra"){$("qlab").textContent=`Fase ${S.phase+1} · coma só os`;$("qt").textContent=S.rule.t;$("qt").className=""}
  else{$("qlab").textContent=`Fase ${S.phase+1} · coma a resposta`;$("qt").textContent=S.q.txt+" = ?";$("qt").className="conta"}
  $("qtm").style.transform=`scaleX(${S.inPhase/POR_FASE})`;qq.classList.remove("pop");void qq.offsetWidth;qq.classList.add("pop")}
-/* casas livres, longe da cabeça e fora do caminho logo à frente */
-function freeCells(){const busy=new Set([...body,...tokens.map(t=>[t.c,t.r])].map(([c,r])=>c+","+r)),h=body[0],out=[];
- for(let c=0;c<NC;c++)for(let r=0;r<NR;r++){if(busy.has(c+","+r))continue;if(Math.abs(c-h[0])+Math.abs(r-h[1])<3)continue;
-  let ahead=false;for(let k=1;k<=3;k++)if(c==h[0]+dir[0]*k&&r==h[1]+dir[1]*k)ahead=true;if(!ahead)out.push([c,r])}return out}
-function addToken(v,ok){const F=freeCells();if(!F.length)return;const [c,r]=pick(F);tokens.push({c,r,v,ok,G:makeToken(c,r,v)})}
+/* lugar livre: longe do Bip, fora do caminho logo à frente, longe dos outros números e do trem */
+function freeSpot(){const fx=Math.sin(ang),fz=Math.cos(ang);
+ for(let k=0;k<120;k++){const relax=k>80,x=rnd(-XM+.25,XM-.25),z=rnd(-ZM+.25,ZM-.25),dx=x-head.x,dz=z-head.z,d=Math.hypot(dx,dz);
+  if(d<(relax?1.6:2.6))continue;
+  const fr=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(!relax&&fr>0&&fr<4&&lat<1.1)continue;
+  if(tokens.some(t=>Math.hypot(t.x-x,t.z-z)<(relax?1.15:1.5)))continue;
+  let perto=false;for(let i=0;i<trail.length;i+=3){const q=trail[i];if(Math.hypot(q.x-x,q.z-z)<.8){perto=true;break}}if(perto&&!relax)continue;
+  return [x,z]}return null}
+function addToken(v,ok){const F=freeSpot();if(!F)return;const [x,z]=F;
+ tokens.push({x,z,v,ok,G:makeToken(x,z,v),age:0,vida:(S.kind=="regra"&&!ok)?rnd(8,11):1e9})}
 function fillTokens(){const have=new Set(tokens.map(t=>t.v));
  if(S.kind=="conta"){if(tokens.length)return;const vs=shuffle([S.q.c,...S.q.wrong]);vs.forEach(v=>addToken(v,v==S.q.c));return}
- let guard=0;while(tokens.length<6&&guard++<80){const okNow=tokens.filter(t=>t.ok).length,wantOk=okNow<2||(okNow<4&&Math.random()<.35);
+ /* começo do jogo: só números certos, para aprender a guiar sem perder vida */
+ const quer=S.intro?3:N_REGRA;
+ let guard=0;while(tokens.length<quer&&guard++<80){const okNow=tokens.filter(t=>t.ok).length,wantOk=S.intro||okNow<2||(okNow<3&&Math.random()<.35);
   const v=wantOk?S.rule.bom():S.rule.ruim();if(v<1||v>99||have.has(v)||S.rule.test(v)!=wantOk)continue;have.add(v);addToken(v,wantOk)}}
 function drawLives(){const H=`<svg class="hrt" viewBox="0 0 32 28" aria-hidden="true"><path d="M16 27C6 19 1 14 1 8.5 1 4.4 4.2 1 8.3 1c3 0 5.6 1.7 7.7 4.4C18.1 2.7 20.7 1 23.7 1 27.8 1 31 4.4 31 8.5 31 14 26 19 16 27z" fill="#ff4f6d" stroke="#8a1630" stroke-width="2"/></svg>`;
  $("lives").innerHTML=[0,1,2].map(i=>`<span class="${i<S.lives?"":"off"}">${H}</span>`).join("");$("lives").setAttribute("aria-label",`${S.lives} vidas`)}
 function drawScore(){$("sc").innerHTML=`${S.ok}<small>${S.ok==1?"vagão":"vagões"}</small>`;$("cb").textContent=S.combo>=3?`${S.combo} seguidos!`:""}
 function toast(html,cls,long){const t=$("toast");t.className="toast";void t.offsetWidth;t.innerHTML=html;t.className="toast show "+cls+(long?" long":"")}
 function hurt(){S.lives--;drawLives();SFX.no();shake=.45;const f=$("flash");f.classList.add("on");setTimeout(()=>f.classList.remove("on"),60);BIPV.setMood(P,"ops");S.combo=0;drawScore()}
-function eat(t){tokens.splice(tokens.indexOf(t),1);const x=cellX(t.c),z=cellZ(t.r);dispose(t.G);
- if(t.ok){S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);S.inPhase++;grow++;plates.push(t.v);SFX.ok(S.combo);burst(x,z,0x2fd47a);BIPV.setMood(P,S.combo%5==0?"festa":"feliz");
+function eat(t){tokens.splice(tokens.indexOf(t),1);const x=t.x,z=t.z;dispose(t.G);
+ if(t.ok){S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);S.inPhase++;wagons.push(makeWagon(wagons.length,t.v));SFX.ok(S.combo);burst(x,z,0x2fd47a);BIPV.setMood(P,S.combo%5==0?"festa":"feliz");
   toast(`+1 vagão${S.combo>=3?` <small style="font-size:.55em">${S.combo} seguidos!</small>`:""}`,"ok");
+  if(S.intro&&S.ok>=2)S.intro=false;
   if(S.kind=="conta"){S.okConta++;tokens.forEach(k=>dispose(k.G));tokens=[]}
   drawScore();
   if(S.inPhase>=POR_FASE){S.phase++;newPhase(false)}
@@ -917,23 +941,8 @@ function eat(t){tokens.splice(tokens.indexOf(t),1);const x=cellX(t.c),z=cellZ(t.
    /* errou a conta: vem outra conta, com os números em outros lugares (não adianta ir tentando) */
    tokens.forEach(k=>dispose(k.G));tokens=[];S.q=pergunta(contaLv());drawQ()}
   if(S.lives<=0){over();return}fillTokens()}}
-/* bateu na parede ou no próprio trem: perde 1 vida, para um instante e vira para um lado livre */
-function crash(){hurt();SFX.bump();toast("Bateu!<small>cuidado com as paredes e com o trem</small>","no");
- if(S.lives<=0){over();return}state="stun";setTimeout(()=>{if(state!="stun")return;const d=bestTurn();if(!d){over();return}dir=d;queue=[];state="run";acc=0},900)}
-function freeAt(c,r){return c>=0&&r>=0&&c<NC&&r<NR&&!body.slice(0,body.length-1).some(([a,b])=>a==c&&b==r)}
-function space(c,r){/* quantas casas livres dá para alcançar dali (para escolher o lado com mais espaço) */
- const seen=new Set([c+","+r]),st=[[c,r]];let n=0;while(st.length&&n<80){const [a,b]=st.pop();n++;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const k=(a+dx)+","+(b+dy);if(!seen.has(k)&&freeAt(a+dx,b+dy)){seen.add(k);st.push([a+dx,b+dy])}})}return n}
-function bestTurn(){const h=body[0],opts=[[dir[1],-dir[0]],[-dir[1],dir[0]]].filter(([dx,dy])=>freeAt(h[0]+dx,h[1]+dy));
- if(!opts.length)return null;return opts.sort((a,b)=>space(h[0]+b[0],h[1]+b[1])-space(h[0]+a[0],h[1]+a[1]))[0]}
-function stepGame(){if(queue.length){const d=queue.shift();if(!(d[0]==-dir[0]&&d[1]==-dir[1]))dir=d}
- const h=body[0],nx=h[0]+dir[0],ny=h[1]+dir[1],willGrow=grow>0;
- const hit=nx<0||ny<0||nx>=NC||ny>=NR||body.slice(0,willGrow?body.length:body.length-1).some(([c,r])=>c==nx&&r==ny);
- if(hit){prev=body.map(p=>p.slice());crash();return}
- const old=body.map(p=>p.slice());body.unshift([nx,ny]);if(willGrow){grow--;wagons.push(makeWagon(wagons.length,plates.shift()))}else body.pop();
- prev=body.map((p,i)=>old[i]?old[i].slice():p.slice());
- const t=tokens.find(k=>k.c==nx&&k.r==ny);if(t)eat(t)}
 function over(){state="over";setTimeout(end,1200)}
-function end(){state="end";$("hud").hidden=true;turn=1;
+function end(){state="end";$("hud").hidden=true;turn=1;dica("");joy(null);
  const k=recKey(),novo=S.ok>(REC.best[k]||0);REC.sruns=(REC.sruns||0)+1;if(novo)REC.best[k]=S.ok;
  /* Bipcoins: 1 por vagão, até o limite do dia */
  const antes=hojeCoins(),add=Math.max(0,Math.min(S.ok,BIPV.SNAKE_DIA-antes));if(add)REC.scoins[dia()]=antes+add;salvar();
@@ -942,25 +951,76 @@ function end(){state="end";$("hud").hidden=true;turn=1;
  $("eT").textContent=`${S.ok} ${S.ok==1?"vagão":"vagões"}`;$("eNew").hidden=!novo;$("eBad").textContent=S.bad;$("eCombo").textContent=S.best;$("eLv").textContent=S.phase+1;
  const uniq=[...new Set(S.erros)];$("eRev").hidden=!uniq.length;$("eFacts").innerHTML=uniq.slice(0,10).map(e=>`<span>${e}</span>`).join("");
  BIPV.setMood(P,novo?"festa":"feliz");$("sEnd").hidden=false;$("bAgain").focus();drawRec()}
-/* pausa: os números e a regra somem; na volta eles mudam de lugar, mas a conta é a MESMA (não dá para pausar e pular conta difícil) e a sequência recomeça */
-/* pausa: o trem PERDE os vagões (volta ao tamanho do começo), porque os vagões são os pontos, o recorde e os Bipcoins.
-   Os números somem; na volta mudam de lugar, mas a conta é a mesma. Pausar para pensar ou pular conta não compensa. */
-function pause(v){if(v&&state=="run"){state="pause";const perdeu=S.ok;
-  if(perdeu||grow){wagons.splice(2).forEach(dispose);body=body.slice(0,3);prev=prev.slice(0,3);grow=0;plates=[]}
-  S.ok=0;S.combo=0;drawScore();
-  $("pTx").innerHTML=perdeu?`O trem perdeu os <b>${perdeu} ${perdeu==1?"vagão":"vagões"}</b> e voltou ao tamanho do começo. Quando você voltar, os números aparecem em outros lugares, mas a <b>conta é a mesma</b>.`
-   :`Pausar zera os vagões do trem. Quando você voltar, os números aparecem em outros lugares, mas a <b>conta é a mesma</b>.`;$("q").classList.add("hide");tokens.forEach(t=>t.G.visible=false);$("sPause").hidden=false;$("bResume").focus()}
- else if(!v&&state=="pause"){$("sPause").hidden=true;tokens.forEach(t=>dispose(t.G));tokens=[];
-  state="count";let n=3;const tick=()=>{if(state!="count")return;$("cd").innerHTML=n?`<span>${n}</span>`:`<span>JÁ!</span>`;n?SFX.cd():SFX.go();if(n--)setTimeout(tick,600);else setTimeout(()=>{$("cd").innerHTML="";$("q").classList.remove("hide");fillTokens();state="run";acc=0;last=performance.now()},350)};tick()}}
-/* direção: até 2 viradas guardadas; não deixa voltar para trás */
-function steer(d){if(state!="run"&&state!="count"&&state!="stun")return;const lastD=queue.length?queue[queue.length-1]:dir;if(d[0]==lastD[0]&&d[1]==lastD[1])return;if(d[0]==-lastD[0]&&d[1]==-lastD[1])return;if(queue.length<2){queue.push(d);SFX.turn()}}
-const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-document.addEventListener("keydown",e=>{const k=e.key.toLowerCase(),m={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"}[k];
- if(m&&state!="menu"&&state!="end"){steer(DIRS[m]);e.preventDefault()}
+/* pausa: o trem continua do mesmo tamanho. Os números somem e voltam em outros lugares; a sequência zera.
+   Se havia uma conta, ela é trocada e vai para a lista "Para revisar" (pausar para pular conta não esconde nada). */
+function pause(v){if(v&&state=="run"){state="pause";joy(null);S.combo=0;drawScore();
+  let pulou="";if(S.kind=="conta"){pulou=`${S.q.txt} = <b>${S.q.c}</b>`;S.erros.push(pulou)}
+  $("pTx").innerHTML=`O trem continua com os vagões. Na volta, os números aparecem em outros lugares e a sequência recomeça.`+(pulou?` A conta <b>${S.q.txt}</b> vai ser trocada e fica na lista para revisar no fim.`:"");
+  $("q").classList.add("hide");tokens.forEach(t=>t.G.visible=false);$("sPause").hidden=false;$("bResume").focus()}
+ else if(!v&&state=="pause"){$("sPause").hidden=true;tokens.forEach(t=>dispose(t.G));tokens=[];if(S.kind=="conta"){S.q=pergunta(contaLv());drawQ()}
+  state="count";let n=3;const tick=()=>{if(state!="count")return;$("cd").innerHTML=n?`<span>${n}</span>`:`<span>JÁ!</span>`;n?SFX.cd():SFX.go();if(n--)setTimeout(tick,600);else setTimeout(()=>{$("cd").innerHTML="";$("q").classList.remove("hide");fillTokens();state="run";last=performance.now()},350)};tick()}}
+
+/* ---------- controles ---------- */
+/* mouse: o Bip segue o ponteiro. Dedo: joystick invisível (arrasta em qualquer lugar) ou toque rápido = "vá até ali".
+   Setas/WASD: direção da tela (dá para combinar duas setas e andar na diagonal). O último controle usado manda. */
+let ctl=null,mira=null,joyO=null,joyV=null,joyT0=0;const teclas=new Set();
+const ray=new THREE.Raycaster(),chao=new THREE.Plane(new THREE.Vector3(0,1,0),0),ndc=new THREE.Vector2(),pt=new THREE.Vector3();
+function noChao(cx,cy){ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(ndc,cam);return ray.ray.intersectPlane(chao,pt)?{x:pt.x,z:pt.z}:null}
+const jogando=()=>state=="run"||state=="count";
+function mexeu(){if(S&&!S.mexeu){S.mexeu=true;setTimeout(()=>dica(""),1200)}}
+function joy(o,x,y){const j=$("joy");if(!o){j.classList.remove("on");return}j.style.left=o.x+"px";j.style.top=o.y+"px";j.classList.add("on");
+ const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),k=d>40?40/d:1;$("joyK").style.transform=`translate(${dx*k}px,${dy*k}px)`}
+const fora=e=>e.target.closest&&e.target.closest("button,a,.scr,.glass");
+document.addEventListener("pointerdown",e=>{if(!jogando()||fora(e))return;
+ if(e.pointerType=="mouse"){ctl="mouse";mira=noChao(e.clientX,e.clientY);mexeu();return}
+ joyO={x:e.clientX,y:e.clientY,id:e.pointerId};joyV=null;joyT0=performance.now();joy(joyO,e.clientX,e.clientY)},{passive:true});
+document.addEventListener("pointermove",e=>{if(!jogando())return;
+ if(e.pointerType=="mouse"){if(fora(e)&&ctl!="mouse")return;ctl="mouse";mira=noChao(e.clientX,e.clientY);if(mira)mexeu();return}
+ if(!joyO||e.pointerId!=joyO.id)return;const dx=e.clientX-joyO.x,dy=e.clientY-joyO.y;joy(joyO,e.clientX,e.clientY);
+ if(Math.hypot(dx,dy)>10){ctl="joy";joyV={dx,dy};mexeu()}},{passive:true});
+function solta(e){if(!joyO||e.pointerId!=joyO.id)return;const curto=!joyV&&performance.now()-joyT0<350;
+ if(curto&&jogando()){const m=noChao(joyO.x,joyO.y);if(m){ctl="ponto";mira=m;mexeu()}}
+ else if(ctl=="joy")ctl=null;/* soltou o dedo: o Bip segue reto */
+ joyO=null;joyV=null;joy(null)}
+document.addEventListener("pointerup",solta);document.addEventListener("pointercancel",solta);
+const TECLA={arrowup:"u",w:"u",arrowdown:"d",s:"d",arrowleft:"l",a:"l",arrowright:"r",d:"r"};
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase(),m=TECLA[k];
+ if(m&&state!="menu"&&state!="end"){teclas.add(m);ctl="teclas";mexeu();e.preventDefault()}
  else if(k=="p"||k=="escape"){state=="pause"?pause(false):pause(true)}else if((k==" "||k=="enter")&&!$("sStart").hidden&&document.activeElement==document.body){start()}});
-let sx0=null,sy0=null;$("cv").addEventListener("pointerdown",e=>{sx0=e.clientX;sy0=e.clientY});
-$("cv").addEventListener("pointerup",e=>{if(sx0==null)return;const dx=e.clientX-sx0,dy=e.clientY-sy0;sx0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;steer(Math.abs(dx)>Math.abs(dy)?(dx>0?DIRS.right:DIRS.left):(dy>0?DIRS.down:DIRS.up))});
-[["dU","up"],["dD","down"],["dL","left"],["dR","right"]].forEach(([id,d])=>$(id).addEventListener("pointerdown",e=>{e.preventDefault();steer(DIRS[d])}));
+document.addEventListener("keyup",e=>{const m=TECLA[e.key.toLowerCase()];if(m)teclas.delete(m)});
+window.addEventListener("blur",()=>teclas.clear());
+/* para onde o jogador quer ir agora (ângulo) ou null = seguir reto */
+function querAng(){
+ if(ctl=="teclas"){const x=(teclas.has("r")?1:0)-(teclas.has("l")?1:0),z=(teclas.has("d")?1:0)-(teclas.has("u")?1:0);return x||z?Math.atan2(x,z):null}
+ if(ctl=="joy"&&joyV)return Math.atan2(joyV.dx,joyV.dy);
+ if((ctl=="mouse"||ctl=="ponto")&&mira){const dx=mira.x-head.x,dz=mira.z-head.z;if(Math.hypot(dx,dz)<.45){if(ctl=="ponto")ctl=null;return null}return Math.atan2(dx,dz)}
+ return null}
+function mover(dt){S.t+=dt;let w=querAng();
+ /* ajuda de mira: se o jogador já aponta quase para um número logo à frente, o Bip acerta a curva (vale para qualquer número, certo ou errado) */
+ const base=w==null?ang:w;let melhor=null,md=9;
+ for(const t of tokens){const dx=t.x-head.x,dz=t.z-head.z,d=Math.hypot(dx,dz);if(d>2.3||d<.05)continue;const a=Math.atan2(dx,dz);if(Math.abs(difAng(a,base))<.32&&Math.abs(difAng(a,ang))<.9&&d<md){md=d;melhor=a}}
+ if(melhor!=null)w=melhor;
+ if(w!=null){const d=difAng(w,ang),mx=GIRO*dt;ang+=Math.max(-mx,Math.min(mx,d))}
+ const v=vel();let nx=head.x+Math.sin(ang)*v*dt,nz=head.z+Math.cos(ang)*v*dt,bateu=false;
+ /* parede: não tira vida; o Bip desliza junto da parede */
+ if(Math.abs(nx)>XM){nx=Math.sign(nx)*XM;const c=Math.cos(ang),cw=w==null?0:Math.cos(w);ang=Math.abs(c)>.08?(c>0?0:Math.PI):Math.abs(cw)>.08?(cw>0?0:Math.PI):(head.z>0?Math.PI:0);bateu=true}
+ if(Math.abs(nz)>ZM){nz=Math.sign(nz)*ZM;const s=Math.sin(ang),sw=w==null?0:Math.sin(w);ang=Math.abs(s)>.08?(s>0?Math.PI/2:-Math.PI/2):Math.abs(sw)>.08?(sw>0?Math.PI/2:-Math.PI/2):(head.x>0?-Math.PI/2:Math.PI/2);bateu=true}
+ if(bateu&&!S.parede){SFX.bump();shake=.12}S.parede=bateu;
+ head.x=nx;head.z=nz;
+ /* rastro: um ponto a cada 8 cm; guarda só o que o trem precisa */
+ const q=trail[0];if(!q||Math.hypot(q.x-nx,q.z-nz)>.08)trail.unshift({x:nx,z:nz});
+ const precisa=(wagons.length+1)*SP+3;let L=0;for(let i=1;i<trail.length;i++){L+=Math.hypot(trail[i].x-trail[i-1].x,trail[i].z-trail[i-1].z);if(L>precisa){trail.length=i+1;break}}
+ /* números: os errados somem sozinhos depois de alguns segundos (para não lotar a tela) */
+ for(const t of tokens.slice()){t.age+=dt;if(t.age>t.vida){const f=Math.max(0,1-(t.age-t.vida)/.6);t.G.userData.mats.forEach(m=>m.opacity=m.userData.op*f);if(f<=0){tokens.splice(tokens.indexOf(t),1);dispose(t.G);fillTokens()}}}
+ /* comer: o que estiver na "boca" do Bip */
+ const t=tokens.find(k=>Math.hypot(k.x-head.x,k.z-head.z)<RAIO&&k.age<=k.vida);if(t)eat(t)}
+/* vagões: cada um fica a SP casas do anterior, em cima do rastro */
+function poeVagoes(t,dt){let i=0,need=SP,acc=0,px=head.x,pz=head.z;const andando=state=="run"&&!window.__parado;
+ const pos=(w,x,z,ty)=>{w.position.set(x,andando?Math.abs(Math.sin(t*12+i))*.02:0,z);if(ty!=null){const e=difAng(ty,w.rotation.y);w.rotation.y+=e*Math.min(1,dt*14)}w.userData.wh.forEach(k=>k.rotation.x+=andando?dt*8:0)};
+ for(let k=0;k<trail.length&&i<wagons.length;k++){const q=trail[k],sl=Math.hypot(q.x-px,q.z-pz);
+  while(i<wagons.length&&acc+sl>=need){const f=sl?(need-acc)/sl:0;pos(wagons[i],px+(q.x-px)*f,pz+(q.z-pz)*f,sl>.001?Math.atan2(px-q.x,pz-q.z):null);i++;need+=SP}
+  acc+=sl;px=q.x;pz=q.z}
+ for(;i<wagons.length;i++)pos(wagons[i],px,pz,null)}
 $("bGo").onclick=start;$("bAgain").onclick=start;$("bPause").onclick=()=>pause(true);$("bResume").onclick=()=>pause(false);
 $("bQuit").onclick=()=>{state="menu";$("sPause").hidden=true;$("hud").hidden=true;clearBoard();$("sStart").hidden=false;turn=1};
 $("bMenu").onclick=()=>{$("sEnd").hidden=true;$("sStart").hidden=false;clearBoard();$("bGo").focus()};
@@ -969,26 +1029,21 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)pause(true)
 /* ---------- animação ---------- */
 let turn=1,walk=0,yaw=0;
 const lerp=(a,b,t)=>a+(b-a)*t;
-function segPos(i,a){const p=prev[i]||body[i],q=body[i];return [cellX(lerp(p[0],q[0],a)),cellZ(lerp(p[1],q[1],a))]}
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;if(document.hidden)return;tAll+=dt;const t=tAll;
  if(Q>.55&&raw<.5){if(qWait>0)qWait-=raw;else{qN++;qT+=raw;if(qN>=40||qT>.9){if(qT/qN>1/28){Q=Math.max(.55,Q*.75);size()}qN=0;qT=0;qWait=.4}}}
- if(state=="run"&&!window.__parado){acc+=dt;const st=stepTime();while(acc>=st&&state=="run"){acc-=st;stepGame()}}
- const playing=S&&(state=="run"||state=="count"||state=="stun"||state=="pause"||state=="over");
- const a=state=="run"?Math.min(1,acc/stepTime()):1;
- if(playing){const [hx,hz]=segPos(0,a);P.g.position.set(hx,0,hz);P.g.scale.setScalar(lerp(P.g.scale.x,.66,Math.min(1,dt*6)));
-  const tgt=Math.atan2(dir[0],dir[1]);let d=tgt-yaw;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;yaw+=d*Math.min(1,dt*14);P.g.rotation.y=yaw;
-  wagons.forEach((w,i)=>{const q=body[i+1];if(!q){w.visible=false;return}w.visible=true;const [x,z]=segPos(i+1,a),p=prev[i+1]||q;w.position.set(x,0,z);
-   const dx=q[0]-p[0],dz=q[1]-p[1];if(dx||dz){const ty=Math.atan2(dx,dz);let e=ty-w.rotation.y;while(e>Math.PI)e-=Math.PI*2;while(e<-Math.PI)e+=Math.PI*2;w.rotation.y+=e*Math.min(1,dt*12)}
-   w.userData.wh.forEach(k=>k.rotation.x+=state=="run"?dt*8:0);w.position.y=state=="run"?Math.abs(Math.sin(t*12+i))*.02:0})}
+ if(state=="run"&&!window.__parado)mover(dt);
+ const playing=S&&(state=="run"||state=="count"||state=="pause"||state=="over");
+ if(playing){P.g.position.set(head.x,0,head.z);P.g.scale.setScalar(lerp(P.g.scale.x,.66,Math.min(1,dt*6)));
+  yaw+=difAng(ang,yaw)*Math.min(1,dt*16);P.g.rotation.y=yaw;poeVagoes(t,dt)}
  else{P.g.position.lerp(new THREE.Vector3(0,0,0),Math.min(1,dt*4));P.g.scale.setScalar(lerp(P.g.scale.x,1,Math.min(1,dt*5)));yaw+=(0-yaw)*Math.min(1,dt*5);P.g.rotation.y=yaw}
  P.shadow.position.set(P.g.position.x,.01,P.g.position.z);P.shadow.scale.setScalar(P.g.scale.x);
  /* passos do Bip */
- const moving=state=="run";walk+=dt*(moving?12:0);const sw=moving?Math.sin(walk)*.7:0;
+ const moving=state=="run"&&!window.__parado;walk+=dt*(moving?12:0);const sw=moving?Math.sin(walk)*.7:0;
  P.legs[0].rotation.x=sw;P.legs[1].rotation.x=-sw;P.arms[0].rotation.set(-sw*.8,0,.12);P.arms[1].rotation.set(sw*.8,0,-.12);
  if(!moving){P.arms[1].rotation.set(0,0,-.14+(state=="menu"?(2.6+Math.sin(t*10)*.3):0));P.legs[0].rotation.x=P.legs[1].rotation.x=0}
  P.inner.position.y=moving?Math.abs(Math.sin(walk))*.1:Math.sin(t*2.4)*.03;
  BIPV.tick(P,t,dt);
- tokens.forEach(k=>{const u=k.G.userData;u.sp.position.y=.8+Math.sin(t*2.5+u.ph)*.06});
+ tokens.forEach(k=>{const u=k.G.userData;const s=1+Math.sin(t*3+u.ph)*.07;u.ring.scale.set(s,s,s)});
  syms.forEach((s,i)=>{s.position.y=s.userData.y+Math.sin(t*.8+i)*.4});
  for(let i=bursts.length-1;i>=0;i--){const s=bursts[i],u=s.userData;u.t+=dt;u.v.y-=9*dt;s.position.addScaledVector(u.v,dt);s.material.opacity=Math.max(0,.9-u.t*1.2);if(u.t>.8){scene.remove(s);s.material.dispose();bursts.splice(i,1)}}
  /* câmera: no menu, perto do Bip; no jogo, de cima, vendo o tabuleiro inteiro */
@@ -997,6 +1052,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
  if(turn){const wide=innerWidth>760;cam.position.lerp(new THREE.Vector3(wide?-1.6:0,1.9,wide?5.2:6.2),Math.min(1,dt*3));cam.lookAt(wide?-2.2:0,wide?1.3:1.9,0)}
  else{cam.position.lerp(new THREE.Vector3(camGame.x+kx,camGame.y+ky,camGame.z),Math.min(1,dt*4));cam.lookAt(kx*.3,0,0)}
  R.render(scene,cam)}
+
 if(init()){requestAnimationFrame(loop)}else{document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;bottom:16px;left:16px;z-index:9">Seu navegador não conseguiu abrir o 3D. Tente atualizar a página.</p>')}
 </script>
 
