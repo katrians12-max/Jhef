@@ -49,3 +49,14 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Runner e Snake usam a semente da sala para as contas e obstáculos (iguais para todos, pela ordem da conta). Aos 80% do tempo vem a morte súbita.
 - Tempo: 10 min no desafio de um jogo; 3 min por jogo na maratona. Na maratona, em cada jogo o 1º ganha tantos pontos quantos alunos na sala e o último ganha 1.
 - Testes: `ferramentas/teste/aovivo.py` (professor + 3 alunos, Runner e Snake) e `ferramentas/teste/maratona.py` (os 5 jogos em sequência).
+
+## Bip Bomber: corrida no labirinto
+
+- Objetivo de cada arena: chegar ao **portão de saída** antes do tempo acabar. O portão tem um número; cada ficha levada até a casa amarela da frente dele divide esse número (30 ÷ 2 ÷ 3 ÷ 5 = 1) e, em 1, ele abre.
+- As fichas servem para as duas coisas: soltar bomba e abrir o portão (essa é a estratégia).
+- **Muros de número** (a partir da arena 2): o muro k desce quando o **pulso** (a cada 4 s) é múltiplo de k. Piscam antes de mudar e não fecham em cima do Bip.
+- Tempo esgotado: −1 vida e labirinto novo. Robôs são vigias (não precisa derrubar).
+- Primeira partida: **treino guiado** de 6 passos (fica marcado em `bmeta.tot.treino`).
+- Controles: a tecla/botão do número solta a bomba daquele número na hora; X monta bomba composta (arena 3+). Chute de bomba desde o começo.
+- Testes: `ferramentas/teste/bomber.py` (54 verificações).
+

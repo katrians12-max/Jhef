@@ -1,4 +1,4 @@
-"""Testa o Bip Bomber (protótipo): regras de divisibilidade, fichas de fatores, robôs, portal, emergência, controles e celular."""
+"""Testa o Bip Bomber (labirinto): treino guiado, divisibilidade, fichas, portão com fatoração, muros do pulso, tempo, robôs, controles e celular."""
 import asyncio,sys
 from playwright.async_api import async_playwright
 B='http://localhost:8767';OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/'
@@ -14,7 +14,7 @@ async def ctx(b,w=1366,h=768,mobile=False):
         else:await r.abort()
     await c.route('**/*',rt);pg=await c.new_page();pg.set_default_timeout(10000);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));return c,pg,errs
 # arena vazia para testar cada regra isolada (sem robôs, sem caixas)
-LIMPA="""(()=>{for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(caixa[r][c])tiraCaixa(c,r);robos.forEach(rb=>dispose(rb.G));robos=[];[...bombas,...fichas,...poderes].forEach(o=>dispose(o.G));bombas=[];fichas=[];poderes=[];chamas.forEach(f=>dispose(f.G));chamas=[];if(portal)dispose(portal.G);portal=null;invul=0;P.x=1;P.y=1;posBip()})()"""
+LIMPA="""(()=>{treino=null;for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(caixa[r][c])tiraCaixa(c,r);robos.forEach(rb=>dispose(rb.G));robos=[];[...bombas,...fichas,...poderes].forEach(o=>dispose(o.G));bombas=[];fichas=[];poderes=[];chamas.forEach(f=>dispose(f.G));chamas=[];portas.forEach(d=>{G[d.r][d.c]=0;PORTA[d.r][d.c]=null;d.G.visible=false});portas=[];tempo=999;invul=0;P.x=1;P.y=1;posBip()})()"""
 def roda(seg):return f"(()=>{{for(let i=0;i<{int(seg*30)};i++){{if(state!='play')break;step(1/30)}}}})()"
 async def main():
     async with async_playwright() as p:
@@ -25,9 +25,22 @@ async def main():
         r=await P.evaluate("(()=>{const o=JSON.parse(localStorage.getItem('bipsite-runner:t1'));return [o.best.bomber,o.bmeta.est,o.bmeta.conq.a3,o.bruns,localStorage.getItem('bipsite-bomber:t1'),o.best.tabuada]})()")
         check('quem jogou o protótipo não perde nada: recorde, estrelas e conquistas migram',r==[200123,9,1,4,None,500],r)
         await P.click('#bGo');await P.wait_for_timeout(800)
-        r=await P.evaluate("({pr:primosDa(arena),est:estoque,ini:[caixa[1][1],caixa[1][2],caixa[2][1]].every(x=>!x),portal:caixa.flat().filter(x=>x&&x.esconde=='portal').length,rob:robos.map(rb=>rb.c+rb.r),pilar:G[2][2]})")
-        check('arena 1: bombas 2 e 3, começo livre, um portal escondido, pilares fixos',r['pr']==[2,3] and r['ini'] and r['portal']==1 and r['pilar']==1,r)
-        check('robôs nascem longe do Bip',all(d>=8 for d in r['rob']) and len(r['rob'])>=2,r)
+        # --- treino guiado na primeira vez
+        r=await P.evaluate("({W,H,passo:treino&&treino.passo,est:estoque,porta:[portao.c,portao.r,portao.n,portao.fc,portao.fr],cx:caixa[1][4]&&caixa[1][4].n,rob:robos.length,seta:seta.visible,dica:$('dicaT').textContent})")
+        check('primeira partida começa no treino: arena 11×9, caixa 6, portão 6, só bombas 2, sem robôs',r['W']==11 and r['passo']==0 and r['cx']==6 and r['porta'][2]==6 and r['est']=={'2':3} and r['rob']==0 and 'Treino 1' in r['dica'],r)
+        await P.keyboard.down('ArrowRight');await P.wait_for_timeout(900);await P.keyboard.up('ArrowRight');await P.evaluate("P.x=3;P.y=1;"+roda(.05))
+        await P.keyboard.press('2');p1=await P.evaluate("[bombas.length,bombas[0]&&bombas[0].d,treino.passo]")
+        check('tecla 2 solta a bomba 2 na hora (um toque só) e o treino avança',p1[0]==1 and p1[1]==2 and p1[2]==2,p1)
+        await P.evaluate("P.x=1;P.y=3;"+roda(2.6))
+        r=await P.evaluate("[!!caixa[1][4],fichas.map(f=>f.p),treino.passo,vidas]")
+        check('treino: a bomba 2 quebra a caixa 6 e solta a ficha 3 (6 ÷ 2 = 3)',r[0]==False and r[1]==[3] and r[2]==3 and r[3]==3,r)
+        await P.evaluate("P.x=4;P.y=1;"+roda(.2))
+        await P.evaluate("P.x=portao.fc;P.y=portao.fr;"+roda(1.4))
+        r=await P.evaluate("[portao.n,portao.aberto,treino.passo,estoque[2],estoque[3]]")
+        check('na frente do portão as fichas dividem o número: 6 ÷ 2 ÷ 3 = 1, abre',r==[1,True,5,1,0],r)
+        await P.evaluate("dirIn=[1,0];"+roda(.6)+";dirIn=[0,0]")
+        r=await P.evaluate("({arena,treino,W,feito:REC.tot.treino,tempo,portas:portas.length,pr:primosDa(arena)})")
+        check('entrar no portão termina o treino: arena 2 com tempo, muros de número e bomba 5',r['arena']==2 and r['treino'] is None and r['feito']==1 and r['tempo']>60 and r['portas']>=1 and 5 in r['pr'],r)
         await P.evaluate(LIMPA)
         # --- regra: múltiplo destrói; não múltiplo segura o fogo e gasta a bomba
         await P.evaluate("poeCaixa(3,1,12);sel=5;estoque[5]=1;P.x=1;P.y=1;colocar();bombas[0].c=1;bombas[0].alc=3;explodir(bombas[0])")
@@ -37,7 +50,7 @@ async def main():
         check('bomba 2 destrói 30 e solta fichas 3 e 5 (30 ÷ 2 = 15 = 3 × 5)',r['cx'] is None and sorted(f[0] for f in r['fichas'])==[3,5],r)
         await P.evaluate("P.x=3;P.y=1;invul=5;"+roda(.2).replace("(()=>{","(()=>{")+";")
         r=await P.evaluate("({est:{...estoque},fichas:fichas.length})")
-        check('passar por cima pega as fichas (vira bomba no estoque)',r['est']['3']==4 and r['est'].get('5')==1 and r['fichas']==0,r)
+        check('passar por cima pega as fichas (vira bomba no estoque)',r['est']['3']==2 and r['est'].get('5')==1 and r['fichas']==0,r)
         # --- o fogo para na primeira caixa e não passa por pilar
         await P.evaluate(LIMPA+";poeCaixa(4,1,6);poeCaixa(5,1,6)")
         r=await P.evaluate("(()=>{const b={c:3,r:1,d:2,alc:3};const x=raio(b);return [x.cells.length,x.toques,raio({c:1,r:1,d:2,alc:3}).cells.some(([c,r])=>c==2&&r==2)]})()")
@@ -55,7 +68,7 @@ async def main():
         await P.evaluate("sel=3;colocar();explodir(bombas[0])")
         check('Blindado 12: bomba 2 divide (6), de novo (3), bomba 3 derruba',n1==6 and n2==3 and await P.evaluate("!B1.vivo"),[n1,n2])
         # --- reação em cadeia
-        await P.evaluate(LIMPA+";cap=3;estoque[2]=9;sel=2;P.x=1;P.y=3;colocar();P.x=1;P.y=5;colocar();P.x=1;P.y=9;invul=99")
+        await P.evaluate(LIMPA+";cap=3;estoque[2]=9;sel=2;P.x=1;P.y=3;colocar();P.x=1;P.y=5;colocar();P.x=1;P.y=7;invul=99")
         await P.evaluate("explodir(bombas[0]);"+roda(.2))
         check('reação em cadeia: uma bomba no fogo da outra explode junto',await P.evaluate("bombas.length==0"))
         # --- o fogo machuca o Bip qualquer que seja o número
@@ -63,7 +76,7 @@ async def main():
         await P.evaluate(roda(.1))
         check('fogo da própria bomba tira vida do Bip',await P.evaluate("vidas==2"))
         await P.evaluate(LIMPA+";window.R3=novoRobo('v',1,1,6);R3.tc=1;R3.tr=1;"+roda(.05))
-        check('encostar em robô tira vida',await P.evaluate("vidas==1"))
+        check('encostar em robô tira vida, o Bip fica onde está e o robô fica tonto',await P.evaluate("vidas==1&&P.x==1&&R3.atord>0"))
         # --- só uma bomba por vez no começo
         await P.evaluate(LIMPA+";cap=1;estoque[2]=5;sel=2;P.x=1;P.y=1;colocar();P.x=3;P.y=1;colocar()")
         check('capacidade: só 1 bomba por vez no começo',await P.evaluate("bombas.length==1"))
@@ -77,24 +90,41 @@ async def main():
         check('ajuda na esquina: desliza para o corredor e desce',await P.evaluate("P.x==1&&P.y>1.3"),await P.evaluate("[P.x,P.y]"))
         await P.evaluate("P.x=1;P.y=1;estoque[2]=3;sel=2;colocar();dirIn=[1,0];"+roda(.45)+";dirIn=[-1,0];"+roda(.6)+";dirIn=[0,0]")
         check('sai de cima da bomba e não consegue voltar para ela',await P.evaluate("P.x>=1.9"),await P.evaluate("[P.x,P.y]"))
-        # --- portal: escondido, explodir acorda robô, abre sem robôs, leva para a próxima arena
-        await P.evaluate(LIMPA+";poeCaixa(3,1,4);caixa[1][3].esconde='portal';estoque[2]=5;sel=2;P.x=1;P.y=1;invul=99;colocar();explodir(bombas[0])")
-        check('portal aparece quando a caixa dele quebra; abre sem robôs',await P.evaluate("portal&&portal.aberto"))
-        await P.evaluate("colocar();explodir(bombas[0])")
-        check('explodir o portal acorda um robô e fecha o portal',await P.evaluate("robos.length==1&&!portal.aberto"))
-        await P.evaluate("robos.forEach(rb=>dispose(rb.G));robos=[];atualizaPortal();P.x=3;P.y=1;"+roda(.1))
-        r=await P.evaluate("({arena,concluidas,pr:primosDa(arena),rec:DEC(REC.best).arena,e5:estoque[5]})")
-        check('entrar no portal aberto: arena 2, chega a bomba 5, recorde salvo',r['arena']==2 and r['concluidas']==1 and 5 in r['pr'] and r['rec']==2 and r['e5']>=2,r)
+        # --- muros de número: abrem quando o pulso é múltiplo do número; não fecham em cima do Bip
+        await P.evaluate(LIMPA+";window.D=novaPorta(3,2,2);pulso=1;D.aberto=false;invul=99")
+        r=await P.evaluate("[ehChao(3,2),raio({c:3,r:1,d:2,alc:3}).cells.some(([c,r])=>c==3&&r==2)]")
+        check('muro 2 fechado no pulso 1: não passa nem o Bip nem o fogo',r==[False,False],r)
+        await P.evaluate("pulsoT=PULSO-.02;"+roda(.1));r=await P.evaluate("[pulso,D.aberto,ehChao(3,2)]")
+        check('pulso 2 (múltiplo de 2): o muro 2 desce',r==[2,True,True],r)
+        await P.evaluate("P.x=3;P.y=2;pulsoT=PULSO-.02;"+roda(.1));r=await P.evaluate("[pulso,D.aberto,D.espera]")
+        check('pulso 3: o muro não sobe em cima do Bip (espera ele sair)',r==[3,True,True],r)
+        await P.evaluate("P.x=3;P.y=1;"+roda(.1));check('Bip saiu: o muro sobe',await P.evaluate("!D.aberto"))
+        await P.evaluate("window.D3=novaPorta(5,2,3);pulso=5;pulsoT=PULSO-.02;"+roda(.1))
+        check('pulso 6: abre o muro 2 e o muro 3 (6 é múltiplo dos dois)',await P.evaluate("pulso==6&&D.aberto&&D3.aberto"))
+        # --- portão: cada ficha divide o número; sem a ficha certa, avisa
+        await P.evaluate(LIMPA+";portao.n=30;portao.aberto=false;estoque={2:1,3:1,5:0};P.x=portao.fc;P.y=portao.fr;invul=99;"+roda(2))
+        r=await P.evaluate("[portao.n,portao.aberto,estoque[2],estoque[3],$('toast').textContent]")
+        check('portão 30 com fichas 2 e 3: 30 ÷ 2 ÷ 3 = 5 e avisa que falta o 5',r[0]==5 and not r[1] and r[2]==0 and r[3]==0 and 'pede 5' in r[4],r)
+        await P.evaluate("estoque[5]=1;"+roda(.6));check('com a ficha 5: 5 ÷ 5 = 1, o portão abre',await P.evaluate("portao.n==1&&portao.aberto&&$('portaoN').textContent=='aberto!'"))
+        await P.evaluate("window.a0=arena;P.x=portao.c;P.y=portao.r;"+roda(.1))
+        r=await P.evaluate("({arena,a0,concluidas,rec:DEC(REC.best).arena,tempo})")
+        await P.evaluate("if(state=='carta'){mostraCartas();escolheCarta(document.querySelector('[data-c]').dataset.c)}");r=await P.evaluate("({arena,a0,concluidas,rec:DEC(REC.best).arena,tempo,state})")
+        check('entrar no portão aberto: próxima arena (com escolha de carta), recorde salvo, relógio novo',r['arena']==r['a0']+1 and r['concluidas']==2 and r['rec']==2 and r['tempo']>60 and r['state']=='play',r)
+        # --- tempo esgotado: os portões fecham, perde vida e o labirinto muda
+        await P.evaluate("vidas=3;window.v0=vidas;window.a1=arena;tempo=.05;invul=0;"+roda(.1))
+        r=await P.evaluate("[vidas,v0,arena,a1,tempo>60,state]")
+        check('tempo esgotado: −1 vida, mesma arena, labirinto e relógio novos',r[0]==r[1]-1 and r[2]==r[3] and r[4] and r[5]=='play',r)
         r=await P.evaluate("(()=>{const o=JSON.parse(localStorage.getItem(BIPV.runKey(PID||'anon')));return {b:BIPV.bomberDec(o.best.bomber).arena,c:Object.values(o.bcoins||{})[0],run:o.best.tabuada,g:BIPV.ganhosBomber(o)}})()")
         check('oficial: recorde e Bipcoins na chave do Runner (vai para a nuvem), sem apagar o Runner',r['b']==2 and r['c']>=5 and r['run']==500 and r['g']>=5,r)
         # --- carga de emergência: nunca fica sem saída
-        await P.evaluate(LIMPA+";estoque={2:0,3:0,5:0};invul=99;window.R4=novoRobo('v',9,9,25);R4.tc=9;R4.tr=9;R4.vel=0;"+roda(4.6))
-        check('sem munição útil: carga de emergência com a bomba que serve (25 → 5)',await P.evaluate("estoque[5]==2&&sel==5"),await P.evaluate("estoque"))
+        await P.evaluate(LIMPA+";estoque={2:0,3:0,5:0};invul=99;portao.n=25;portao.aberto=false;"+roda(3.4))
+        check('sem munição: carga de emergência com a ficha que o portão pede (25 → 5)',await P.evaluate("estoque[5]==2&&sel==5"),await P.evaluate("estoque"))
         await P.screenshot(path=OUT+'b-jogo.png')
         # --- bombas compostas (a partir da arena 3)
-        await P.evaluate(LIMPA+";arena=2;estoque={2:3,3:3,5:2};sel=2;combinando=false;alternaCombinar()")
+        await P.evaluate(LIMPA+";arena=2;estoque={2:3,3:3,5:2};sel=2;combinando=false;drawArsenal();alternaCombinar()")
         check('antes da arena 3 não dá para juntar primos',await P.evaluate("!combinando&&!$('arsenal').querySelector('[data-x]')"))
         await P.evaluate("arena=3;drawArsenal()");await P.click('#arsenal [data-x]');await P.click('#arsenal [data-p="2"]');await P.click('#arsenal [data-p="3"]')
+        check('no modo ×, tocar nos números monta a bomba sem soltar',await P.evaluate("bombas.length==0"))
         r=await P.evaluate("[sel,estoqueDe(sel),tipoDe(sel).alc]")
         check('× + 2 + 3 vira bomba 6 (estoque = menor entre as fichas de 2 e de 3)',r[0]==6 and r[1]==3 and r[2]==3,r)
         await P.screenshot(path=OUT+'b-composta.png')
@@ -105,9 +135,9 @@ async def main():
         r=await P.evaluate("[!caixa[1][2],!caixa[1][3],!!caixa[2][1],mis.comp]")
         check('bomba 6 atravessa e destrói 12 e 18 em fila, mas não o 9',r==[True,True,True,1],r)
         # --- missões e estrelas
-        await P.evaluate(LIMPA+";arena=3;sorteiaMissoes(3,2);mis.ids=['combo3','intocavel'];mis.combo=3;window.e0=REC.estrelas;concluidas=3;bestIni=0;portal=novoPortal(1,2);P.x=1;P.y=2;"+roda(.1))
+        await P.evaluate(LIMPA+";arena=3;sorteiaMissoes(90);tempo=80;window.e0=REC.estrelas;concluidas=3;bestIni=0;portao.n=1;abrePortao();P.x=portao.c;P.y=portao.r;"+roda(.1))
         r=await P.evaluate("[REC.estrelas-e0,state,arena]")
-        check('3 estrelas: vencer + combo de 3 + sem dano',r[0]==3,r)
+        check('3 estrelas: sair pelo portão + sobrar tempo + sem dano',r[0]==3,r)
         check('a cada 2 arenas aparece a escolha de cartas',r[1]=='carta' and r[2]==4,r)
         await P.wait_for_selector('#sCarta:not([hidden])',timeout=5000);await P.screenshot(path=OUT+'b-cartas.png')
         n=await P.locator('#cartas [data-c]').count();k=await P.evaluate("$('cartas').querySelector('[data-c]').dataset.c")
@@ -117,8 +147,8 @@ async def main():
         await P.evaluate("REC.tot.comboMax=3;checaConq()")
         check('conquista Combo triplo libera a carta Fogo perfurante',await P.evaluate("REC.conq.combo3==1&&JSON.parse(localStorage.getItem(RKEY)).bmeta.conq.combo3==1"))
         # --- chute e ímã
-        await P.evaluate(LIMPA+";cartas={chute:1,ima:1};estoque[2]=3;sel=2;P.x=1;P.y=1;invul=99;colocar();P.x=1;P.y=3;posBip();bombas[0].saindo=false;bombas[0].c=1;bombas[0].r=4;bombas[0].t=9;dirIn=[0,1];"+roda(.6)+";dirIn=[0,0]")
-        check('com a carta Chute, andar contra a bomba chuta ela pelo corredor',await P.evaluate("bombas[0].r>5"),await P.evaluate("[bombas[0].c,bombas[0].r]"))
+        await P.evaluate(LIMPA+";cartas={ima:1};estoque[2]=3;sel=2;P.x=1;P.y=1;invul=99;colocar();P.x=1;P.y=3;posBip();bombas[0].saindo=false;bombas[0].c=1;bombas[0].r=4;bombas[0].t=9;dirIn=[0,1];"+roda(.6)+";dirIn=[0,0]")
+        check('chute desde o começo: andar contra a bomba chuta ela pelo corredor',await P.evaluate("bombas[0].r>5"),await P.evaluate("[bombas[0].c,bombas[0].r]"))
         await P.evaluate("bombas.forEach(b=>dispose(b.G));bombas=[];P.x=1;P.y=1;poeFichas([5],3,1,0);window.f0=estoque[5]||0;"+roda(.8))
         check('com o Ímã, a ficha vem até o Bip',await P.evaluate("(estoque[5]||0)==f0+1"))
         # --- fim de jogo e recomeço
@@ -145,7 +175,16 @@ async def main():
         await P.screenshot(path=OUT+'b-cel.png')
         check('celular: joystick move o Bip e o botão coloca bomba',vis and x>1.3 and n==1,[vis,x,n])
         check('celular: sem rolagem lateral',await P.evaluate("document.documentElement.scrollWidth")<=844)
-        check('sem erros (celular)',not errs,errs[:3]);await c.close()
+        await P.evaluate("estoque[3]=2;bombas.forEach(b=>dispose(b.G));bombas=[];P.x=1;P.y=3;posBip()");await P.tap('#arsenal [data-p="3"]')
+        check('celular: tocar no 3 solta a bomba 3 na hora',await P.evaluate("bombas.length==1&&bombas[0].d==3"))
+        check('sem erros (celular deitado)',not errs,errs[:3]);await c.close()
+        # --- celular em pé: botões de bomba acima do joystick, nada sobreposto
+        c,P,errs=await ctx(b,390,844,True)
+        await P.goto(B+'/bomber.html');await P.wait_for_timeout(1000);await P.click('#bGo');await P.wait_for_timeout(1500)
+        r=await P.evaluate("(()=>{const a=$('arsenal').getBoundingClientRect(),j=$('joy').getBoundingClientRect(),bb=$('bBomba').getBoundingClientRect();return [a.bottom<=j.top+2,a.bottom<=bb.top+2,a.left>=0,a.right<=innerWidth,document.documentElement.scrollWidth<=innerWidth]})()")
+        await P.screenshot(path=OUT+'b-cel-empe.png')
+        check('celular em pé: botões de bomba acima do joystick e do botão, sem sair da tela',all(r),r)
+        check('sem erros (celular em pé)',not errs,errs[:3]);await c.close()
         await b.close()
     print(f'\n{len(ok)} ok, {len(bad)} com problema',bad)
 asyncio.run(main())
