@@ -60,4 +60,6 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Escudo grátis em cada arena (segura o 1º golpe). Estrelas: sair + sem dano + sem bomba errada.
 - Se não sobrar caixa útil para uma chave que falta, aparece uma caixa nova à frente da névoa (`garanteChaves`).
 - Primeira partida: treino guiado de 7 passos (`bmeta.tot.treino`).
-- Testes: `ferramentas/teste/bomber.py` (49 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
+- **Monstros** (um tipo novo estreia por arena, `NOVO`): Gosminha (anda à toa e cai nas explosões), Caçador (arena 2, acha o caminho até o Bip por BFS e desvia das bombas), Fujão (3, foge do Bip), Saltador (4, pula caixas), Blindado (4, número dividido a cada bomba certa), Multiplicador (6, número dobra), Bombardeiro (7, solta bombas vermelhas que só machucam o Bip). IA em `atualizaIA`/`escolhe`.
+- **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
+- Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).

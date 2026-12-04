@@ -326,7 +326,7 @@ const CONQ=[
  {id:"portao20",n:"Chaveiro",d:"Abrir 20 portões",alvo:20,v:()=>T_("portoes")},
  {id:"limpo3",n:"Bomba certa",d:"Vencer 3 arenas sem errar a bomba",alvo:3,v:()=>T_("limpas"),lib:"detona"},
  {id:"est30",n:"Colecionador",d:"Juntar 30 estrelas",alvo:30,v:()=>REC.estrelas,lib:"chave"},
- {id:"guard",n:"Caçador de Guardião",d:"Derrubar um Guardião (arena 5)",alvo:1,v:()=>T_("guard")},
+ {id:"guard",n:"Rei derrubado",d:"Derrotar o Rei Vírus (arena 5)",alvo:1,v:()=>T_("guard")},
  {id:"combo5",n:"Combo ×5",d:"Acertar 5 alvos com uma só bomba",alvo:5,v:()=>T_("comboMax")},
  {id:"fichas150",n:"Fatorador",d:"Pegar 150 chaves",alvo:150,v:()=>T_("fichas")},
  {id:"cx300",n:"Demolidor",d:"Destruir 300 caixas",alvo:300,v:()=>T_("cx")},
@@ -361,12 +361,15 @@ function drawRec(){const d=DEC(REC.best);$("rBest").textContent=REC.best?`Arena 
 let W=15,H=11;const FUSE=1.4,CHAMA=.5,CAP=6,DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const TIPO={2:{cor:0x3ce8ff,css:"#3ce8ff",alc:2},3:{cor:0x2fd47a,css:"#2fd47a",alc:2},5:{cor:0xff9a3c,css:"#ff9a3c",alc:3},7:{cor:0xc07aff,css:"#c07aff",alc:3}};
 const primosDa=a=>a<2?[2,3]:a<4?[2,3,5]:[2,3,5,7];
-const ROB={
- v:{nome:"Vagante",vel:1.45,cor:0xd23f6a,css:"#ff5a7a",pts:100},
- c:{nome:"Caçador",vel:2.2,cor:0xff8a2a,css:"#ff9a3c",pts:200},
- b:{nome:"Blindado",vel:1.15,cor:0x6b3fa0,css:"#a07aff",pts:300,divide:1},
- m:{nome:"Multiplicador",vel:1.5,cor:0x2fb36a,css:"#5ef08a",pts:250},
- g:{nome:"Guardião",vel:1,cor:0xd4a017,css:"#ffd24a",pts:1000,divide:1}};
+const ROB={/* vel = casas por segundo (antes do ajuste da arena) */
+ v:{nome:"Gosminha",vel:1.25,cor:0x3fcf5e,css:"#5ef08a",pts:100,jeito:"anda à toa e cai nas explosões"},
+ c:{nome:"Caçador",vel:2,cor:0xff8a2a,css:"#ff9a3c",pts:250,jeito:"acha o caminho até você pelo labirinto e foge das bombas"},
+ f:{nome:"Fujão",vel:2.3,cor:0x4fb3ff,css:"#7fd0ff",pts:300,jeito:"foge de você e das bombas: encurrale-o"},
+ s:{nome:"Saltador",vel:1.5,cor:0x9b5cff,css:"#b98cff",pts:250,jeito:"pula por cima das caixas para chegar em você"},
+ b:{nome:"Blindado",vel:1.1,cor:0x6b3fa0,css:"#a07aff",pts:300,divide:1,jeito:"cada bomba certa divide o número dele, até 1"},
+ m:{nome:"Multiplicador",vel:1.4,cor:0x2fb36a,css:"#5ef08a",pts:250,jeito:"o número dele dobra de tempos em tempos"},
+ k:{nome:"Bombardeiro",vel:1.6,cor:0x2b2f45,css:"#ff6a6a",pts:350,jeito:"solta bombas vermelhas quando te vê e foge"},
+ g:{nome:"Rei Vírus",vel:.95,cor:0xd23fb0,css:"#ff5ad1",pts:1500,divide:1,jeito:"o número dele é o do portão: cada bomba certa divide e preenche um □"}};
 const PODER={bomba:{txt:"Bomba +1",cor:"#ff9a5c"},fogo:{txt:"Fogo +1",cor:"#ff5a3c"},patins:{txt:"Patins",cor:"#5ef0e0"},escudo:{txt:"Escudo",cor:"#9fd8ff"}};
 
 /* ---------- estado ---------- */
@@ -443,7 +446,7 @@ function size(){if(!R)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Ma
 const PESO={2:4,3:4,5:3,7:2};
 function sorteiaPrimo(pr){const tot=pr.reduce((s,p)=>s+PESO[p],0);let x=Math.random()*tot;for(const p of pr){x-=PESO[p];if(x<0)return p}return pr[0]}
 function numCaixa(a,pr){if(Math.random()<.14)return sorteiaPrimo(pr);let v=1,sete=0;const k=rint(2,Math.min(4,2+Math.floor(a/4)));for(let i=0;i<k;i++){let p=sorteiaPrimo(pr);if(p==7&&sete)p=2;if(v*p<=240){v*=p;if(p==7)sete=1}}return v<4?v*2:v}
-function numRobo(t,a,pr){const k=t=="g"?rint(5,6+Math.floor(a/5)):t=="b"?rint(3,4):t=="m"?rint(1,2):t=="c"?rint(2,3):2;let v=1;for(let i=0;i<k;i++){const p=pick(pr);if(v*p<=(t=="g"?2520:420))v*=p}return v}
+function numRobo(t,a,pr){const k=t=="b"?rint(3,4):t=="m"?rint(1,2):t=="c"||t=="k"?rint(2,3):t=="f"?1:2;let v=1;for(let i=0;i<k;i++){const p=pick(pr);if(v*p<=420)v*=p}return v}
 const dimDa=a=>a<=1?[11,9]:a<=3?[13,9]:a<=6?[13,11]:[15,11];
 /* segundos que a névoa leva para atravessar a arena (a carta Antivírus deixa mais lenta) */
 const tempoDa=a=>((a<=1?75:a<=3?85:a<=6?95:105)+15*nivel("lento"))*(AOVIVO.on?.9:1);
@@ -462,29 +465,38 @@ function montarArena(a){
  /* portão de saída na parede da direita, embaixo; a casa da frente fica livre */
  const gc=W-1,gr=H-2,fc=W-2,fr=H-2;G[gr][gc]=3;
  const seguro=(c,r)=>c+r<=3||Math.abs(c-fc)+Math.abs(r-fr)<=1;
- const fs=treino?[2,3]:cadeadoDa(a,pr);
+ chefe=!treino&&a%5==0;
+ const fs=treino?[2,3]:chefe?cadeadoChefe(a,pr):cadeadoDa(a,pr);
  if(treino){poeCaixa(4,1,6);poeCaixa(5,1,9);[[1,5,4],[3,7,10],[7,5,15]].forEach(([c,r,n])=>{if(!G[r][c])poeCaixa(c,r,n)})}
  else{
-  const dens=Math.min(.38,.2+a*.015);
+  const dens=chefe?.1:Math.min(.38,.2+a*.015);
   for(let r=1;r<H-1;r++)for(let c=1;c<W-1;c++)if(!G[r][c]&&!seguro(c,r)&&Math.random()<dens)poeCaixa(c,r,numCaixa(a,pr));
   /* cada chave que o portão pede tem pelo menos 2 caixas que servem, longe do começo (a névoa vem de lá) */
-  for(const p of new Set(fs)){let tem=0;for(let r=1;r<H-1;r++)for(let c=Math.floor(W/2);c<W-1;c++)if(caixa[r][c]&&caixa[r][c].n%p==0)tem++;
+  if(!chefe)for(const p of new Set(fs)){let tem=0;for(let r=1;r<H-1;r++)for(let c=Math.floor(W/2);c<W-1;c++)if(caixa[r][c]&&caixa[r][c].n%p==0)tem++;
    const vagas=[];for(let r=1;r<H-1;r++)for(let c=Math.floor(W/2)-1;c<W-1;c++)if(!G[r][c]&&!seguro(c,r)&&(!caixa[r][c]||caixa[r][c].n%p))vagas.push([c,r]);vagas.sort(()=>Math.random()-.5);
    while(tem<2&&vagas.length){const [c,r]=vagas.pop();if(caixa[r][c])tiraCaixa(c,r);poeCaixa(c,r,p*pick([1,2,3,p==2?5:2]));tem++}}
   const lista=[];for(let r=1;r<H-1;r++)for(let c=1;c<W-1;c++)if(caixa[r][c])lista.push([c,r]);
   if(lista.length){const [c,r]=pick(lista);caixa[r][c].esconde=pick(a==1?["bomba","fogo"]:["bomba","fogo","fogo","patins","escudo","bomba"])}
-  /* robôs vigias: poucos, longe do começo; derrubar rende pontos e uma chave */
-  const nR=a<=2?1:Math.min(6,1+Math.floor(a*.5));const livres=[];for(let r=1;r<H-1;r++)for(let c=1;c<W-1;c++)if(!G[r][c]&&c+r>=7)livres.push([c,r]);
+  /* monstros: entram aos poucos (um tipo novo por arena) e ficam longe do começo; derrubar rende pontos e uma chave */
+  const nR=chefe?0:a<=1?1:a<=2?2:Math.min(6,2+Math.floor((a-2)*.5));const livres=[];for(let r=1;r<H-1;r++)for(let c=1;c<W-1;c++)if(!G[r][c]&&c+r>=7)livres.push([c,r]);
   livres.sort(()=>Math.random()-.5);
-  const tipos=[];for(let i=0;i<nR;i++){let t="v";const x=Math.random();if(a>=2&&x<.3)t="c";else if(a>=4&&x<.5)t="b";else if(a>=6&&x<.65)t="m";tipos.push(t)}
-  if(a%5==0)tipos[0]="g";
+  const pool=["v","v"].concat(a>=2?["c","c"]:[],a>=3?["f"]:[],a>=4?["s","b"]:[],a>=6?["m"]:[],a>=7?["k","c"]:[]),novo=NOVO[a];
+  const tipos=[];for(let i=0;i<nR;i++)tipos.push(i==0&&novo?novo:pick(pool));
   tipos.forEach(t=>{let pos=livres.find(([c,r])=>!caixa[r][c]&&!robos.some(o=>Math.abs(o.c-c)+Math.abs(o.r-r)<3));if(!pos){pos=livres.find(([c,r])=>caixa[r][c]&&!caixa[r][c].esconde&&!robos.some(o=>o.c==c&&o.r==r));if(!pos)return;tiraCaixa(pos[0],pos[1])}
    novoRobo(t,pos[0],pos[1],numRobo(t,a,pr))})
-  virus=novoVirus(a)}
+  if(chefe){const rc=W-4,rr=H%2?Math.floor(H/2):Math.floor(H/2)-1,cc=rc%2?rc:rc-1,r2=rr%2?rr:rr+1;if(caixa[r2][cc])tiraCaixa(cc,r2);
+   const g=novoRobo("g",cc,r2,fs.reduce((x,y)=>x*y,1));g.spawnT=0;g.dashT=4}
+  if(!chefe)virus=novoVirus(a)}
  montaChao();portao=novoPortao(gc,gr,fc,fr,fs);
  escudo=!treino;combinando=false;dirIn=[0,0];dirQ=null;
  P.x=1;P.y=1;invul=1.2;posBip();size();sorteiaMissoes();drawArsenal();drawHud();
- dica(treino?passoTreino():dicaDa(a))}
+ dica(treino?passoTreino():dicaDa(a));
+ if(chefe)toast(`👑 ${ROB.g.nome}!<small>O número dele é o do portão: ${fs.reduce((x,y)=>x*y,1)}. Cada bomba certa divide.</small>`,"no",true);
+ else if(NOVO[a]&&!AOVIVO.on)toast(`Monstro novo: ${ROB[NOVO[a]].nome}<small>${ROB[NOVO[a]].jeito}</small>`,"lv",true)}
+const NOVO={2:"c",3:"f",4:"s",6:"m",7:"k"};/* o tipo de monstro que estreia em cada arena */
+let chefe=false;
+/* portão da arena do chefão: 4 fatores (5 na arena 10 em diante) */
+function cadeadoChefe(a,pr){const k=a>=10?5:4,fs=[...pr];while(fs.length<k)fs.push(sorteiaPrimo(pr));while(fs.length>k)fs.pop();return fs.sort((x,y)=>x-y)}
 /* ---------- névoa de vírus: vem da esquerda (do começo) e não para; quem fica nela leva dano ---------- */
 function novoVirus(a){const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0x9b4dff,transparent:true,opacity:.42,depthWrite:false}),
   corpo=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,H),mat);corpo.position.y=.6;g.add(corpo);
@@ -513,8 +525,9 @@ function setBadgePortao(o){o=o||portao;if(o.bd){o.G.remove(o.bd);o.bd.material.m
  const txt=o.aberto?"SAÍDA":eqPortao(o);o.bd=badge(txt,{bd:o.aberto?"#55ffad":"#ffd24a",fg:o.aberto?"#55ffad":"#fff",k:o.aberto?.8:Math.min(1.25,.5+txt.length*.045),w:Math.max(260,txt.length*30)});o.bd.position.set(-1.1,2.25,0);o.G.add(o.bd)}
 function abrePortao(){portao.aberto=true;portao.luz.material.color.setHex(0x55ffad);setBadgePortao();burst(new THREE.Vector3(wx(portao.c),1,wz(portao.r)),0x55ffad,30);toast(`${portao.n} = ${portao.fs.join(" × ")}<small style="color:#55ffad">Portão aberto! Corra para a saída!</small>`,"ok",true);SFX.abre();soma("portoes");drawHud()}
 /* chave pega: preenche um espaço do portão com aquele número; se não precisa mais, vira pontos */
-function pegaChave(p){soma("fichas");mis.fichas++;SFX.ficha();const k=portao?portao.slots.findIndex((s,i)=>!s&&portao.fs[i]==p):-1;
- if(k>=0){portao.slots[k]=true;floatTxt(eqPortao(portao),new THREE.Vector3(wx(P.x),1.9,wz(P.y)),TIPO[p].css);if(portao.slots.every(Boolean))abrePortao();else{setBadgePortao();toast(`Chave ${p}!<small>${eqPortao(portao)}</small>`,"ok")}}
+function preencheSlot(p){const k=portao?portao.slots.findIndex((s,i)=>!s&&portao.fs[i]==p):-1;if(k<0)return false;portao.slots[k]=true;if(portao.slots.every(Boolean))abrePortao();else setBadgePortao();drawHud();drawArsenal();return true}
+function pegaChave(p){soma("fichas");mis.fichas++;SFX.ficha();
+ if(preencheSlot(p)){floatTxt(eqPortao(portao),new THREE.Vector3(wx(P.x),1.9,wz(P.y)),TIPO[p].css);if(!portao.aberto)toast(`Chave ${p}!<small>${eqPortao(portao)}</small>`,"ok")}
  else{pts+=20;floatTxt(`+20 (o portão não pede ${p})`,new THREE.Vector3(wx(P.x),1.9,wz(P.y)),"#ffd24a")}
  drawHud()}
 /* ---------- treino guiado (só na primeira vez): uma seta mostra o que fazer ---------- */
@@ -533,19 +546,26 @@ function atualizaTreino(){if(!treino)return;
  const a=TREINO[treino.passo].alvo();seta.position.x=wx(a[0]);seta.position.z=wz(a[1])}
 function poeCaixa(c,r,n){const m=new THREE.Mesh(GEO.caixa,[MAT.madeira,MAT.madeira,new THREE.MeshStandardMaterial({map:tampaTex(n),roughness:.8}),MAT.madeira,MAT.madeira,MAT.madeira]);m.position.set(wx(c),.36,wz(r));m.castShadow=true;m.receiveShadow=true;lvlGroup.add(m);caixa[r][c]={n,G:m,treme:0}}
 function tiraCaixa(c,r){const cx=caixa[r][c];if(!cx)return;cx.G.material[2].dispose();lvlGroup.remove(cx.G);caixa[r][c]=null}
-function novoRobo(t,c,r,n){const D=ROB[t],Gr=new THREE.Group(),inner=new THREE.Group(),k=t=="g"?1.45:t=="b"?1.1:1;Gr.add(inner);
- const corpo=M(D.cor,{roughness:.45}),escuro=M(0x2b1838,{roughness:.4});
- const b=new THREE.Mesh(new THREE.BoxGeometry(.46,.4,.4),corpo);b.position.y=.38;inner.add(b);const hd=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.42),escuro);hd.position.y=.74;inner.add(hd);
- [-.1,.1].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicMaterial({color:0xff4f6d}));e.position.set(x,.76,.22);inner.add(e)});
- [-.12,.12].forEach(x=>{const an=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.22),M(0x888888));an.position.set(x,.98,0);an.rotation.z=x>0?-.3:.3;inner.add(an)});
- if(t=="c")[-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.3),M(0xffd24a));w.position.set(s*.28,.45,0);inner.add(w)});
- if(t=="b"){const bol=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,2),new THREE.MeshStandardMaterial({color:0x9fd8ff,emissive:0x3a7bd5,emissiveIntensity:.6,transparent:true,opacity:.35,depthWrite:false}));bol.position.y=.5;inner.add(bol)}
- if(t=="g"){const cr=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.16,5,1,true),M(0xffd24a,{metalness:.8,roughness:.2,side:2}));cr.position.y=.98;inner.add(cr)}
- if(t=="m"){const s=badge("×2",{bg:"rgba(255,255,255,.9)",bd:D.css,fg:"#172536",k:.36});s.position.set(0,.4,.24);inner.add(s)}
- inner.traverse(o=>{if(o.isMesh)o.castShadow=true});inner.scale.setScalar(k*.95);
- const rb={t:"",tipo:t,n,c,r,tc:c,tr:r,p:0,dir:pick(DIRS),G:Gr,inner,ph:Math.random()*6,ult:-1,multT:0,spawnT:0,vivo:true};
- rb.bd=badge(n,{bd:D.css,k:.85});rb.bd.position.y=1.15*k+.15;Gr.add(rb.bd);Gr.position.set(wx(c),0,wz(r));scene.add(Gr);robos.push(rb);return rb}
-function setNumRobo(rb){Gr_rem(rb);rb.bd=badge(rb.n,{bd:ROB[rb.tipo].css,k:.85});rb.bd.position.y=1.15*(rb.tipo=="g"?1.45:rb.tipo=="b"?1.1:1)+.15;rb.G.add(rb.bd)}
+/* cada monstro tem um corpo diferente (desenhos originais, feitos de formas simples) */
+const KROB=t=>t=="g"?1.7:t=="b"?1.1:1;
+function corpoMonstro(t,inner){const D=ROB[t],c=M(D.cor,{roughness:.45}),escuro=M(0x1d1430,{roughness:.4}),olho=new THREE.MeshBasicMaterial({color:0xffffff}),pupila=new THREE.MeshBasicMaterial({color:0x111111}),
+  add=(g,x,y,z)=>{g.position.set(x,y,z);inner.add(g);return g},olhos=(y,z,s=.07,sep=.12,brava=false)=>[-1,1].forEach(k=>{add(new THREE.Mesh(new THREE.SphereGeometry(s,10,8),olho),k*sep,y,z);add(new THREE.Mesh(new THREE.SphereGeometry(s*.5,8,6),brava?new THREE.MeshBasicMaterial({color:0xff2a3a}):pupila),k*sep,y,z+s*.7)});
+ if(t=="v"){/* Gosminha: geleia verde */const g=add(new THREE.Mesh(new THREE.SphereGeometry(.34,18,12),M(D.cor,{roughness:.2,transparent:true,opacity:.9})),0,.3,0);g.scale.set(1.1,.8,1.1);olhos(.42,.25)}
+ else if(t=="c"){/* Caçador: bicho laranja com chifres e olhos vermelhos */add(new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.46),c),0,.38,0);[-1,1].forEach(k=>{const h=add(new THREE.Mesh(new THREE.ConeGeometry(.07,.26,8),M(0xfff1c0)),k*.17,.74,0);h.rotation.z=-k*.35});olhos(.48,.24,.07,.12,true);add(new THREE.Mesh(new THREE.BoxGeometry(.26,.05,.02),escuro),0,.3,.235)}
+ else if(t=="f"){/* Fujão: fantasminha azul que corre */add(new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.42,16),c),0,.26,0);add(new THREE.Mesh(new THREE.SphereGeometry(.3,16,10,0,Math.PI*2,0,Math.PI/2),c),0,.47,0);olhos(.52,.25)}
+ else if(t=="s"){/* Saltador: sapo-robô roxo */const b=add(new THREE.Mesh(new THREE.SphereGeometry(.33,16,10),c),0,.3,0);b.scale.set(1.25,.7,1);[-1,1].forEach(k=>{add(new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),olho),k*.16,.55,.12);add(new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),pupila),k*.16,.57,.21);add(new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.34),c),k*.36,.12,-.05)})}
+ else if(t=="k"){/* Bombardeiro: bola escura com pavio aceso */add(new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),M(D.cor,{roughness:.3,metalness:.4})),0,.36,0);add(new THREE.Mesh(new THREE.BoxGeometry(.4,.1,.1),new THREE.MeshBasicMaterial({color:0xff3a3a})),0,.44,.3);add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.2),M(0xc9a36b)),0,.76,0);const fa=glow(0xffb24d,.9,.35);add(fa,0,.9,0)}
+ else if(t=="g"){/* Rei Vírus: bolota espinhosa com coroa */add(new THREE.Mesh(new THREE.IcosahedronGeometry(.36,1),M(D.cor,{roughness:.35,emissive:0x5a0a4a,emissiveIntensity:.4})),0,.45,0);
+  for(let i=0;i<14;i++){const a=i*2.4,e=Math.acos(1-2*(i+.5)/14),v=new THREE.Vector3(Math.sin(e)*Math.cos(a),Math.cos(e),Math.sin(e)*Math.sin(a));if(v.y<-.6)continue;const sp=new THREE.Mesh(new THREE.ConeGeometry(.06,.2,6),M(0xffc2f0));sp.position.copy(v.clone().multiplyScalar(.42)).add(new THREE.Vector3(0,.45,0));sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);inner.add(sp)}
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.17,.14,5,1,true),M(0xffd24a,{metalness:.8,roughness:.2,side:2})),0,.88,0);olhos(.5,.33,.07,.13,true)}
+ else{/* Blindado e Multiplicador: os robôs antigos */add(new THREE.Mesh(new THREE.BoxGeometry(.46,.4,.4),c),0,.38,0);add(new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.42),escuro),0,.74,0);[-.1,.1].forEach(x=>add(new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicMaterial({color:0xff4f6d})),x,.76,.22));
+  if(t=="b"){add(new THREE.Mesh(new THREE.IcosahedronGeometry(.55,2),new THREE.MeshStandardMaterial({color:0x9fd8ff,emissive:0x3a7bd5,emissiveIntensity:.6,transparent:true,opacity:.35,depthWrite:false})),0,.5,0)}
+  if(t=="m"){const s=badge("×2",{bg:"rgba(255,255,255,.9)",bd:D.css,fg:"#172536",k:.36});add(s,0,.4,.24)}}}
+function novoRobo(t,c,r,n){const D=ROB[t],Gr=new THREE.Group(),inner=new THREE.Group(),k=KROB(t);Gr.add(inner);corpoMonstro(t,inner);
+ inner.traverse(o=>{if(o.isMesh)o.castShadow=true});inner.scale.setScalar(k*1.12);
+ const rb={t:"",tipo:t,n,c,r,tc:c,tr:r,p:0,dir:pick(DIRS),G:Gr,inner,ph:Math.random()*6,ult:-1,multT:0,spawnT:0,saltT:2,dashT:3,bombT:2,vivo:true};
+ rb.bd=badge(n,{bd:D.css,k:t=="g"?1.1:.85});rb.bd.position.y=1.15*k+.15;Gr.add(rb.bd);Gr.position.set(wx(c),0,wz(r));scene.add(Gr);robos.push(rb);return rb}
+function setNumRobo(rb){Gr_rem(rb);rb.bd=badge(rb.n,{bd:ROB[rb.tipo].css,k:rb.tipo=="g"?1.1:.85});rb.bd.position.y=1.15*KROB(rb.tipo)+.15;rb.G.add(rb.bd)}
 function Gr_rem(rb){const o=rb.bd;rb.G.remove(o);o.material.map.dispose();o.material.dispose()}
 
 /* ---------- dicas (aparecem na primeira vez) ---------- */
@@ -554,11 +574,14 @@ function dicaDa(a){const d=[],f=(k,h)=>{if(!visto.has(k)&&d.length<2){visto.add(
  if(!treino&&a<=3)f("chaves",`O portão pede <b>${portao.n} = ${portao.fs.join(" × ")}</b>: quebre caixas com as bombas <b>${[...new Set(portao.fs)].join(", ")}</b> para ganhar essas chaves.`);
  if(a==2)f("5","Chegou a bomba <b>5</b>: múltiplos de 5 terminam em <b>0</b> ou <b>5</b>.");
  if(a>=2)f("chute","<b>Chute</b>: ande contra uma bomba parada para mandá-la rolar pelo corredor.");
- if(robos.some(r=>r.tipo=="c"))f("c","<b>Caçador</b> (laranja): quando te vê na mesma linha ou coluna, vem atrás. Atraia-o para a explosão!");
+ if(robos.some(r=>r.tipo=="c"))f("c","<b>Caçador</b> (laranja, de chifres): acha o caminho até você e desvia das bombas. Ponha a bomba onde ele vai passar!");
+ if(robos.some(r=>r.tipo=="f"))f("f","<b>Fujão</b> (azul): foge de você. Encurrale-o num corredor sem saída!");
+ if(robos.some(r=>r.tipo=="s"))f("s","<b>Saltador</b> (roxo): pula por cima das caixas. Caixa não protege você dele.");
+ if(robos.some(r=>r.tipo=="k"))f("k","<b>Bombardeiro</b>: solta bombas vermelhas quando te vê. Saia da cruz vermelha!");
  if(a==4)f("fat","Agora o portão só mostra <b>□</b>: <b>descubra você</b> quais primos multiplicados dão o número dele!");
  if(a==4)f("7","Chegou a bomba <b>7</b>. Cuidado com o <b>Blindado</b> (bolha azul): cada explosão certa <b>divide</b> o número dele, até chegar a 1.");
  if(robos.some(r=>r.tipo=="m"))f("m","<b>Multiplicador</b> (verde): a cada poucos segundos o número dele <b>dobra</b>. Ataque logo!");
- if(robos.some(r=>r.tipo=="g"))f("g","<b>Guardião!</b> Número enorme: cada bomba certa divide o número dele. Ele chama reforços de tempos em tempos.");
+ if(chefe)f("g"+arena,`<b>${ROB.g.nome}</b>: o número dele é o do portão (<b>${portao.n}</b>). Cada bomba certa <b>divide</b> o número e preenche um □. Ele avança em linha reta quando te vê e chama Gosminhas.`);
  return d.join("<br>")}
 let dicaTo=0;function dica(html){const d=$("dica");$("dicaT").innerHTML=html;d.hidden=!html;d.classList.remove("min");clearTimeout(dicaTo);if(html)dicaTo=setTimeout(()=>d.classList.add("min"),innerHeight<=520||innerWidth<=900?9000:16000)}
 $("dica").onclick=()=>{clearTimeout(dicaTo);$("dica").classList.toggle("min")};
@@ -577,7 +600,7 @@ function ganhou(p){drawArsenal();const b=$("arsenal").querySelector(`[data-p="${
 
 /* ---------- bombas e explosões ---------- */
 function colocar(){if(state!="play")return;const c=Math.round(P.x),r=Math.round(P.y);
- if(bombaEm(c,r))return;if(bombas.length>=cap){toast(`Só ${cap} bomba${cap>1?"s":""} por vez`,"no");return}
+ if(bombaEm(c,r))return;if(bombas.filter(b=>!b.inimiga).length>=cap){toast(`Só ${cap} bomba${cap>1?"s":""} por vez`,"no");return}
  const T=tipoDe(sel);const Gb=new THREE.Group();
  const esf=new THREE.Mesh(new THREE.SphereGeometry(.3,20,16),M(0x15182a,{roughness:.25,metalness:.4}));esf.position.y=.3;esf.castShadow=true;Gb.add(esf);
  const an=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,8,28),M(T.cor,{emissive:T.cor,emissiveIntensity:.6}));an.rotation.x=Math.PI/2;an.position.y=.3;Gb.add(an);
@@ -588,6 +611,7 @@ function colocar(){if(state!="play")return;const c=Math.round(P.x),r=Math.round(
 function raio(b){const cells=[[b.c,b.r]],toques=[];for(const [dc,dr] of DIRS)for(let k=1;k<=b.alc;k++){const c=b.c+dc*k,r=b.r+dr*k;if(!ehChao(c,r))break;if(caixa[r][c]){toques.push([c,r]);if(b.fura&&caixa[r][c].n%b.d==0)continue;break}cells.push([c,r])}return {cells,toques}}
 function explodir(b){if(b.feita)return;b.feita=true;bombas.splice(bombas.indexOf(b),1);dispose(b.G);
  const {cells,toques}=raio(b),id=++expId;killsExp[id]=0;let alvos=0,errou=0;SFX.bum(b.d);shake=Math.max(shake,.25);
+ if(b.inimiga){for(const [c,r] of cells){const f=fogoVisual(c,r,1);f.children[0].material.color.setHex(0xff4a4a);chamas.push({c,r,t:CHAMA,id,d:1,G:f,inimiga:true});const ob=bombaEm(c,r);if(ob&&!ob.feita)ob.t=Math.min(ob.t,.08)}return}
  for(const [c,r] of toques){const cx=caixa[r][c];
   if(cx.n%b.d==0){alvos++;quebraCaixa(c,r,b.d);cells.push([c,r])}
   else{errou=1;cx.treme=.4;floatTxt(`${cx.n} não é múltiplo de ${b.d}`,new THREE.Vector3(wx(c),1.3,wz(r)),"#ff5a64");SFX.nao();if(!visto.has("erro")){visto.add("erro");dica(`A caixa <b>${cx.n}</b> não é múltiplo de <b>${b.d}</b>: ${cx.n} ÷ ${b.d} não dá exato. Tente outra bomba!`)}}}
@@ -598,11 +622,11 @@ function explodir(b){if(b.feita)return;b.feita=true;bombas.splice(bombas.indexOf
  maxTot("comboMax",alvos);if(alvos>mis.combo)mis.combo=alvos;if(alvos&&!TIPO[b.d])mis.comp=1;
  if(alvos>=2){const bonus=40*alvos;pts+=bonus;toast(`COMBO ×${alvos}!<small style="color:#ffd24a">+${bonus} pts</small>`,"lv");SFX.combo()}
  drawHud();checaConq()}
-function fogoVisual(c,r,d){const g=new THREE.Group(),col=tipoDe(d).cor;
+function fogoVisual(c,r,d){const g=new THREE.Group(),col=TIPO[d]?TIPO[d].cor:0xff4a4a;
  const core=new THREE.Mesh(new THREE.BoxGeometry(.9,.55,.9),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.95,depthWrite:false}));core.position.y=.3;g.add(core);
  const gl=glow(0xffe07a,1,1.9),gl2=glow(col,.8,1.3);gl.position.y=.4;gl2.position.y=.5;g.add(gl,gl2);g.position.set(wx(c),0,wz(r));scene.add(g);return g}
 function quebraCaixa(c,r,d){const cx=caixa[r][c],n=cx.n,pos=new THREE.Vector3(wx(c),.6,wz(r));tiraCaixa(c,r);stats.cx++;soma("cx");pts+=10;burst(pos,0xc98a4b,12);
- floatTxt(`${n} ÷ ${d} = ${n/d}`,new THREE.Vector3(wx(c),1.5,wz(r)),TIPO[d].css);poeChave(d,c,r);
+ floatTxt(`${n} ÷ ${d} = ${n/d}`,new THREE.Vector3(wx(c),1.5,wz(r)),TIPO[d].css);if(!chefe)poeChave(d,c,r);
  if(!visto.has("chave")&&!treino){visto.add("chave");dica(`A caixa ${n} quebrou com a bomba ${d}: ela soltou a <b>chave ${d}</b>. Passe por cima para pegar.`)}
  if(cx.esconde)novoPoder(cx.esconde,c,r)}
 /* chave: moeda com o número da bomba que quebrou (não some) */
@@ -614,12 +638,14 @@ function novoPoder(tipo,c,r){const D=PODER[tipo],Gp=new THREE.Group(),cubo=new T
 const celR=rb=>rb.p<.5?[rb.c,rb.r]:[rb.tc,rb.tr];
 /* robô atingido: comum é destruído se o número é múltiplo; Blindado e Guardião têm o número DIVIDIDO */
 function atingir(rb,d,id){if(!rb.vivo||rb.ult==id||rb.invul>0)return false;rb.ult=id;const D=ROB[rb.tipo],pos=rb.G.position.clone().setY(1.6);
- if(rb.n%d!=0){rb.atord=nivel("tontura")?4:1.6;floatTxt(`${rb.n} ÷ ${d} não dá: só tonteou`,pos,"#ff5a64");return false}
+ if(rb.n%d!=0){rb.atord=nivel("tontura")?4:rb.tipo=="g"?.8:1.6;floatTxt(`${rb.n} não é múltiplo de ${d}: só tonteou`,pos,"#ff5a64");return false}
+ if(rb.tipo=="g"){const a=rb.n;rb.n/=d;rb.invul=.6;rb.atord=.5;floatTxt(`${a} ÷ ${d} = ${rb.n}`,pos,TIPO[d].css);preencheSlot(d);shake=.35;if(rb.n>1){setNumRobo(rb);SFX.div();if(!visto.has("chefeGolpe")){visto.add("chefeGolpe");dica(`Acertou! <b>${a} ÷ ${d} = ${rb.n}</b> e o portão ganhou o ${d}: <b>${eqPortao(portao)}</b>.`)}return true}matarRobo(rb,id,0,1);return true}
  if(D.divide){const a=rb.n;rb.n/=d;floatTxt(`${a} ÷ ${d} = ${rb.n}`,pos,tipoDe(d).css);if(rb.n>1){setNumRobo(rb);SFX.div();return true}matarRobo(rb,id,d,a);return true}
  matarRobo(rb,id,d,rb.n);return true}
 function matarRobo(rb,id,d,n){rb.vivo=false;robos.splice(robos.indexOf(rb),1);stats.rob++;soma("rob");if(rb.tipo=="b")soma("blind");if(rb.tipo=="g")soma("guard");killsExp[id]=(killsExp[id]||0)+1;const k=killsExp[id],ganho=ROB[rb.tipo].pts*Math.pow(2,k-1);pts+=ganho;
  burst(rb.G.position.clone().setY(.6),ROB[rb.tipo].cor,26);floatTxt(`+${ganho}`,rb.G.position.clone().setY(2),"#ffd24a");dispose(rb.G);SFX.kill();
- if(d>1){poeChave(d,rb.c,rb.r);if(nivel("chave"))poeChave(d,rb.c,rb.r)}drawHud()}
+ if(rb.tipo=="g"){toast(`Você derrotou o ${ROB.g.nome}!<small>${portao.n} = ${portao.fs.join(" × ")}: o portão abriu.</small>`,"ok",true);burst(rb.G.position.clone().setY(1),0xff5ad1,40);robos.filter(o=>o.vivo).forEach(o=>{o.atord=99})}
+ if(d>1&&!chefe){poeChave(d,rb.c,rb.r);if(nivel("chave"))poeChave(d,rb.c,rb.r)}drawHud()}
 
 /* ---------- o Bip: movimento em grade com ajuda nas esquinas ---------- */
 const podeEntrar=(c,r)=>(ehChao(c,r)||(nivel("passa")&&G[r]&&G[r][c]==2))&&!caixa[r][c]&&!(bombaEm(c,r)&&!bombaEm(c,r).saindo);
@@ -650,22 +676,44 @@ function machuca(porque){if(invul>0||state!="play")return false;mis.dano++;
  toast(porque=="fogo"?"Ai! Pegou fogo.<small>A explosão machuca o Bip, qualquer que seja o número.</small>":porque=="virus"?"A névoa de vírus te pegou!<small>Corra para o portão!</small>":"Um robô te pegou!<small>Ele ficou tonto: fuja!</small>",'no',true);return true}
 
 /* ---------- robôs ---------- */
+/* ---------- monstros: cada um com um jeito de pensar ---------- */
+/* IA: um mapa de distâncias até o Bip (BFS pelo labirinto) e o mapa de perigo (cruz das bombas e fogo), refeitos a cada quadro */
+const IA={dist:{},perigo:new Set()};
 const robEntra=(c,r,eu)=>ehChao(c,r)&&G[r][c]!=3&&!caixa[r][c]&&!bombaEm(c,r)&&!robos.some(o=>o!==eu&&((o.c==c&&o.r==r)||(o.tc==c&&o.tr==r)));
+function atualizaIA(){const K=(c,r)=>c+","+r,bc=Math.round(P.x),br=Math.round(P.y),D={};D[K(bc,br)]=0;const q=[[bc,br]];
+ while(q.length){const [c,r]=q.shift(),d=D[K(c,r)];for(const [dc,dr] of DIRS){const nc=c+dc,nr=r+dr;if(K(nc,nr) in D)continue;if(!ehChao(nc,nr)||G[nr][nc]==3||caixa[nr][nc]||bombaEm(nc,nr))continue;D[K(nc,nr)]=d+1;q.push([nc,nr])}}
+ IA.dist=D;const pg=new Set();for(const b of bombas)if(b.t<1.8)raio(b).cells.forEach(([c,r])=>pg.add(K(c,r)));for(const f of chamas)pg.add(K(f.c,f.r));IA.perigo=pg}
 function veBip(rb){const bc=Math.round(P.x),br=Math.round(P.y);if(rb.c!=bc&&rb.r!=br)return null;const dc=Math.sign(bc-rb.c),dr=Math.sign(br-rb.r);if(Math.abs(bc-rb.c)+Math.abs(br-rb.r)>7)return null;
  let c=rb.c,r=rb.r;while(c!=bc||r!=br){c+=dc;r+=dr;if(!ehChao(c,r)||caixa[r][c]||bombaEm(c,r))return null}return [dc,dr]}
-function escolhe(rb){const ops=DIRS.filter(([dc,dr])=>robEntra(rb.c+dc,rb.r+dr,rb));if(!ops.length){rb.tc=rb.c;rb.tr=rb.r;return}
- let d=null;if(rb.tipo=="c"||rb.tipo=="g"){const v=veBip(rb);if(v&&ops.some(o=>o[0]==v[0]&&o[1]==v[1]))d=v}
- if(!d){const frente=ops.find(o=>o[0]==rb.dir[0]&&o[1]==rb.dir[1]),naoVolta=ops.filter(o=>!(o[0]==-rb.dir[0]&&o[1]==-rb.dir[1]));d=frente&&Math.random()<.78?frente:pick(naoVolta.length?naoVolta:ops)}
+function escolhe(rb){const t=rb.tipo,ops=DIRS.filter(([dc,dr])=>robEntra(rb.c+dc,rb.r+dr,rb));rb.pulo=false;if(!ops.length){rb.tc=rb.c;rb.tr=rb.r;return}
+ const K=(c,r)=>c+","+r,dd=o=>{const v=IA.dist[K(rb.c+o[0],rb.r+o[1])];return v==null?99:v},aqui=IA.dist[K(rb.c,rb.r)]??99;
+ const esperto=t!="v"&&t!="m";/* a Gosminha e o Multiplicador não ligam para bombas: caem na explosão */
+ let cand=esperto?ops.filter(o=>!IA.perigo.has(K(rb.c+o[0],rb.r+o[1]))):ops;if(!cand.length)cand=ops;
+ const perto=o=>cand.reduce((a,b)=>dd(b)<dd(a)?b:a),longe=o=>cand.reduce((a,b)=>dd(b)>dd(a)?b:a);
+ let d=null;
+ /* Rei Vírus: investida em linha reta quando vê o Bip */
+ if(t=="g"){if(rb.dash&&cand.some(o=>o[0]==rb.dir[0]&&o[1]==rb.dir[1]))d=rb.dir;else{rb.dash=false;const v=veBip(rb);if(v&&rb.dashT<=0&&cand.some(o=>o[0]==v[0]&&o[1]==v[1])){d=v;rb.dash=true;rb.dashT=5;floatTxt("INVESTIDA!",rb.G.position.clone().setY(2.4),"#ff5ad1");SFX.nao()}}}
+ /* Saltador: pula por cima de uma caixa na direção do Bip */
+ if(!d&&t=="s"&&rb.saltT<=0){for(const [dc,dr] of DIRS){const c1=rb.c+dc,r1=rb.r+dr,c2=rb.c+2*dc,r2=rb.r+2*dr;
+   if(ehChao(c1,r1)&&caixa[r1][c1]&&robEntra(c2,r2,rb)&&(IA.dist[K(c2,r2)]??99)<aqui&&!IA.perigo.has(K(c2,r2))){rb.dir=[dc,dr];rb.tc=c2;rb.tr=r2;rb.pulo=true;rb.saltT=3.2;return}}}
+ if(!d){if(rb.fuga>0||(t=="f"&&aqui<=7)||(t=="k"&&aqui<3))d=longe();
+  else if(t=="g"||(t=="c"&&aqui<=10)||(t=="s"&&Math.random()<.55)||(t=="k"&&aqui>5))d=perto()}
+ if(!d){const frente=cand.find(o=>o[0]==rb.dir[0]&&o[1]==rb.dir[1]),naoVolta=cand.filter(o=>!(o[0]==-rb.dir[0]&&o[1]==-rb.dir[1]));d=frente&&Math.random()<.75?frente:pick(naoVolta.length?naoVolta:cand)}
  rb.dir=d;rb.tc=rb.c+d[0];rb.tr=rb.r+d[1]}
-function passoRobos(dt){const fator=arena<=2?.7:Math.min(1.3,.75+arena*.05);
- for(const rb of [...robos]){if(!rb.vivo)continue;rb.invul=Math.max(0,(rb.invul||0)-dt);if(rb.atord>0){rb.atord-=dt;rb.inner.rotation.y+=dt*12;continue}
+/* bomba do Bombardeiro: só machuca o Bip (não quebra caixa nem robô) */
+function bombaInimiga(c,r){if(bombaEm(c,r))return;const Gb=new THREE.Group(),esf=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),M(0x3a0d14,{roughness:.3,metalness:.3,emissive:0xff2a3a,emissiveIntensity:.35}));esf.position.y=.28;Gb.add(esf);
+ const pav=glow(0xff3a3a,.9,.5);pav.position.y=.62;Gb.add(pav);Gb.position.set(wx(c),0,wz(r));scene.add(Gb);bombas.push({c,r,d:1,alc:2,t:1.7,fuse:1.7,inimiga:true,G:Gb,esf,pav,saindo:false});SFX.poe()}
+function passoRobos(dt){const fator=arena<=2?.75:Math.min(1.3,.8+arena*.05);atualizaIA();
+ for(const rb of [...robos]){if(!rb.vivo)continue;rb.invul=Math.max(0,(rb.invul||0)-dt);rb.saltT=(rb.saltT||0)-dt;rb.dashT=(rb.dashT||0)-dt;rb.fuga=Math.max(0,(rb.fuga||0)-dt);rb.bombT=(rb.bombT||0)-dt;
+  if(rb.atord>0){rb.atord-=dt;rb.inner.rotation.y+=dt*12;continue}
   if(rb.tc==rb.c&&rb.tr==rb.r){escolhe(rb)}
-  else{if(rb.p<.5&&bombaEm(rb.tc,rb.tr)){/* bomba na frente: volta */const c=rb.tc,r=rb.tr;rb.tc=rb.c;rb.tr=rb.r;rb.c=c;rb.r=r;rb.p=1-rb.p;rb.dir=[-rb.dir[0],-rb.dir[1]]}
-   rb.p+=dt*ROB[rb.tipo].vel*fator;if(rb.p>=1){rb.c=rb.tc;rb.r=rb.tr;rb.p=0;escolhe(rb)}}
-  const x=rb.c+(rb.tc-rb.c)*rb.p,y=rb.r+(rb.tr-rb.r)*rb.p;rb.G.position.set(wx(x),0,wz(y));if(rb.tc!=rb.c||rb.tr!=rb.r)rb.inner.rotation.y=Math.atan2(rb.tc-rb.c,rb.tr-rb.r);
+  else{if(rb.p<.5&&!rb.pulo&&bombaEm(rb.tc,rb.tr)){/* bomba na frente: volta */const c=rb.tc,r=rb.tr;rb.tc=rb.c;rb.tr=rb.r;rb.c=c;rb.r=r;rb.p=1-rb.p;rb.dir=[-rb.dir[0],-rb.dir[1]]}
+   rb.p+=dt*ROB[rb.tipo].vel*fator*(rb.dash?3:1)/(rb.pulo?2:1);if(rb.p>=1){rb.c=rb.tc;rb.r=rb.tr;rb.p=0;escolhe(rb)}}
+  const x=rb.c+(rb.tc-rb.c)*rb.p,y=rb.r+(rb.tr-rb.r)*rb.p;rb.G.position.set(wx(x),rb.pulo?Math.sin(rb.p*Math.PI)*1.1:0,wz(y));if(rb.tc!=rb.c||rb.tr!=rb.r)rb.inner.rotation.y=Math.atan2(rb.tc-rb.c,rb.tr-rb.r);
   if(rb.tipo=="m"){rb.multT+=dt;if(rb.multT>8&&rb.n<500){rb.multT=0;rb.n*=2;setNumRobo(rb);floatTxt("×2",rb.G.position.clone().setY(1.8),"#5ef08a")}}
-  if(rb.tipo=="g"){rb.spawnT+=dt;if(rb.spawnT>14&&robos.length<10){rb.spawnT=0;const v=novoRobo("v",rb.c,rb.r,numRobo("v",arena,primosDa(arena)));v.invul=1;drawHud()}}
-  if(Math.hypot(x-P.x,y-P.y)<.55&&machuca("robo"))rb.atord=2.2}}
+  if(rb.tipo=="k"&&rb.bombT<=0&&!rb.pulo){const v=veBip(rb);if(v&&Math.abs(Math.round(P.x)-rb.c)+Math.abs(Math.round(P.y)-rb.r)<=4){bombaInimiga(rb.c,rb.r);rb.bombT=4.5;rb.fuga=2}}
+  if(rb.tipo=="g"){rb.spawnT+=dt;if(rb.spawnT>11&&robos.length<5){rb.spawnT=0;const v=novoRobo("v",rb.c,rb.r,numRobo("v",arena,primosDa(arena)));v.invul=1;floatTxt("reforço!",rb.G.position.clone().setY(2.4),"#ff5ad1")}}
+  if(!rb.pulo&&Math.hypot(x-P.x,y-P.y)<(rb.tipo=="g"?.8:.55)&&machuca("robo"))rb.atord=rb.tipo=="g"?1.2:2.2}}
 
 /* ---------- carga de emergência: nunca fica sem saída ---------- */
 /* nunca fica sem saída: se não sobrou caixa (nem chave no chão) para um número que o portão pede, aparece uma caixa nova à frente da névoa */
@@ -685,7 +733,7 @@ function step(dt){
    if(ehChao(nc,nr)&&!caixa[nr][nc]&&!bombaEm(nc,nr)&&!robos.some(rb=>{const [a,q]=celR(rb);return a==nc&&q==nr})&&!(Math.round(P.x)==nc&&Math.round(P.y)==nr)){b.c=nc;b.r=nr;b.G.position.set(wx(nc),0,wz(nr))}else{b.mov=null;break}}}
  for(const b of [...bombas]){b.t-=dt;const k=1+Math.sin((b.fuse-b.t)*(b.t<.8?22:9))*.06;b.esf.scale.setScalar(k);b.pav.material.opacity=.5+Math.random()*.5;if(b.t<=0)explodir(b)}
  for(const f of [...chamas]){f.t-=dt;f.G.children[0].material.opacity=Math.max(0,f.t/CHAMA)*.85;f.G.children[1].material.opacity=Math.max(0,f.t/CHAMA);
-  for(const rb of [...robos]){const [c,r]=celR(rb);if(c==f.c&&r==f.r)atingir(rb,f.d,f.id)}
+  if(!f.inimiga)for(const rb of [...robos]){const [c,r]=celR(rb);if(c==f.c&&r==f.r)atingir(rb,f.d,f.id)}
   if(f.t<=0){dispose(f.G);chamas.splice(chamas.indexOf(f),1)}}
  const bc=Math.round(P.x),br=Math.round(P.y);if(chamas.some(f=>f.c==bc&&f.r==br))machuca("fogo");
  if(state!="play")return;
