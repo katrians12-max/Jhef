@@ -50,6 +50,29 @@ async def main():
     errado=await c0.evaluate("(()=>{const c=window.__ctl().conta;return c.ops.find(v=>v!=c.r)})()");await c0.click(f'#cOps button[data-v="{errado}"]')
     dis=await c0.evaluate("[...document.querySelectorAll('#cOps button')].every(b=>b.disabled)");check('conta errada mostra a resposta e trava os botões um instante',dis)
     await c0.screenshot(path=OUT+'c-cel-jogo.png')
+    # rio com curvas e quedas
+    r=await T.evaluate("(()=>{const t=window.__telao();return {ang:t.angMax(),q:t.quedas.length,p:t.postos.length}})()")
+    check('o rio tem curvas fortes (mais de 40 graus)',r['ang']>0.7,r)
+    check('o rio tem quedas d\'água',r['q']>=1,r)
+    # queda: o bote voa e cai lá embaixo
+    r=await T.evaluate("""(()=>{const t=window.__telao(),b=t.botes[0],q=t.quedas[0];t.coloca(b,q-5,0,4);const y0=b.y;let voou=false;
+      for(let i=0;i<60*4;i++){t.passo(1/60);if(b.y>t.ponto(b.s,0).y+.2)voou=true;if(b.s>q+8)break}return {y0,y1:b.y,voou,quedas:b.quedas}})()""")
+    check('na queda d\'água o bote voa e cai mais embaixo',r['voou'] and r['y1']<r['y0']-2 and r['quedas']==1,r)
+    # espinho fura a boia
+    r=await T.evaluate("""(()=>{const t=window.__telao(),b=t.botes[1];t.botes.forEach(x=>{if(x!==b)t.coloca(x,42,-2,0)});t.coloca(b,40,t.hw-2,0);b.inv=0;const p=t.ponto(b.s,0),c=Math.cos(p.a),s=Math.sin(p.a);b.vx=-s*5;b.vz=c*5;
+      for(let i=0;i<30;i++)t.passo(1/60);return {vida:b.vida,furos:b.furos}})()""")
+    check('bater nos espinhos da margem fura a boia',r['vida']==2 and r['furos']==1,r)
+    await T.wait_for_timeout(600)
+    st=await c0.inner_text('#cSt');check('celular mostra a boia (corações)','♥' in st,st)
+    r=await T.evaluate("""(()=>{const t=window.__telao(),b=t.botes[1];const bate=()=>{t.botes.forEach(x=>{if(x!==b)t.coloca(x,42,-2,0)});t.coloca(b,40,t.hw-2,0);b.inv=0;const p=t.ponto(b.s,0),c=Math.cos(p.a),s=Math.sin(p.a);b.vx=-s*5;b.vz=c*5;for(let i=0;i<30;i++)t.passo(1/60)};
+      bate();bate();const est=b.estoura>0;for(let i=0;i<60*3;i++){t.botes.forEach(x=>{if(x!==b)t.coloca(x,b.s+2,-2,0)});t.passo(1/60)}return {est,vida:b.vida,estouros:b.estouros}})()""")
+    check('3 furos estouram a boia e o bote volta com a boia nova',r['est'] and r['vida']==3 and r['estouros']==1,r)
+    # fotos: curva e queda
+    await T.evaluate("""(()=>{const t=window.__telao();let best=60,bd=0;for(let s=40;s<t.L-30;s+=4){const d=Math.abs(t.ponto(s+12,0).a-t.ponto(s,0).a);if(d>bd){bd=d;best=s}}
+      t.botes.forEach((b,k)=>{t.coloca(b,best-4+k*2,(k?2:-2),4);b.vida=3;b.inv=0;b.pisca=0})})()""")
+    await T.wait_for_timeout(2500);await T.screenshot(path=OUT+'c-curva.png')
+    await T.evaluate("(()=>{const t=window.__telao(),q=t.quedas[0];t.botes.forEach((b,k)=>{t.coloca(b,q-20-k*4,(k?2.5:-2.5),4);b.inv=0;b.pisca=0})})()")
+    await T.wait_for_timeout(3000);await T.screenshot(path=OUT+'c-queda.png')
     # corrida curta até o fim
     await T.evaluate("(()=>{const t=window.__telao();t.L=60;for(let i=0;i<60*40;i++){if(t.fase!='corrida')break;t.passo(1/60)}})()")
     await T.wait_for_timeout(700)

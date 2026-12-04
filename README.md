@@ -68,7 +68,10 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 
 - Banco: `fonte/banco/010_correnteza.sql` (rodar uma vez; libera o jogo `correnteza` na sala do Desafio ao vivo).
 - Professor: **⚡ Desafio ao vivo** → **🚣 Bip Correnteza** → abre `correnteza.html#telao&sala=…&cod=…` (o rio no telão). Este computador simula a corrida.
-- Aluno: **⚡ Desafio ao vivo** → código → o celular vira o controle de um Bip (`correnteza.html#p-…&ao`): conta certa = +1 de ar na bombinha (até 3); **BOMBEAR** solta o sopro e empurra o bote (Subir, Descer, Turbo ou Freio). Bote com menos de 4: alguém fica com 2 lugares.
+- Aluno: **⚡ Desafio ao vivo** → código → o celular vira o controle de um Bip (`correnteza.html#p-…&ao`): conta certa = +1 de ar na bombinha (até 3); **BOMBEAR** solta o sopro e empurra o bote (Esquerda, Direita, Turbo ou Freio). Bote com menos de 4: alguém fica com 2 lugares.
+- Telão 3D: o rio é sorteado a cada corrida (curvas fechadas para os dois lados, 1 a 3 quedas d'água com placa ⚠ QUEDA!). Cada aluno aparece como o próprio Bip (visual da loja) segurando a bombinha.
+- Espinhos: bater forte na margem ou num ouriço roxo fura a boia (♥♥♥ no telão e no celular). Com 3 furos a boia estoura e o bote volta na última bandeira verde (a cada 90 m).
+- Teste: `python3 ferramentas/teste/correnteza.py` (telão + 7 celulares, 21 verificações).
 - Até 4 alunos por bote; quem chega no meio entra no bote com menos gente. Quem fica muito para trás ganha correnteza mais forte.
 - Tempo real: Supabase Realtime (broadcast) no canal `bip-correnteza-<id da sala>`; nada vai para o banco além da sala. Biblioteca `@supabase/supabase-js@2.45.4` carregada só nesta página.
 - Teste: `ferramentas/teste/correnteza.py` (telão + 7 celulares, com `?local`, que troca o Realtime por BroadcastChannel).
