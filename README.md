@@ -63,3 +63,13 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Monstros** (um tipo novo estreia por arena, `NOVO`): Gosminha (anda à toa e cai nas explosões), Caçador (arena 2, acha o caminho até o Bip por BFS e desvia das bombas), Fujão (3, foge do Bip), Saltador (4, pula caixas), Blindado (4, número dividido a cada bomba certa), Multiplicador (6, número dobra), Bombardeiro (7, solta bombas vermelhas que só machucam o Bip). IA em `atualizaIA`/`escolhe`.
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
+
+## Bip Correnteza (corrida de botes em equipe)
+
+- Banco: `fonte/banco/010_correnteza.sql` (rodar uma vez; libera o jogo `correnteza` na sala do Desafio ao vivo).
+- Professor: **⚡ Desafio ao vivo** → **🚣 Bip Correnteza** → abre `correnteza.html#telao&sala=…&cod=…` (o rio no telão). Este computador simula a corrida.
+- Aluno: **⚡ Desafio ao vivo** → código → o celular vira o controle de um Bip (`correnteza.html#p-…&ao`): conta certa = +1 de ar na bombinha (até 3); **BOMBEAR** solta o sopro e empurra o bote (Subir, Descer, Turbo ou Freio). Bote com menos de 4: alguém fica com 2 lugares.
+- Até 4 alunos por bote; quem chega no meio entra no bote com menos gente. Quem fica muito para trás ganha correnteza mais forte.
+- Tempo real: Supabase Realtime (broadcast) no canal `bip-correnteza-<id da sala>`; nada vai para o banco além da sala. Biblioteca `@supabase/supabase-js@2.45.4` carregada só nesta página.
+- Teste: `ferramentas/teste/correnteza.py` (telão + 7 celulares, com `?local`, que troca o Realtime por BroadcastChannel).
+

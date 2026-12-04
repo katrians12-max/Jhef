@@ -5,7 +5,7 @@ quem fecha o jogo conta como eliminado, morte súbita aos 8 min e fim aos 10 min
 import asyncio,sys,json,subprocess,time
 from playwright.async_api import async_playwright
 B='http://localhost:8767';OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/'
-THREE=open('/tmp/claude-0/-home-claude/45cd848e-0f4f-57b8-918c-4bd4556fe55d/scratchpad/lib/three.min.js').read()
+THREE=open('/home/claude/trabalho/lib/three.min.js').read()
 def db(q):return subprocess.run(['psql','-h','/tmp','-p','5433','-U','postgres','-d','bip','-At','-c',q],capture_output=True,text=True).stdout.strip()
 ok=[];bad=[]
 def check(n,c,i=''):(ok if c else bad).append(n);print(('  ✓ ' if c else '  ✗ ')+n+(' — '+str(i) if i and not c else ''))
@@ -42,7 +42,7 @@ async def main():
         A=[aluno(tid,'Ana','#e0408f'),aluno(tid,'Davi','#2f9bff'),aluno(tid,'Lia','#2fd47a')];X=aluno(outra,'Fora','#999999')
         # professor cria a sala
         await PR.click('#bAoVivo');await PR.wait_for_selector('#aoTel:not([hidden])')
-        check('telão do desafio: 8 jogos + Maratona',await PR.evaluate("document.querySelectorAll('[data-aoj]').length")==9)
+        check('telão do desafio: 8 jogos + Maratona + Correnteza',await PR.evaluate("document.querySelectorAll('[data-aoj]').length")==10)
         await PR.screenshot(path=OUT+'ao-escolha.png')
         await PR.click('[data-aoj="0"]');await PR.click('#aoCria');await PR.wait_for_selector('.codigo')
         cod=(await PR.inner_text('.codigo')).strip();check('sala criada com código de 4 números',len(cod)==4 and cod.isdigit(),cod)
