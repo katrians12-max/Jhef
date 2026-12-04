@@ -6,8 +6,13 @@ def check(n,c,i=''):(ok if c else bad).append(n);print(('  ✓ ' if c else '  �
 NOMES=['Ana','Bia','Caio','Duda','Enzo','Fê','Gui']
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':1366,'height':768})
-    await ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(B) else r.abort())
+    b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader']);ctx=await b.new_context(viewport={'width':1366,'height':768})
+    THREE=open('/home/claude/trabalho/lib/three.min.js').read()
+    async def rt(r):
+      if 'three.min.js' in r.request.url: await r.fulfill(body=THREE,content_type='application/javascript')
+      elif r.request.url.startswith(B): await r.continue_()
+      else: await r.abort()
+    await ctx.route('**/*',rt)
     errs=[]
     T=await ctx.new_page();T.on('pageerror',lambda e:errs.append('telão: '+str(e)))
     await T.goto(B+'/correnteza.html?local#telao&sala=t1&cod=4821&modo=tabuada');await T.wait_for_timeout(600)
@@ -21,7 +26,7 @@ async def main():
     check('7 alunos entram e viram 2 botes (4 + 3)',r['n']==7 and sorted(r['botes'])==[3,4],r)
     await T.screenshot(path=OUT+'c-lobby.png')
     txt=await cels[0].inner_text('#cMsg')
-    check('celular mostra o bote e o lugar do aluno na espera','Bote' in txt and ('Subir' in txt or 'Descer' in txt or 'Turbo' in txt or 'Freio' in txt),txt[:120])
+    check('celular mostra o bote e o lugar do aluno na espera','Bote' in txt and ('Esquerda' in txt or 'Direita' in txt or 'Turbo' in txt or 'Freio' in txt),txt[:120])
     await cels[0].screenshot(path=OUT+'c-cel-espera.png')
     await T.click('#tGo');await T.wait_for_timeout(4300)
     r=await T.evaluate("window.__telao().fase")
@@ -52,7 +57,7 @@ async def main():
     await T.screenshot(path=OUT+'c-podio.png')
     txt=await cels[0].inner_text('#cMsg');check('celular mostra a colocação do bote','lugar' in txt,txt[:80])
     await T.click('#tDeNovo');await T.wait_for_timeout(500);check('nova corrida volta ao lobby',await T.is_visible('#tLob'))
-    await T.click('#tGo');await T.wait_for_timeout(5200);await T.screenshot(path=OUT+'c-corrida.png')
+    await T.click('#tGo');await T.wait_for_timeout(5200);await T.evaluate("(()=>{const t=window.__telao();for(const b of t.botes){const a=t.alunos.get(b.lugar.dir);if(a)t.jato(b,'dir',a)}})()");await T.wait_for_timeout(200);await T.screenshot(path=OUT+'c-corrida.png')
     # aluno que chega no meio da corrida
     m=await ctx.new_page();await m.goto(B+'/correnteza.html?local&sala=t1&nome=Hugo#p-a9');await m.wait_for_timeout(2500)
     r=await T.evaluate("window.__telao().botes.map(b=>b.membros.length)");check('aluno que chega no meio entra no bote com menos gente',sorted(r)==[4,4],r)
