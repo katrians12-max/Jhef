@@ -59,7 +59,7 @@ async def main():
       for(let i=0;i<60*4;i++){t.passo(1/60);if(b.y>t.ponto(b.s,0).y+.2)voou=true;if(b.s>q+8)break}return {y0,y1:b.y,voou,quedas:b.quedas}})()""")
     check('na queda d\'água o bote voa e cai mais embaixo',r['voou'] and r['y1']<r['y0']-2 and r['quedas']==1,r)
     # espinho fura a boia
-    r=await T.evaluate("""(()=>{const t=window.__telao(),b=t.botes[1];t.botes.forEach(x=>{if(x!==b)t.coloca(x,42,-2,0)});t.coloca(b,40,t.hw-2,0);b.inv=0;const p=t.ponto(b.s,0),c=Math.cos(p.a),s=Math.sin(p.a);b.vx=-s*5;b.vz=c*5;
+    r=await T.evaluate("""(()=>{const t=window.__telao(),b=t.botes[1];t.botes.forEach(x=>{if(x!==b)t.coloca(x,42,-2,0)});t.coloca(b,40,t.hw-2,0);b.inv=0;b.vida=3;b.furos=0;const p=t.ponto(b.s,0),c=Math.cos(p.a),s=Math.sin(p.a);b.vx=-s*5;b.vz=c*5;
       for(let i=0;i<30;i++)t.passo(1/60);return {vida:b.vida,furos:b.furos}})()""")
     check('bater nos espinhos da margem fura a boia',r['vida']==2 and r['furos']==1,r)
     await T.wait_for_timeout(600)

@@ -70,6 +70,7 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Professor: **⚡ Desafio ao vivo** → **🚣 Bip Correnteza** → abre `correnteza.html#telao&sala=…&cod=…` (o rio no telão). Este computador simula a corrida.
 - Aluno: **⚡ Desafio ao vivo** → código → o celular vira o controle de um Bip (`correnteza.html#p-…&ao`): conta certa = +1 de ar na bombinha (até 3); **BOMBEAR** solta o sopro e empurra o bote (Esquerda, Direita, Turbo ou Freio). Bote com menos de 4: alguém fica com 2 lugares.
 - Telão 3D: o rio é sorteado a cada corrida (curvas fechadas para os dois lados, 1 a 3 quedas d'água com placa ⚠ QUEDA!). Cada aluno aparece como o próprio Bip (visual da loja) segurando a bombinha.
+- Bips no bote: maiores, de colete salva-vidas laranja, sempre virados para o telão. O rosto reage: pensando enquanto o aluno faz a conta, festa ao bombear, susto ao bater no espinho ou cair da queda, pulando e acenando na chegada.
 - Espinhos: bater forte na margem ou num ouriço roxo fura a boia (♥♥♥ no telão e no celular). Com 3 furos a boia estoura e o bote volta na última bandeira verde (a cada 90 m).
 - Teste: `python3 ferramentas/teste/correnteza.py` (telão + 7 celulares, 21 verificações).
 - Até 4 alunos por bote; quem chega no meio entra no bote com menos gente. Quem fica muito para trás ganha correnteza mais forte.
