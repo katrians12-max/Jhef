@@ -75,6 +75,8 @@ async def main():
     await T.evaluate("""(()=>{const t=window.__telao();t.botes.forEach((b,k)=>{t.coloca(b,60+k*2.5,3);b.membros.forEach(a=>{a.seq=3});});
       window.__rem=setInterval(()=>{t.botes.forEach(b=>b.membros.forEach(a=>{if(Math.random()<.5)t.rema(a.id)}))},700);t.camReset()})()""")
     await T.wait_for_timeout(3500);await T.screenshot(path=OUT+'c-corrida.png')
+    r=await T.evaluate("""(()=>{const t=window.__telao(),c=t.cam;c.updateMatrixWorld();return t.botes.map(b=>[b.CL/2,-b.CL/2].every(ds=>{const p=t.ponto(b.s+ds,t.raia(b.i)),v=new THREE.Vector3(p.x,b.y+1.6,p.z).project(c);return Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&v.z<1}))})()""")
+    check('a câmera mostra todas as canoas inteiras',all(r),r)
     await T.evaluate("""(()=>{const t=window.__telao(),q=t.quedas[0];t.botes.forEach((b,k)=>t.coloca(b,q-14-k*2,4));t.camReset()})()""")
     await T.wait_for_timeout(3200);await T.screenshot(path=OUT+'c-queda.png')
     await T.evaluate("clearInterval(window.__rem)")

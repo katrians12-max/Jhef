@@ -922,7 +922,7 @@ function telao(){$("telao").hidden=false;
    b.wy+=(-b.yaw*10-b.wy*4)*dt;b.yaw+=b.wy*dt;b.vroll+=(-b.roll*30-b.vroll*5)*dt;b.roll+=b.vroll*dt;b.festa-=dt}
   if(chegada.length&&(chegada.length==botes.length||tCorr-chegada[0].fim>40))termina()}
  /* ---- desenho ---- */
- const alvoCam=new THREE.Vector3(),alvoLiso=new THREE.Vector3(),olho=new THREE.Vector3();let camOk=false,camAng=0;
+ const alvoLiso=new THREE.Vector3(),DIRC=new THREE.Vector3(),VIS=new THREE.Vector3(),DIR=new THREE.Vector3(),UPC=new THREE.Vector3(),CIMA=new THREE.Vector3(0,1,0),DMAX=62;let camOk=false,camAng=0,DL=20;
  function animaBips(b,t,dt){const voando=b.y>Y(b.s)+.25,primeiro=chegada[0]===b;
   for(const id in b.bips){const bp=b.bips[id],P=bp.P,a=alunos.get(id);bp.festa-=dt;bp.ops-=dt;bp.pisca-=dt;
    /* rosto: festa ao acertar, susto ao errar ou cair, pensando enquanto faz a conta */
@@ -945,14 +945,23 @@ function telao(){$("telao").hidden=false;
     mBaixo.rotation.x=-1.05-alc*.9;mBaixo.rotation.z=bp.lado*.42;
     P.body.rotation.set(-alc*.22+(bp.ops>0?Math.sin(t*36)*.05:0),-bp.lado*alc*.25,bp.lado*.05+(bp.ops>0?Math.sin(t*30)*.12:0));P.inner.position.y=voando?.12:0}
    try{BIPV.tick(P,t,dt)}catch(e){}}}
- function desenha(t,dt,real){real=real||dt;const ss=botes.length?botes.map(b=>b.s):[0],lider=Math.max(...ss),ult=Math.min(...ss),esp=Math.min(60,lider-ult);
-  /* câmera de transmissão: à frente e de lado, olhando para as canoas (dá para ver o rosto dos Bips) */
-  const sc=Math.max((lider+ult)/2,lider-30)+1,dist=8+hw*.6+esp*.45,pa=em(sc+4).a;
-  if(!camOk)camAng=pa;let d=pa-camAng;camAng+=d*Math.min(1,real*1.4);
-  const tp=ponto(sc,0),fx=Math.cos(camAng),fz=Math.sin(camAng),nx=-fz,nz=fx;alvoCam.set(tp.x,tp.y+.4,tp.z);
-  olho.set(tp.x+fx*dist*.62-nx*dist*.42,tp.y+dist*.52,tp.z+fz*dist*.62-nz*dist*.42);
-  if(!camOk){cam.position.copy(olho);alvoLiso.copy(alvoCam);camOk=true}
-  if(!window.__camFixa){cam.position.lerp(olho,Math.min(1,real*2.2));alvoLiso.lerp(alvoCam,Math.min(1,real*3.5));cam.lookAt(alvoLiso)}
+ function desenha(t,dt,real){real=real||dt;const ss=botes.length?botes.map(b=>b.s):[0];
+  /* câmera de transmissão (à frente e de lado, para ver o rosto dos Bips), com zoom automático:
+     calcula a distância para que TODAS as canoas (proa, popa e a altura dos Bips) caibam na tela, deixando espaço para o placar e a barra.
+     Se a última ficar longe demais, ela sai do enquadramento (continua no placar e na barra) e a câmera fica com o grupo da frente. */
+  const ord=[...botes].sort((x,y)=>y.s-x.s),sc=ord.length?(ord[0].s+ord[ord.length-1].s)/2:0,pa=em(Math.max(...ss)+2).a;
+  if(!camOk)camAng=pa;camAng+=(pa-camAng)*Math.min(1,real*1.2);
+  const fx=Math.cos(camAng),fz=Math.sin(camAng);DIRC.set(fx*.62+fz*.42,.55,fz*.62-fx*.42).normalize();
+  VIS.copy(DIRC).negate();DIR.crossVectors(VIS,CIMA).normalize();UPC.crossVectors(DIR,VIS);
+  const tV=Math.tan(cam.fov*Math.PI/360),tH=tV*cam.aspect,mH=.74,mV=.66;let n=ord.length,c=null,D=9;
+  while(n>0){const pts=[];for(let k=0;k<n;k++){const b=ord[k],ad=b.s+b.v*.35;for(const ds of [b.CL/2+.4,-b.CL/2-.4]){const p=ponto(ad+ds,raia(b.i)),yb=b.y;pts.push(new THREE.Vector3(p.x,yb-.2,p.z),new THREE.Vector3(p.x,yb+2.3,p.z))}}
+   const bb=new THREE.Box3().setFromPoints(pts);c=bb.getCenter(new THREE.Vector3());D=9;
+   for(const p of pts){const r=p.sub(c),x=r.dot(DIR),y=r.dot(UPC),z=r.dot(DIRC);D=Math.max(D,z+Math.abs(x)/(tH*mH),z+Math.abs(y)/(tV*mV))}
+   if(D<=DMAX||n==1)break;n--}
+  if(!c)c=new THREE.Vector3(0,0,0);
+  if(!camOk){alvoLiso.copy(c);DL=D;camOk=true}
+  if(!window.__camFixa){alvoLiso.lerp(c,Math.min(1,real*3));DL+=(D-DL)*Math.min(1,real*(D>DL?3:1.2));cam.position.copy(alvoLiso).addScaledVector(DIRC,DL);cam.lookAt(alvoLiso)}
+  cena.fog.near=Math.max(70,DL+25);cena.fog.far=cena.fog.near+110;
   sol.position.set(alvoLiso.x-20,alvoLiso.y+40,alvoLiso.z+18);sol.target.position.copy(alvoLiso);
   mexeAgua(sc,t);
   for(const q of quedas)if(Math.abs(q-sc)<55){if(Math.random()<dt*10){const p=ponto(q+LQ+rnd(.2,1.5),rnd(-hw,hw));respingo(new THREE.Vector3(p.x,p.y+.1,p.z),.35)}
