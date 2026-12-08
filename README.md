@@ -64,16 +64,16 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
 
-## Bip Correnteza (corrida de botes em equipe)
+## Bip Correnteza (corrida de canoas em equipe)
 
-- Banco: `fonte/banco/010_correnteza.sql` (rodar uma vez; libera o jogo `correnteza` na sala do Desafio ao vivo).
+- Banco: `fonte/banco/010_correnteza.sql` (já aplicado; libera o jogo `correnteza` na sala do Desafio ao vivo).
 - Professor: **⚡ Desafio ao vivo** → **🚣 Bip Correnteza** → abre `correnteza.html#telao&sala=…&cod=…` (o rio no telão). Este computador simula a corrida.
-- Aluno: **⚡ Desafio ao vivo** → código → o celular vira o controle de um Bip (`correnteza.html#p-…&ao`): conta certa = +1 de ar na bombinha (até 3); **BOMBEAR** solta o sopro e empurra o bote (Esquerda, Direita, Turbo ou Freio). Bote com menos de 4: alguém fica com 2 lugares.
-- Telão 3D: o rio é sorteado a cada corrida (curvas fechadas para os dois lados, 1 a 3 quedas d'água com placa ⚠ QUEDA!). Cada aluno aparece como o próprio Bip (visual da loja) segurando a bombinha.
-- Bips no bote: maiores, de colete salva-vidas laranja, sempre virados para o telão. O rosto reage: pensando enquanto o aluno faz a conta, festa ao bombear, susto ao bater no espinho ou cair da queda, pulando e acenando na chegada.
-- Espinhos: bater forte na margem ou num ouriço roxo fura a boia (♥♥♥ no telão e no celular). Com 3 furos a boia estoura e o bote volta na última bandeira verde (a cada 90 m).
-- Teste: `python3 ferramentas/teste/correnteza.py` (telão + 7 celulares, 21 verificações).
-- Até 4 alunos por bote; quem chega no meio entra no bote com menos gente. Quem fica muito para trás ganha correnteza mais forte.
-- Tempo real: Supabase Realtime (broadcast) no canal `bip-correnteza-<id da sala>`; nada vai para o banco além da sala. Biblioteca `@supabase/supabase-js@2.45.4` carregada só nesta página.
-- Teste: `ferramentas/teste/correnteza.py` (telão + 7 celulares, com `?local`, que troca o Realtime por BroadcastChannel).
+- Aluno: **⚡ Desafio ao vivo** → código → o celular mostra só as contas (`correnteza.html#p-…&ao`). Cada conta certa = 2 remadas do Bip dele. Acertando seguido, a remada fica mais rápida e mais forte (até 5 na sequência); errar zera a sequência e trava as respostas 1,3 s.
+- Corrida de rapidez: cada canoa tem a sua raia (separada por boias) e segue o rio sozinha; não há direção nem dano. A força de cada remada é dividida pelo número de alunos da canoa, então ganha a equipe que, na média, acerta mais rápido (canoa de 3 e de 4 no mesmo ritmo andam igual).
+- Telão 3D: o rio é sorteado a cada corrida (curvas e 1 a 3 quedas d'água, onde a canoa voa e cai com embalo). Placas de 100 em 100 m, arcos de largada e chegada, placar ao vivo no canto e câmera de transmissão (à frente e de lado, para ver o rosto dos Bips).
+- Bips na canoa: cada aluno é o próprio Bip (visual da loja), de colete salva-vidas, com o seu remo (pá na cor da equipe). O rosto reage: festa ao acertar, susto ao errar ou cair da queda, pensando quando o aluno demora, remo para o alto na chegada.
+- Pódio: ordem das canoas, contas certas de cada aluno, destaques (mais contas certas, maior sequência, total da turma). O celular mostra a colocação e quantas contas o aluno acertou.
+- Até 4 alunos por canoa (até 8 canoas); quem chega no meio entra na canoa com menos gente.
+- Tempo real: Supabase Realtime (broadcast) no canal `bip-correnteza-<id da sala>`, eventos `oi`, `rema`, `erro`, `estado`, `tchau`. Biblioteca `@supabase/supabase-js@2.45.4` carregada só nesta página.
+- Teste: `python3 ferramentas/teste/correnteza.py` (telão + 7 celulares com `?local`, que troca o Realtime por BroadcastChannel; 18 verificações).
 

@@ -2,9 +2,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Bip Correnteza: corrida de botes em equipe.
+/* Bip Correnteza: corrida de canoas em equipe.
    #telao  = o professor projeta o rio (este computador simula a corrida)
-   #p-…&ao = o celular do aluno vira o controle de um Bip (conta rápida enche a bombinha de ar; BOMBEAR solta o jato)
+   #p-…&ao = o celular do aluno: cada conta certa faz o Bip dele dar remadas; acertando seguido, o remo fica mais rápido.
+   Vence a equipe que, na média, acerta mais rápido (a força de cada remada é dividida pelo número de alunos da canoa).
    Tempo real: canal "bip-correnteza-<sala>" (Supabase Realtime); com ?local usa BroadcastChannel (testes). */
 :root{color-scheme:dark;--bg:#0b1030;--ink:#f3f6ff;--muted:#b9c3ea;--glass:rgba(10,14,40,.82);--line:rgba(255,255,255,.18);--bip:#f2c230;--ok:#55ffad;--no:#ff5a64}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -36,40 +37,44 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .bote h3{color:var(--c);font-size:1.25rem;margin-bottom:4px}
 .bote ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:.95rem}
 .bote li{display:flex;gap:6px;align-items:center}.bote li i{font-style:normal;width:1.6em;text-align:center}
-.bote li.vazio{color:var(--muted);opacity:.7}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .opc{display:flex;gap:6px;flex-wrap:wrap}.opc button{min-height:42px;border-radius:12px;padding:6px 14px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700}
 .opc button[aria-pressed=true]{border-color:var(--bip);background:rgba(242,194,48,.2)}
 .aviso{color:#ffb4ba!important}
 .bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(620px,70vw);display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:10px 16px}
 .trilho{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}.trilho i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #0b1030}
+.rank{position:fixed;top:64px;right:16px;width:min(270px,30vw);display:grid;gap:6px;pointer-events:none}
+.rank div{display:grid;grid-template-columns:2.1em 1fr auto;gap:8px;align-items:center;background:var(--glass);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:5px 10px;font-weight:700;transition:transform .3s}
+.rank b{font:800 1.3rem/1 "Baloo 2",sans-serif;color:var(--c)}.rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank small{color:var(--muted);font-variant-numeric:tabular-nums}
 .cont{position:fixed;inset:0;display:grid;place-items:center;font:800 min(30vw,30vh)/1 "Baloo 2",sans-serif;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.35);pointer-events:none}
-.pod{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(7,10,30,.75);backdrop-filter:blur(3px)}
-.pod .card{width:min(820px,100%);background:rgba(11,16,48,.96);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:14px}
+.pod{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(7,10,30,.75);backdrop-filter:blur(3px);overflow:auto}
+.pod .card{width:min(860px,100%);background:rgba(11,16,48,.96);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:14px}
 .pod ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .pod li{display:grid;grid-template-columns:3.2em 1fr auto;gap:10px;align-items:center;border:2px solid var(--c);border-radius:14px;padding:8px 12px}
 .pod li b{font:800 1.8rem/1 "Baloo 2",sans-serif;color:var(--c)}
 .pod li span small{display:block;color:var(--muted)}
+.dest{display:flex;gap:10px;flex-wrap:wrap}.dest div{flex:1 1 220px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(255,255,255,.05)}.dest small{display:block;color:var(--muted)}
 </style>
 <div id="telao" hidden>
- <canvas id="cv" aria-label="O rio em 3D com os botes das equipes"></canvas>
+ <canvas id="cv" aria-label="O rio em 3D com as canoas das equipes"></canvas>
  <div class="bar" aria-hidden="true"><div class="trilho" id="tBar"></div><span>🏁</span></div>
+ <div class="rank" id="tRank" aria-live="off"></div>
  <div class="tt"><div class="pl"><small>código</small><b id="tCod">—</b></div><div class="pl"><small>tempo</small><b id="tT">0:00</b></div><span class="esp"></span><div class="pl" id="tRede"><small>conexão</small><b id="tRedeTx">…</b></div></div>
  <div class="lob" id="tLob">
   <div class="card">
    <div class="brandrow"><!--LOGO--></div>
    <h1>Bip <span>Correnteza</span></h1>
    <div class="cod"><div><p>No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p></div><div class="num" id="tCod2">—</div></div>
-   <p>Cada aluno vira um Bip do bote da sua equipe. No celular, ele <b>resolve contas rápidas</b> para encher a <b>bombinha de ar</b> e aperta <b>BOMBEAR</b> na hora certa: o sopro empurra o bote. Ganha o bote que cruzar a chegada primeiro. Cuidado nas curvas: <b>bater nos espinhos fura a boia</b>, e com 3 furos ela estoura e o bote volta para a última bandeira verde.</p>
+   <p>Cada aluno vira um Bip na canoa da sua equipe, com o seu próprio remo. No celular, <b>cada conta certa faz o seu Bip remar</b>. Acertando seguido, o remo fica <b>mais rápido</b>; errou, a sequência zera. Ganha a canoa da equipe mais ágil nas contas.</p>
    <div class="acts"><span>Contas:</span><div class="opc" id="tModo" role="group" aria-label="Tipo de conta"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misto</button></div></div>
-   <p id="tNin">Ninguém entrou ainda. Os botes aparecem aqui conforme os alunos entram.</p>
+   <p id="tNin">Ninguém entrou ainda. As canoas aparecem aqui conforme os alunos entram.</p>
    <div class="botes" id="tBotes"></div>
    <p class="aviso" id="tAviso" hidden></p>
    <div class="acts"><button class="btn go" id="tGo" disabled>Começar a corrida</button><button class="btn" id="tMist">🔀 Misturar equipes</button><span class="esp"></span><button class="btn" id="tSair">Fechar sala</button></div>
   </div>
  </div>
  <div class="cont" id="tCont" hidden></div>
- <div class="pod" id="tPod" hidden><div class="card"><h2 id="tPodT">Chegada!</h2><ol id="tPodL"></ol><div class="acts"><button class="btn go" id="tDeNovo">Nova corrida</button><button class="btn" id="tSair2">Fechar sala</button></div></div></div>
+ <div class="pod" id="tPod" hidden><div class="card"><h2 id="tPodT">Chegada!</h2><ol id="tPodL"></ol><div class="dest" id="tDest"></div><div class="acts"><button class="btn go" id="tDeNovo">Nova corrida</button><button class="btn" id="tSair2">Fechar sala</button></div></div></div>
 </div>
 
 <!-- ================= CONTROLE (celular do aluno) ================= -->
@@ -82,37 +87,33 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .cm{display:grid;align-content:center;gap:14px;max-width:520px;width:100%;margin:0 auto}
 .msgc{text-align:center;display:grid;gap:10px;justify-items:center}
 .msgc h2{font-size:clamp(1.8rem,8vw,2.4rem)}.msgc p{margin:0;color:var(--muted)}
-.papel{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
-.papel .seta{font:800 2.4rem/1 "Baloo 2",sans-serif;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--c,#5ec8ff);color:#0b1030}
+.equipe{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.equipe span{border:1px solid var(--c,#5ec8ff);border-radius:999px;padding:3px 10px;font-weight:700}
 .calc{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:12px}
 .calc .q{font:800 clamp(2.6rem,14vw,3.6rem)/1 "Baloo 2",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 .calc .q.ok{color:var(--ok)}.calc .q.no{color:var(--no)}
 .ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ops button{min-height:66px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.08);font:800 2rem/1 "Baloo 2",sans-serif;touch-action:manipulation}
+.ops button{min-height:76px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.08);font:800 2.1rem/1 "Baloo 2",sans-serif;touch-action:manipulation}
 .ops button:disabled{opacity:.45}
-.ar{display:flex;gap:8px;justify-content:center;align-items:center;font-weight:700;color:var(--muted)}
-.ar i{width:42px;height:16px;border-radius:8px;background:rgba(255,255,255,.12);border:1px solid var(--line)}
-.ar i.on{background:#bde8ff;box-shadow:0 0 12px #bde8ff}
-.pumps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.pump{min-height:96px;border-radius:22px;border:3px solid var(--c,#5ec8ff);background:rgba(10,14,40,.6);display:grid;place-items:center;gap:2px;padding:8px;touch-action:manipulation}
-.pump b{font:800 2rem/1 "Baloo 2",sans-serif}.pump small{color:var(--muted);font-weight:700}
-.pump.vaz{opacity:.55}.pump.bate{animation:bate .25s ease}
-@keyframes bate{40%{transform:scale(.94);background:var(--c,#5ec8ff);color:#0b1030}}
+.remo{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+.remo .fogo{grid-row:span 2;font:800 2.2rem/1 "Baloo 2",sans-serif;min-width:2.6em;text-align:center}
+.niv{display:flex;gap:6px}.niv i{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid var(--line)}
+.niv i.on{background:linear-gradient(90deg,#ffd84a,#ff7a1a);box-shadow:0 0 10px #ff9a3c}
+.remo small{color:var(--muted);font-weight:700}
+.remo.puxa{animation:puxa .3s ease}@keyframes puxa{40%{transform:scale(1.04)}}
 .treme{animation:treme .3s}@keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.bipbomba{width:120px;height:110px}
+.bipremo{width:120px;height:110px}
 </style>
 <div id="ctl" hidden>
  <div class="ch"><button class="sair" id="cSair">← Sair</button><span class="tm" id="cTm">Bip Correnteza</span><span class="st" id="cSt"></span></div>
  <div class="cm">
   <div class="msgc" id="cMsg">
-   <svg class="bipbomba" viewBox="0 0 120 110" aria-hidden="true"><rect x="18" y="30" width="54" height="54" rx="14" fill="#f2c230"/><rect x="27" y="42" width="36" height="20" rx="7" fill="#1b2240"/><rect x="33" y="49" width="7" height="6" fill="#5ef0e0"/><rect x="50" y="49" width="7" height="6" fill="#5ef0e0"/><rect x="80" y="40" width="12" height="46" rx="4" fill="#ff5a64"/><rect x="83" y="20" width="6" height="22" fill="#cfd8ff"/><rect x="74" y="16" width="24" height="7" rx="3" fill="#cfd8ff"/><path d="M92 82 q14 2 20 12" stroke="#cfd8ff" stroke-width="4" fill="none"/><circle cx="114" cy="98" r="5" fill="none" stroke="#bde8ff" stroke-width="2"/></svg>
+   <svg class="bipremo" viewBox="0 0 120 110" aria-hidden="true"><path d="M8 86 Q60 104 112 86 L104 98 Q60 112 16 98 Z" fill="#4fb3ff"/><rect x="34" y="28" width="46" height="44" rx="12" fill="#f2c230"/><rect x="41" y="38" width="32" height="18" rx="6" fill="#1b2240"/><path d="M47 48 q3-4 6 0 M61 48 q3-4 6 0" stroke="#5ef0e0" stroke-width="3" fill="none"/><rect x="36" y="66" width="42" height="18" rx="5" fill="#ff5a1f"/><line x1="92" y1="18" x2="70" y2="96" stroke="#c8935a" stroke-width="5" stroke-linecap="round"/><ellipse cx="68" cy="100" rx="6" ry="11" transform="rotate(16 68 100)" fill="#c8935a"/></svg>
    <h2 id="cMT">Conectando…</h2><p id="cMP">Ligando o seu celular ao telão.</p>
-   <div class="papel" id="cPapel" hidden></div>
+   <div class="equipe" id="cEq" hidden></div>
   </div>
   <div id="cJogo" hidden style="display:grid;gap:14px">
    <div class="calc" id="cCalc"><div class="q" id="cQ">7 × 8</div><div class="ops" id="cOps"></div></div>
-   <div class="ar" aria-live="polite"><span>Ar:</span><i></i><i></i><i></i></div>
-   <div class="pumps" id="cPumps"></div>
+   <div class="remo" id="cRemo" aria-live="polite"><div class="fogo" id="cSeq">🚣 0</div><div class="niv" id="cNiv"><i></i><i></i><i></i><i></i><i></i></div><small id="cDica">Cada conta certa = remadas. Acerte seguido para remar mais rápido!</small></div>
   </div>
  </div>
 </div>
@@ -126,7 +127,7 @@ const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---------- tempo real: Supabase Realtime (broadcast) ou BroadcastChannel nos testes ---------- */
-const EVENTOS=["oi","jato","estado","tchau"];
+const EVENTOS=["oi","rema","erro","estado","tchau"];
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -146,12 +147,16 @@ function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):m
  else{const a=ri(8,20+niv*8),b=ri(3,9+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
  const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,r+(m=="tabuada"?ri(2,9):ri(3,6)),r-(m=="tabuada"?ri(2,9):ri(3,6))].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
  return {t,r,ops:[...ds].sort(()=>Math.random()-.5)}}
-/* lugares no bote: quem senta atrás sopra para trás e o bote acelera; quem senta à direita sopra para a direita e o bote vai para a esquerda, etc. */
-const LUGAR={esq:{seta:"←",nome:"Esquerda",dica:"Seu sopro empurra o bote para a ESQUERDA"},dir:{seta:"→",nome:"Direita",dica:"Seu sopro empurra o bote para a DIREITA"},turbo:{seta:"↑",nome:"Turbo",dica:"Seu sopro empurra o bote para a FRENTE"},freio:{seta:"↓",nome:"Freio",dica:"Seu sopro segura o bote (FREIO)"}};
-const ORDEM=["esq","dir","turbo","freio"];
-/* quem fica com cada lugar quando o bote tem menos de 4 alunos */
-const DIVIDE={1:[["esq","dir","turbo","freio"]],2:[["esq","turbo"],["dir","freio"]],3:[["esq","freio"],["dir"],["turbo"]],4:[["esq"],["dir"],["turbo"],["freio"]]};
+/* ---------- contas rápidas ---------- */
+function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
+ if(m=="tabuada"){const a=ri(2,Math.min(10,6+niv)),b=ri(2,9);t=`${a} × ${b}`;r=a*b}
+ else{const a=ri(8,20+niv*8),b=ri(3,9+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
+ const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,r+(m=="tabuada"?ri(2,9):ri(3,6)),r-(m=="tabuada"?ri(2,9):ri(3,6))].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
+ return {t,r,ops:[...ds].sort(()=>Math.random()-.5)}}
 const CORES=[{n:"Laranja",c:"#ff9a3c"},{n:"Azul",c:"#4fb3ff"},{n:"Verde",c:"#55e08a"},{n:"Roxo",c:"#b98cff"},{n:"Rosa",c:"#ff6fb5"},{n:"Amarelo",c:"#ffd84a"},{n:"Ciano",c:"#5ef0e0"},{n:"Vermelho",c:"#ff5a64"}];
+const MAXC=4;/* alunos por canoa (quem chega no meio pode virar o 5º) */
+const RITMO=s=>.78-.07*Math.min(5,s);/* duração de uma remada (s): acertando seguido, o remo fica mais rápido */
+const FORCA=s=>1+.12*Math.min(5,s);
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
@@ -160,33 +165,44 @@ function telao(){$("telao").hidden=false;
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marcaModo=()=>document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));marcaModo();
  document.querySelectorAll("#tModo button").forEach(b=>b.onclick=()=>{modo=b.dataset.m;marcaModo();manda()});
- /* ---- alunos e botes ---- */
- const alunos=new Map();/* id -> {id,nome,look,visto,time,lugares} */
- let botes=[],fase="espera",tCorr=0,L=480,obst=[],hw=7,chegada=[],contT=0,contFim=0;
+ /* ---- alunos e canoas ---- */
+ const alunos=new Map();/* id -> {id,nome,look,visto,time,acertos,erros,seq,melhor} */
+ let botes=[],fase="espera",tCorr=0,L=480,hw=7,chegada=[],contT=0,contFim=0,obst=[];
  const vivo=a=>performance.now()-a.visto<12000;
  function monta(misturar){const ls=[...alunos.values()].filter(vivo);if(misturar)ls.sort(()=>Math.random()-.5);else ls.sort((a,b)=>a.entrou-b.entrou);
-  const n=Math.max(1,Math.ceil(ls.length/4));botes.forEach(b=>b.G&&cena.remove(b.G));botes=[];
-  for(let i=0;i<n;i++)botes.push(novoBote(i));ls.forEach((a,k)=>botes[k%n].membros.push(a));distribui()}
- function distribui(){for(const b of botes){const d=DIVIDE[Math.min(4,b.membros.length)]||[];b.lugar={};b.membros.forEach((a,k)=>{a.lugares=d[k]||[];a.time=b.i;for(const l of a.lugares)b.lugar[l]=a.id});vesteBote(b)}}
- function entraNoMeio(a){if(!botes.length)return;const b=botes.reduce((x,y)=>y.membros.length<x.membros.length?y:x);if(b.membros.length>=4)return;b.membros.push(a);distribui()}
- RT.on("oi",p=>{if(!p||!p.id)return;let a=alunos.get(p.id);const novo=!a;if(!a){a={id:p.id,nome:"Bip",entrou:performance.now(),lugares:[],time:-1};alunos.set(p.id,a)}a.visto=performance.now();a.nome=String(p.nome||a.nome).slice(0,16);
-  const lk=p.look&&typeof p.look=="object"?JSON.stringify(p.look).slice(0,600):"";if(lk!=a.lk){a.lk=lk;try{a.look=lk?JSON.parse(lk):null}catch(e){a.look=null}if(!novo&&a.time>=0&&botes[a.time])vesteBote(botes[a.time])}
+  const n=Math.max(1,Math.min(8,Math.ceil(ls.length/MAXC)));botes.forEach(b=>b.G&&cena.remove(b.G));botes=[];
+  for(let i=0;i<n;i++)botes.push(novaCanoa(i));ls.forEach((a,k)=>{const b=botes[k%n];b.membros.push(a);a.time=b.i});botes.forEach(vesteCanoa)}
+ function entraNoMeio(a){if(!botes.length)return;const b=botes.reduce((x,y)=>y.membros.length<x.membros.length?y:x);if(b.membros.length>=MAXC+1)return;
+  b.membros.push(a);a.time=b.i;zera(a);vesteCanoa(b)}
+ const zera=a=>{a.acertos=0;a.erros=0;a.seq=0;a.melhor=0;a.ult=0};
+ RT.on("oi",p=>{if(!p||!p.id)return;let a=alunos.get(p.id);const novo=!a;if(!a){a={id:p.id,nome:"Bip",entrou:performance.now(),time:-1};zera(a);alunos.set(p.id,a)}a.visto=performance.now();a.nome=String(p.nome||a.nome).slice(0,16);
+  const lk=p.look&&typeof p.look=="object"?JSON.stringify(p.look).slice(0,600):"";if(lk!=a.lk){a.lk=lk;try{a.look=lk?JSON.parse(lk):null}catch(e){a.look=null}if(!novo&&a.time>=0&&botes[a.time])vesteCanoa(botes[a.time])}
   if(novo){if(fase=="espera")monta(false);else entraNoMeio(a);desenhaLobby();manda()}});
  RT.on("tchau",p=>{if(p&&alunos.has(p.id)){alunos.get(p.id).visto=-1e9;if(fase=="espera"){monta(false);desenhaLobby()}manda()}});
- RT.on("jato",p=>{if(fase!="corrida"||!p)return;const a=alunos.get(p.id);if(!a)return;a.visto=performance.now();const b=botes[a.time];if(!b||b.fim||b.lugar[p.lugar]!=a.id)return;jato(b,p.lugar,a)});
+ RT.on("rema",p=>{if(p&&p.id)rema(p.id)});
+ RT.on("erro",p=>{if(p&&p.id)erra(p.id)});
+ /* conta certa: o Bip ganha 2 remadas; a sequência deixa o remo mais rápido e mais forte */
+ function rema(id){const a=alunos.get(id);if(!a||fase!="corrida")return;a.visto=performance.now();const b=botes[a.time];if(!b||b.fim)return;
+  a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=tCorr;const bp=b.bips[a.id];if(bp){bp.fila=Math.min(6,bp.fila+2);bp.festa=1.1;bp.ops=0}}
+ function erra(id){const a=alunos.get(id);if(!a||fase!="corrida")return;a.visto=performance.now();const b=botes[a.time];if(!b||b.fim)return;
+  a.erros++;a.seq=0;a.ult=tCorr;const bp=b.bips[a.id];if(bp){bp.ops=1.1;bp.festa=0}}
  function desenhaLobby(){const vivos=[...alunos.values()].filter(vivo);$("tNin").hidden=vivos.length>0;$("tGo").disabled=!vivos.length;
-  $("tBotes").innerHTML=botes.filter(b=>b.membros.length).map(b=>`<div class="bote" style="--c:${b.cor.c}"><h3>Bote ${b.cor.n}</h3><ul>${ORDEM.map(l=>{const id=b.lugar[l],a=id&&alunos.get(id);return `<li class="${a?"":"vazio"}"><i>${LUGAR[l].seta}</i>${a?esc(a.nome):"—"} <small style="color:var(--muted)">${LUGAR[l].nome}</small></li>`}).join("")}</ul></div>`).join("")}
+  $("tBotes").innerHTML=botes.filter(b=>b.membros.length).map(b=>`<div class="bote" style="--c:${b.cor.c}"><h3>🛶 Canoa ${b.cor.n}</h3><ul>${b.membros.map(a=>`<li><i>🚣</i>${esc(a.nome)}</li>`).join("")}</ul></div>`).join("")}
  function ranking(){return [...botes].sort((a,b)=>(b.fim?1e9-b.fim:b.s)-(a.fim?1e9-a.fim:a.s))}
  function manda(){const rk=ranking();
-  RT.envia("estado",{fase,modo,cont:fase=="contagem"?Math.ceil(contT):0,L,botes:botes.map(b=>({cor:b.cor.c,nome:b.cor.n,pos:rk.indexOf(b)+1,falta:Math.max(0,Math.round(L-b.s)),chegou:!!b.fim,vida:b.vida,estourou:b.estoura>0,membros:b.membros.map(a=>({id:a.id,lugares:a.lugares}))})),n:botes.length})}
+  RT.envia("estado",{fase,modo,cont:fase=="contagem"?Math.ceil(contT):0,L,n:botes.length,
+   botes:botes.map(b=>({cor:b.cor.c,nome:b.cor.n,pos:rk.indexOf(b)+1,falta:Math.max(0,Math.round(L-b.s)),chegou:!!b.fim,tempo:b.fim||0,
+    membros:b.membros.map(a=>({id:a.id,nome:a.nome,ac:a.acertos,seq:a.seq,melhor:a.melhor}))}))});
+  if(fase=="corrida"||fase=="fim")$("tRank").innerHTML=rk.map((b,k)=>`<div style="--c:${b.cor.c}"><b>${k+1}º</b><span>${b.cor.n}</span><small>${b.fim?"🏁 "+fmt(b.fim):"faltam "+Math.max(0,Math.round(L-b.s))+" m"}</small></div>`).join("");
+  $("tRank").hidden=!(fase=="corrida"||fase=="fim")}
  setInterval(()=>{manda();if(fase=="espera"){const antes=botes.reduce((s,b)=>s+b.membros.length,0),vivos=[...alunos.values()].filter(vivo).length;if(antes!=vivos){monta(false);desenhaLobby()}}},250);
 
  /* ================= cena 3D ================= */
  const cv=$("cv"),R3=new THREE.WebGLRenderer({canvas:cv,antialias:true});R3.setPixelRatio(Math.min(2,devicePixelRatio||1));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;R3.outputEncoding=THREE.sRGBEncoding;
- const cena=new THREE.Scene();cena.background=new THREE.Color(0x8fd3ff);cena.fog=new THREE.Fog(0x8fd3ff,55,130);
- const cam=new THREE.PerspectiveCamera(50,1,.1,400);
+ const cena=new THREE.Scene();cena.background=new THREE.Color(0x8fd3ff);cena.fog=new THREE.Fog(0x8fd3ff,70,170);
+ const cam=new THREE.PerspectiveCamera(50,1,.1,500);
  cena.add(new THREE.HemisphereLight(0xdff4ff,0x2f6b3a,.75));const sol=new THREE.DirectionalLight(0xffffff,.95);sol.position.set(-20,40,18);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);
- Object.assign(sol.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120});cena.add(sol,sol.target);
+ Object.assign(sol.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:140});cena.add(sol,sol.target);
  const size=()=>{const w=innerWidth,h=innerHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener("resize",size);size();
  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));
  /* ===== rio: um caminho com curvas fechadas e quedas d'água (sorteado a cada corrida) ===== */
@@ -236,6 +252,8 @@ function telao(){$("telao").hidden=false;
  function alt(x,z){const p=perto(x,z),d=p.d,y0=PY[p.i];let h;
   if(d<hw)h=-.6-Math.min(1,(hw-d)*.5);else if(d<hw+1.2)h=-.6+(d-hw)/1.2*.85;else if(d<hw+3)h=.25+(d-hw-1.2)/1.8*.2;else h=.45+Math.min(2.4,(d-hw-3)*.07)+.25*Math.sin(x*.21)*Math.sin(z*.17);
   return {h:y0+h,d,p}}
+ /* raias: cada canoa tem a sua, lado a lado */
+ const RAIA=3.4,raia=i=>(i-(botes.length-1)/2)*RAIA;
  let mundo=null;
  function montaMundo(){if(mundo){cena.remove(mundo);mundo.traverse(o=>{if(o.geometry)o.geometry.dispose()})}mundo=new THREE.Group();cena.add(mundo);
   /* terreno */
@@ -247,40 +265,36 @@ function telao(){$("telao").hidden=false;
   for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+nx;ix.push(a,b,a+1,a+1,b,b+1)}
   const tg=new THREE.BufferGeometry();tg.setAttribute("position",new THREE.BufferAttribute(pos,3));tg.setAttribute("color",new THREE.BufferAttribute(cor,3));tg.setIndex(ix);tg.computeVertexNormals();
   const chao=new THREE.Mesh(tg,mat(0xffffff,{vertexColors:true,roughness:.95}));chao.receiveShadow=true;mundo.add(chao);
-  /* água que acompanha as curvas e despenca nas quedas */
-  const ag=fita(S0,S0+(NS-1)*DS,hw+2.4,AC,0,(s,o)=>[s/8,o/8]);agua=new THREE.Mesh(ag,mat(0xffffff,{map:faixas,roughness:.18,metalness:.1,transparent:true,opacity:.94}));agua.receiveShadow=true;mundo.add(agua);AP=ag.attributes.position;AB=Float32Array.from(AP.array);
+  /* água, espuma e crista das quedas */
+  const ag=fita(S0,S0+(NS-1)*DS,hw+2.4,AC,0,(s,o)=>[s/8,o/8]);agua=new THREE.Mesh(ag,mat(0xffffff,{map:faixas,roughness:.34,metalness:.05,transparent:true,opacity:.94}));agua.receiveShadow=true;mundo.add(agua);AP=ag.attributes.position;AB=Float32Array.from(AP.array);
   espumas=quedas.map((q,k)=>{const m=new THREE.Mesh(fita(q-.4,q+LQ+8,hw+.3,7,.07,(s,o)=>[(s-q+.4)/(LQ+8.4),o/(2*hw)]),new THREE.MeshBasicMaterial({map:espTex,transparent:true,depthWrite:false}));m.userData.f=k*1.7;m.renderOrder=2;mundo.add(m);return m});
   quedas.forEach((q,k)=>{const m=new THREE.Mesh(fita(q-2.2,q+.35,hw+.3,7,.06,(s,o)=>[(s-q+2.2)/2.55,.5]),new THREE.MeshBasicMaterial({map:cristaTex,transparent:true,depthWrite:false}));m.userData.f=k*1.7+1;m.renderOrder=2;mundo.add(m);espumas.push(m)});
-  /* espinhos nas duas margens, apontando para a água */
-  const nE=Math.ceil((L+60-S0)/1.5)*2+4,cone=new THREE.InstancedMesh(new THREE.ConeGeometry(.3,1.3,5),mat(0xb9bfd3,{roughness:.4,flatShading:true}),nE),
-   ponta=new THREE.InstancedMesh(new THREE.ConeGeometry(.13,.42,5),mat(0xff4d6d,{roughness:.4,flatShading:true}),nE),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),um=new THREE.Vector3(1,1,1);let k=0;
-  for(let s=S0+2;s<L+60&&k<nE;s+=1.5)for(const sd of [-1,1]){const p=ponto(s,sd*(hw+.15)),nx2=-Math.sin(p.a),nz2=Math.cos(p.a);v.set(-sd*nx2*.8,.62,-sd*nz2*.8).normalize();q4.setFromUnitVectors(UP,v);
-   m4.compose(new THREE.Vector3(p.x,p.y+.12,p.z),q4,um);cone.setMatrixAt(k,m4);m4.compose(new THREE.Vector3(p.x+v.x*.48,p.y+.12+v.y*.48,p.z+v.z*.48),q4,um);ponta.setMatrixAt(k,m4);k++}
-  cone.count=ponta.count=k;cone.castShadow=true;mundo.add(cone,ponta);
+  const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),um=new THREE.Vector3(1,1,1),cor3=new THREE.Color();
+  /* boias que separam as raias (vermelhas e brancas) */
+  const nDiv=Math.max(0,botes.length-1),passoB=3,porDiv=Math.ceil((L+10)/passoB),nB=Math.max(1,nDiv*porDiv);
+  const boias=new THREE.InstancedMesh(new THREE.SphereGeometry(.17,10,8),mat(0xffffff,{roughness:.3}),nB);let kb=0;
+  for(let d=0;d<nDiv;d++){const off=raia(d)+RAIA/2;for(let s=-2;s<L+8&&kb<nB;s+=passoB){if(quedas.some(q=>s>q-1.5&&s<q+LQ+1))continue;const p=ponto(s,off);
+   m4.compose(new THREE.Vector3(p.x,p.y+.04,p.z),q4.identity(),um);boias.setMatrixAt(kb,m4);boias.setColorAt(kb,cor3.set(Math.round(s/passoB)%2?0xff4d5e:0xffffff));kb++}}
+  boias.count=kb;if(boias.instanceColor)boias.instanceColor.needsUpdate=true;mundo.add(boias);
+  /* juncos e pedrinhas nas margens */
+  const nJ=Math.ceil((L+60-S0)/1.2),junco=new THREE.InstancedMesh(new THREE.ConeGeometry(.12,1.3,4),mat(0x3f9a4a,{flatShading:true}),nJ);let kj=0;
+  for(let s=S0+2;s<L+60&&kj<nJ;s+=rnd(.6,2.2)){const sd=Math.random()<.5?-1:1,p=ponto(s,sd*(hw+rnd(.3,1.4))),k=rnd(.6,1.3);q4.setFromAxisAngle(new THREE.Vector3(rnd(-1,1),0,rnd(-1,1)).normalize(),rnd(0,.25));
+   m4.compose(new THREE.Vector3(p.x,p.y+.4*k,p.z),q4,new THREE.Vector3(k,k,k));junco.setMatrixAt(kj++,m4)}
+  junco.count=kj;mundo.add(junco);
   /* árvores */
   const nA=Math.ceil((L+60-S0)/3),tronco=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1.4,6),mat(0x7a4f2a),nA),copa=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.3,0),mat(0x2f9e55,{flatShading:true}),nA);let na=0;
   for(let a=0;a<nA*4&&na<nA;a++){const s=rnd(S0,L+60),sd=Math.random()<.5?-1:1,p=ponto(s,sd*rnd(hw+5,hw+30)),r=alt(p.x,p.z);if(r.d<hw+4)continue;const k2=rnd(.8,1.5);
    m4.compose(new THREE.Vector3(p.x,r.h+.7*k2,p.z),q4.identity(),new THREE.Vector3(k2,k2,k2));tronco.setMatrixAt(na,m4);m4.compose(new THREE.Vector3(p.x,r.h+2*k2,p.z),q4,new THREE.Vector3(k2,k2*1.1,k2));copa.setMatrixAt(na,m4);na++}
   tronco.count=copa.count=na;tronco.castShadow=copa.castShadow=true;mundo.add(tronco,copa);
-  /* obstáculos: pedras, troncos e ouriços de espinho que boiam de um lado para o outro */
-  for(const o of obst){let m;if(o.tipo=="tronco"){m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,o.len,10),mat(0x8a5a2b));m.rotation.z=Math.PI/2;m.rotation.y=o.rotW;m.position.set(o.x,o.y+.05,o.z)}
-   else if(o.tipo=="ourico"){m=new THREE.Group();const bola=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),mat(0x6b3fa0,{roughness:.5,flatShading:true}));m.add(bola);
-    for(let j=0;j<14;j++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.3,1),rnd(-1,1)).normalize(),e2=new THREE.Mesh(new THREE.ConeGeometry(.12,.55,5),mat(j%2?0xff4d6d:0xe9e2ff,{flatShading:true}));e2.position.copy(d).multiplyScalar(.6);e2.quaternion.setFromUnitVectors(UP,d);m.add(e2)}
-    m.position.set(o.x,o.y+.15,o.z);o.m=m}
-   else{m=new THREE.Mesh(new THREE.DodecahedronGeometry(o.r,0),mat(0x8b97b3,{flatShading:true,roughness:.7}));m.position.set(o.x,o.y+o.r*.2,o.z);m.rotation.set(rnd(0,3),rnd(0,3),0);m.scale.y=.75}
-   m.traverse(x=>{if(x.isMesh)x.castShadow=true});mundo.add(m)}
-  /* placa de aviso antes de cada queda */
-  for(const q of quedas)for(const sd of [-1,1]){const p=ponto(q-10,sd*(hw+1.4)),pau=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.6,6),mat(0x2b2f45));pau.position.set(p.x,p.y+1.4,p.z);mundo.add(pau);
-   const pl=etiqueta("⚠ QUEDA!","#ffcc33",2.2);pl.position.set(p.x,p.y+3,p.z);mundo.add(pl)}
-  /* bandeiras de salvamento (se a boia estourar, o bote volta para a última) */
-  for(const s of postos)for(const sd of [-1,1]){const p=ponto(s,sd*(hw+1.3)),pau=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.2,6),mat(0xffffff));pau.position.set(p.x,p.y+1.7,p.z);mundo.add(pau);
-   const band=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.7),new THREE.MeshStandardMaterial({color:0x3ddc84,side:THREE.DoubleSide}));band.position.set(p.x+Math.cos(p.a)*.6,p.y+2.9,p.z+Math.sin(p.a)*.6);band.rotation.y=-p.a;mundo.add(band)}
-  /* chegada: arco quadriculado */
-  const pc=ponto(L,0),xadrez=(()=>{const c=document.createElement("canvas");c.width=512;c.height=64;const g=c.getContext("2d");for(let i=0;i<32;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?"#111":"#fff";g.fillRect(i*16,j*16,16,16)}return new THREE.CanvasTexture(c)})();
-  [-1,1].forEach(s=>{const p=ponto(L,s*(hw+.6)),po=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,6,10),mat(0xf2c230));po.position.set(p.x,p.y+3,p.z);po.castShadow=true;mundo.add(po)});
-  const fx=new THREE.Mesh(new THREE.PlaneGeometry(2*hw+1.2,1.1),new THREE.MeshBasicMaterial({map:xadrez,side:THREE.DoubleSide}));fx.position.set(pc.x,pc.y+5.6,pc.z);fx.rotation.y=Math.PI/2-pc.a;mundo.add(fx);
-  const plac=etiqueta("CHEGADA","#f2c230",3.2);plac.position.set(pc.x,pc.y+7,pc.z);mundo.add(plac)}
- /* etiqueta (texto em sprite) */
+  /* placas de distância e de queda */
+  for(let s=100;s<L;s+=100){const p=ponto(s,-(hw+1.6)),pau=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.6,6),mat(0xffffff));pau.position.set(p.x,p.y+1.4,p.z);mundo.add(pau);const pl=etiqueta(s+" m","#ffffff",1.8);pl.position.set(p.x,p.y+3,p.z);mundo.add(pl)}
+  for(const q of quedas){const p=ponto(q-10,hw+1.6),pau=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.6,6),mat(0x2b2f45));pau.position.set(p.x,p.y+1.4,p.z);mundo.add(pau);const pl=etiqueta("⚠ QUEDA!","#ffcc33",2.2);pl.position.set(p.x,p.y+3,p.z);mundo.add(pl)}
+  /* largada e chegada: arcos */
+  const xadrez=(()=>{const c=document.createElement("canvas");c.width=512;c.height=64;const g=c.getContext("2d");for(let i=0;i<32;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?"#111":"#fff";g.fillRect(i*16,j*16,16,16)}return new THREE.CanvasTexture(c)})();
+  const arco=(s,cor,txt,tx)=>{const pc=ponto(s,0);[-1,1].forEach(sd=>{const p=ponto(s,sd*(hw+.6)),po=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,6,10),mat(cor));po.position.set(p.x,p.y+3,p.z);po.castShadow=true;mundo.add(po)});
+   const fx=new THREE.Mesh(new THREE.PlaneGeometry(2*hw+1.2,1.1),tx?new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:cor,side:THREE.DoubleSide}));fx.position.set(pc.x,pc.y+5.6,pc.z);fx.rotation.y=Math.PI/2-pc.a;mundo.add(fx);
+   const plac=etiqueta(txt,"#"+new THREE.Color(cor).getHexString(),3.2);plac.position.set(pc.x,pc.y+7,pc.z);mundo.add(plac)};
+  arco(-1.5,0x4fb3ff,"LARGADA",null);arco(L,0xf2c230,"CHEGADA",xadrez)}
  function etiqueta(txt,cor,k=1){const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");g.font='800 40px "Baloo 2",system-ui,sans-serif';const w=Math.min(250,g.measureText(txt).width+28);
   g.fillStyle="rgba(10,14,40,.82)";g.beginPath();g.roundRect((256-w)/2,6,w,52,26);g.fill();g.fillStyle=cor;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,128,34);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(k*1.6,k*.4,1);s.renderOrder=5;return s}
@@ -291,142 +305,106 @@ function telao(){$("telao").hidden=false;
  let iN=0,iG=0;
  const sopro=(p,d)=>{for(let k=0;k<7;k++){const n=nuvens[iN++%nuvens.length];n.t=rnd(.45,.75);n.t0=n.t;n.s.visible=true;n.s.position.copy(p);n.v=d.clone().multiplyScalar(rnd(4,8)).add(new THREE.Vector3(rnd(-1,1),rnd(.2,1.4),rnd(-1,1)))}};
  const respingo=(p,f=1)=>{for(let k=0;k<Math.round(14*f);k++){const g=gotas[iG++%gotas.length];g.t=rnd(.4,.8);g.m.visible=true;g.m.position.copy(p);g.y0=p.y;g.v.set(rnd(-2.5,2.5),rnd(2,5),rnd(-2.5,2.5))}};
- /* ---- o bote: boia redonda na cor da equipe, com 4 Bips segurando a bombinha de ar ---- */
- const SEAT={turbo:[-1,0],freio:[1,0],esq:[0,1],dir:[0,-1]};/* onde cada Bip senta (x para a frente, z para a direita da câmera) */
- const EMPURRA={turbo:[1,0],freio:[-1,0],esq:[0,-1],dir:[0,1]};
- function novoBote(i){const cor=CORES[i%8],G=new THREE.Group(),corpo=new THREE.Group();G.add(corpo);
-  const boia=new THREE.Mesh(new THREE.TorusGeometry(1.25,.36,14,36),mat(cor.c,{roughness:.35}));boia.rotation.x=Math.PI/2;boia.castShadow=true;corpo.add(boia);
-  const fundo=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.12,.12,30),mat(0x24506a,{roughness:.8}));fundo.position.y=-.12;corpo.add(fundo);
-  for(let k=0;k<12;k++){const a=k/12*Math.PI*2,c=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,6,10),mat(0xffffff));c.position.set(Math.cos(a)*1.25,.32,Math.sin(a)*1.25);c.rotation.y=-a;corpo.add(c)}
-  const nome=etiqueta(cor.n,cor.c,1.3);nome.position.y=3.55;G.add(nome);cena.add(G);
-  return {i,cor,membros:[],lugar:{},G,corpo,boia,bips:{},nome,x:0,z:0,y:0,vx:0,vz:0,vy:0,s:0,off:0,iP:Math.round(fi(0)),ang:0,w:0,tx:0,tz:0,vtx:0,vtz:0,fim:0,bate:0,cd:{},vida:3,inv:0,estoura:0,flash:0,pisca:0,furos:0,estouros:0,quedas:0}}
- /* Bips no bote: maiores, de colete salva-vidas, sempre virados para o telão, com cara que reage */
- function vesteBote(b){for(const l in b.bips){b.corpo.remove(b.bips[l].g);if(b.bips[l].bico)b.corpo.remove(b.bips[l].bico)}b.bips={};
-  for(const l of ORDEM){const id=b.lugar[l],a=id&&alunos.get(id);if(!a)continue;
-   const P=BIPV.buildBody();try{BIPV.dress(P,a.look||BIPV.DEFAULT)}catch(e){}P.glow.visible=false;P.g.scale.setScalar(.6);
-   /* colete salva-vidas laranja com faixas brancas refletivas */
-   const cv=mat(0xff5a1f,{roughness:.55}),br=mat(0xffffff,{roughness:.3,emissive:0xffffff,emissiveIntensity:.15}),col=new THREE.Group();
-   const cx=(w,h,d,m,x,y,z)=>{const k=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);k.position.set(x,y,z);k.castShadow=true;col.add(k);return k};
-   cx(1.14,.66,.84,cv,0,1.12,0);cx(1.16,.09,.86,br,0,1.02,0);cx(1.16,.09,.86,br,0,1.26,0);cx(.22,.72,.06,cv,-.3,1.14,.43);cx(.22,.72,.06,cv,.3,1.14,.43);cx(.1,.1,.03,mat(0x2b2f45),0,1.2,.44);
-   P.body.add(col);
-   const [sx,sz]=SEAT[l],sede=new THREE.Group();sede.position.set(sx*1.22,.3,sz*1.22);
-   const vira=new THREE.Group();sede.add(vira);vira.add(P.g);
-   /* bombinha na frente do Bip: corpo vermelho com listras, manômetro, base e cabo em T */
-   const bomba=new THREE.Group(),cil=new THREE.Mesh(new THREE.CylinderGeometry(.085,.095,.42,14),mat(0xff4d5e,{roughness:.3}));cil.position.y=.25;bomba.add(cil);
-   [.14,.34].forEach(y=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.097,.097,.035,14),mat(0xffffff));f.position.y=y;bomba.add(f)});
-   const base=new THREE.Mesh(new THREE.BoxGeometry(.34,.04,.16),mat(0x2b2f45));base.position.y=.02;bomba.add(base);
-   const man=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.03,14),mat(0xffffff,{emissive:0xffffff,emissiveIntensity:.25}));man.rotation.x=Math.PI/2;man.position.set(0,.3,.09);bomba.add(man);
-   const ponteiro=new THREE.Mesh(new THREE.BoxGeometry(.008,.045,.01),mat(0xff2a3a));ponteiro.position.set(0,.3,.107);bomba.add(ponteiro);
-   const haste=new THREE.Group(),h1=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.3,6),mat(0xdfe6ff,{metalness:.6,roughness:.25}));h1.position.y=.15;haste.add(h1);
-   const h2=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.34,8),mat(0x2b2f45));h2.rotation.z=Math.PI/2;h2.position.y=.3;haste.add(h2);haste.position.y=.42;bomba.add(haste);
-   bomba.position.set(0,0,.3);bomba.scale.setScalar(.85);vira.add(bomba);
-   /* bocal na boia, apontando para fora: é por ali que sai o ar */
-   const bico=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,.26,10),mat(0x2b2f45));bico.rotation.z=Math.PI/2;bico.position.set(sx*1.62,.05,sz*1.62);bico.rotation.y=-Math.atan2(sz,sx);b.corpo.add(bico);
-   const et=etiqueta(a.nome,"#ffffff",.85);et.position.y=1.95;sede.add(et);
-   b.corpo.add(sede);b.bips[l]={g:sede,vira,P,bomba,haste,ponteiro,bico,sopra:-1,aperto:0,ph:Math.random()*6,humor:"",pisca:rnd(1,4),yaw:0}}}
- /* cara e corpo de cada Bip conforme o que acontece com o bote */
- const _v=new THREE.Vector3();
- function animaBips(b,t,dt){const ys=Y(b.s),voando=b.y>ys+.25,primeiro=chegada[0]===b,dor=b.flash>0||b.estoura>0;b.festa=(b.festa||0)-dt;
-  for(const l in b.bips){const bp=b.bips[l],P=bp.P;bp.sopra-=dt;bp.pisca-=dt;
-   /* vira o corpo para a câmera (suave), dentro do referencial do bote */
-   bp.g.getWorldPosition(_v);const alvo=Math.atan2(cam.position.x-_v.x,cam.position.z-_v.z)+b.ang;let d=alvo-bp.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));bp.yaw+=d*Math.min(1,dt*5);bp.vira.rotation.y=bp.yaw;
-   /* bombear: a haste desce, os braços empurram e o corpo abaixa */
-   const desce=bp.sopra>0?1:0;bp.aperto+=(desce-bp.aperto)*Math.min(1,dt*(desce?22:9));const k=bp.aperto;
-   bp.haste.position.y=.42-k*.2;bp.ponteiro.rotation.z=-k*1.8;
-   /* rosto: festa ao bombear, "pensando" enquanto o aluno faz a conta, susto ao bater ou cair */
-   let humor="normal";
-   if(dor||voando)humor="ops";else if(b.fim)humor=primeiro?"festa":"feliz";else if(bp.sopra>-.5||b.festa>0)humor="festa";else if(bp.pisca<0){humor="pisca";if(bp.pisca<-.14)bp.pisca=rnd(2,5)}else if(bp.sopra<-3.5)humor="pensa"
-   if(humor!==bp.humor){try{BIPV.setMood(P,humor)}catch(e){}bp.humor=humor}
-   const A=P.arms,ph=bp.ph;
-   if(b.estoura>0||(dor&&b.flash>0)){/* susto: treme com os braços para cima */P.body.rotation.set(0,0,Math.sin(t*38+ph)*.16);A.forEach((a,i)=>{a.rotation.x=-2.7+Math.sin(t*22+i*3)*.35;a.rotation.z=(i?-1:1)*.35});P.inner.position.y=.02}
-   else if(voando){/* caindo da queda: braços para cima, pernas soltas */P.body.rotation.set(-.15,0,0);A.forEach((a,i)=>{a.rotation.x=-2.95;a.rotation.z=(i?-1:1)*.5});P.legs.forEach((g,i)=>g.rotation.x=Math.sin(t*16+i*3)*.5);P.inner.position.y=.1}
-   else if(b.fim){/* comemora: pula e acena */const pulo=primeiro?.38:.16;P.inner.position.y=Math.abs(Math.sin(t*6.5+ph))*pulo;P.body.rotation.set(0,0,Math.sin(t*3+ph)*.08);A.forEach((a,i)=>{a.rotation.x=-2.75+Math.sin(t*10+ph+i*2)*.3;a.rotation.z=(i?-1:1)*.25});P.legs.forEach(g=>g.rotation.x=0)}
-   else{/* remando com a bombinha */P.inner.position.y=Math.abs(Math.sin(t*2.6+ph))*.035-k*.08;P.body.rotation.set(.12+k*.32,0,Math.sin(t*1.3+ph)*.05);A.forEach((a,i)=>{a.rotation.x=-1.25+k*.5;a.rotation.z=(i?-1:1)*.12});P.legs.forEach(g=>g.rotation.x=0)}
-   try{BIPV.tick(P,t,dt)}catch(e){}}}
- /* ---- física ---- */
- function prepara(){hw=Math.max(7,3.2+botes.length*2.1);geraRio();obst=[];camOk=false;
-  for(let s=35;s<L-12;s+=rnd(13,22)){if(quedas.some(q=>s>q-12&&s<q+14))continue;const n=botes.length>3?2:1;
-   for(let k=0;k<n;k++){const u=Math.random(),tipo=u<.24?"ourico":u<.46?"tronco":"pedra",s2=s+rnd(-4,4),off=rnd(-hw*.6,hw*.6),p=ponto(s2,off);
-    const o={s:s2,x:p.x,z:p.z,y:p.y,tipo,r:tipo=="tronco"?.45:tipo=="ourico"?.8:rnd(.6,1.05),len:rnd(2.4,3.6),rot:rnd(-.6,.6)};o.rotW=o.rot-p.a;
-    if(tipo=="ourico"){o.off0=off*.4;o.amp=rnd(1.5,hw*.45);o.w=rnd(.5,.9);o.ph=rnd(0,6)}obst.push(o)}}
-  botes.forEach((b,k)=>{coloca(b,2,(k-(botes.length-1)/2)*Math.min(4.2,(hw*2-3.6)/Math.max(1,botes.length-1)),0);b.fim=0;b.cd={};b.vida=3;b.inv=0;b.estoura=0;b.flash=0;b.pisca=0;b.furos=0;b.estouros=0;b.quedas=0;
-   if(b.estS){cena.remove(b.estS);b.estS=null}b.corpo.scale.set(1,1,1)});chegada=[];montaMundo()}
- function coloca(b,s,off,v=3){const p=ponto(s,off);b.x=p.x;b.z=p.z;b.y=p.y;b.vy=0;b.s=s;b.off=off;b.iP=Math.round(fi(s));b.ang=p.a;b.w=0;b.vx=Math.cos(p.a)*v;b.vz=Math.sin(p.a)*v;b.tx=b.tz=b.vtx=b.vtz=0}
- function jato(b,l,a){if((b.cd[l]||0)>0||b.estoura>0)return;b.cd[l]=.25;
-  /* o empurrão é no referencial do bote (se ele girou, o sopro também gira) e sai um pouco fora do centro: dá giro */
-  const [ex,ez]=EMPURRA[l],c=Math.cos(b.ang),s=Math.sin(b.ang),dx=ex*c-ez*s,dz=ex*s+ez*c,J=l=="turbo"||l=="freio"?2.7:3.6;
-  b.vx+=dx*J;b.vz+=dz*J;b.w+=rnd(-.9,.9);b.vtx+=-dx*1.6;b.vtz+=-dz*1.6;/* inclina um pouco */
-  const bp=b.bips[l];if(bp){bp.sopra=.28;const [sx,sz]=SEAT[l],wx=b.x+(sx*c-sz*s)*1.8,wz=b.z+(sx*s+sz*c)*1.8;sopro(new THREE.Vector3(wx,b.y+.15,wz),new THREE.Vector3(-dx,0,-dz))}
-  a.jatos=(a.jatos||0)+1}
- /* espinho fura a boia: 3 furos e ela estoura; o bote volta na última bandeira */
- function fere(b){if(b.inv>0||b.fim||b.estoura>0)return;b.vida--;b.furos++;b.inv=1.5;b.flash=.5;
-  sopro(new THREE.Vector3(b.x,b.y+.5,b.z),new THREE.Vector3(0,1,0));
-  if(b.vida<=0){b.estoura=2.6;b.estouros++;b.estS=etiqueta("ESTOUROU!","#ff4d6d",1.7);cena.add(b.estS);respingo(new THREE.Vector3(b.x,b.y+.4,b.z),2.5);b.vx*=.2;b.vz*=.2}}
- function renasce(b){if(b.estS){cena.remove(b.estS);b.estS=null}const cp=postos.filter(p=>p<=b.s).pop()||2;
-  coloca(b,cp,cl((b.i-(botes.length-1)/2)*3.4,-hw*.6,hw*.6));b.vida=3;b.inv=2.5;b.pisca=2.5;b.estoura=0;b.corpo.scale.set(1,1,1)}
- const RB=1.55;/* raio de colisão do bote */
- function colide(b,nx,nz,pen,e=.35,dano=1){b.x+=nx*pen;b.z+=nz*pen;const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=(1+e)*vn*nx;b.vz-=(1+e)*vn*nz;
-  const vt=-b.vx*nz+b.vz*nx;b.w+=vt*.35;b.vx*=.92;b.vz*=.92;if(-vn>1.2&&b.bate<=0){b.bate=.35;respingo(new THREE.Vector3(b.x-nx*RB,b.y+.3,b.z-nz*RB),Math.min(2,-vn/3)*dano);b.vtx+=nx*1.2;b.vtz+=nz*1.2}}}
- function passo(dt){tCorr+=dt;const lider=Math.max(...botes.map(b=>b.s));
-  for(const o of obst)if(o.tipo=="ourico"){const p=ponto(o.s,o.off0+Math.sin(tCorr*o.w+o.ph)*o.amp);o.x=p.x;o.z=p.z;o.y=p.y}
-  for(const b of botes){for(const k in b.cd)b.cd[k]-=dt;b.bate-=dt;b.inv-=dt;b.flash-=dt;b.pisca-=dt;
-   if(b.estoura>0){b.estoura-=dt;if(b.estoura<=0)renasce(b);continue}
-   const pj=projeta(b.x,b.z,b.iP);b.iP=pj.i;b.s=pj.s;b.off=pj.off;const tg=pj.a,c=Math.cos(tg),sn=Math.sin(tg),ys=Y(b.s);
-   if(b.fim){b.vx+=(2.5*c-b.vx)*dt;b.vz+=(2.5*sn-b.vz)*dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.y=ys;continue}
-   /* correnteza: segue as curvas do rio, mais forte no meio; quem fica muito para trás ganha uma força */
-   const off=b.off/hw,atras=lider-b.s,U=(3.6+(atras>14?Math.min(2.5,(atras-14)*.12):0))*(1-.45*off*off),borda=quedas.some(q=>b.s>q-.05&&b.s<q+LQ),voa=b.y>ys+.12||Math.abs(b.vy)>.3||(borda&&b.y>ys+.005);
-   if(!voa){const rx=b.vx-U*c,rz=b.vz-U*sn,rv=Math.hypot(rx,rz),k=.55+.22*rv;b.vx-=rx*k*dt;b.vz-=rz*k*dt}/* arrasto (linear + quadrático) */
-   b.x+=b.vx*dt;b.z+=b.vz*dt;
-   /* queda d'água: o bote voa um instante e cai lá embaixo, com respingo e embalo */
-   if(voa){b.vy-=13*dt;b.y+=b.vy*dt;const y2=Y(projeta(b.x,b.z,b.iP).s);if(b.y<=y2){const imp=-b.vy;b.y=y2;b.vy=0;if(imp>2.5){respingo(new THREE.Vector3(b.x,y2+.3,b.z),2.6);b.vtx+=imp*.9;b.vx+=c*2.4;b.vz+=sn*2.4;b.quedas++;b.festa=1.3}}}
-   else{b.y=ys;b.vy=0}
-   /* giro: a correnteza tenta alinhar o bote com o rio; a água amortece */
-   let da=b.ang-tg;da=Math.atan2(Math.sin(da),Math.cos(da));b.w+=(-3.2*Math.sin(da)-1.6*b.w)*dt;b.ang+=b.w*dt;
-   /* margens com espinhos: bater forte fura a boia */
-   if(Math.abs(b.off)+RB>hw){const sg=Math.sign(b.off),nx=sg*sn,nz=-sg*c,vn=b.vx*nx+b.vz*nz;colide(b,nx,nz,Math.abs(b.off)+RB-hw,.45,1);if(-vn>.8)fere(b)}
-   for(const o of obst){if(Math.abs(o.s-b.s)>6)continue;let px=o.x,pz=o.z,r=o.r;
-    if(o.tipo=="tronco"){const ux2=Math.cos(o.rotW),uz2=-Math.sin(o.rotW),tt=cl((b.x-o.x)*ux2+(b.z-o.z)*uz2,-o.len/2,o.len/2);px=o.x+ux2*tt;pz=o.z+uz2*tt;r=.42}
-    const ex=b.x-px,ez=b.z-pz,d=Math.hypot(ex,ez)||1;if(d<RB+r){colide(b,ex/d,ez/d,RB+r-d,o.tipo=="ourico"?.7:.4,1);if(o.tipo=="ourico")fere(b)}}
-   if(b.s>=L){b.fim=tCorr;chegada.push(b);respingo(new THREE.Vector3(b.x,b.y+.4,b.z),2)}
-   /* inclinação (molas) */
-   b.vtx+=(-b.tx*28-b.vtx*4)*dt;b.vtz+=(-b.tz*28-b.vtz*4)*dt;b.tx+=b.vtx*dt;b.tz+=b.vtz*dt}
-  /* botes batem um no outro (choque elástico com giro) */
-  for(let i=0;i<botes.length;i++)for(let j=i+1;j<botes.length;j++){const a=botes[i],b=botes[j];if(a.estoura>0||b.estoura>0||Math.abs(a.y-b.y)>1.2)continue;const ex=b.x-a.x,ez=b.z-a.z,d=Math.hypot(ex,ez)||1;if(d<2*RB){const nx=ex/d,nz=ez/d,s=(2*RB-d)/2;a.x-=nx*s;a.z-=nz*s;b.x+=nx*s;b.z+=nz*s;
-   const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv<0){const j2=-(1.6)*rv/2;a.vx-=j2*nx;a.vz-=j2*nz;b.vx+=j2*nx;b.vz+=j2*nz;const vt=(b.vx-a.vx)*-nz+(b.vz-a.vz)*nx;a.w+=vt*.25;b.w-=vt*.25;if(-rv>1)respingo(new THREE.Vector3((a.x+b.x)/2,a.y+.4,(a.z+b.z)/2),1)}}}
-  /* quem ficou muito para trás é puxado pela correnteza (sem sair da tela) */
-  for(const b of botes)if(!b.fim&&b.estoura<=0&&lider-b.s>26){coloca(b,lider-20,rnd(-hw*.4,hw*.4),4);respingo(new THREE.Vector3(b.x,b.y+.4,b.z),1.5)}
-  if(chegada.length==botes.length||(chegada.length&&tCorr-chegada[0].fim>25))termina()}
+ /* ---- a canoa: casco na cor da equipe, um Bip de colete em cada banco, cada um com o seu remo ---- */
+ const meiaEsfera=new THREE.SphereGeometry(1,30,12,0,Math.PI*2,Math.PI/2,Math.PI/2);
+ function novaCanoa(i){const cor=CORES[i%8],G=new THREE.Group(),corpo=new THREE.Group();G.add(corpo);
+  const nome=etiqueta("Canoa "+cor.n,cor.c,1.2);nome.position.y=3.1;G.add(nome);cena.add(G);
+  return {i,cor,membros:[],G,corpo,nome,bips:{},casco:null,CL:4,s:0,v:0,y:0,vy:0,yaw:0,wy:0,roll:0,vroll:0,fim:0,festa:0,quedas:0}}
+ function montaCasco(b){if(b.casco)b.corpo.remove(b.casco);const n=Math.max(2,b.membros.length),CL=1.05*n+1.9;b.CL=CL;const g=new THREE.Group();
+  const fora=new THREE.Mesh(meiaEsfera,mat(b.cor.c,{roughness:.35}));fora.scale.set(CL/2,.6,.66);fora.castShadow=true;g.add(fora);
+  const dentro=new THREE.Mesh(meiaEsfera,mat(0xc8935a,{roughness:.85,side:THREE.BackSide}));dentro.scale.set(CL/2*.97,.56,.62);g.add(dentro);
+  const borda=new THREE.Mesh(new THREE.TorusGeometry(1,.075,8,56),mat(b.cor.c,{roughness:.3}));borda.rotation.x=Math.PI/2;borda.scale.set(CL/2,.66,1);g.add(borda);
+  const faixa=new THREE.Mesh(new THREE.TorusGeometry(1,.04,6,56),mat(0xffffff,{emissive:0xffffff,emissiveIntensity:.1}));faixa.rotation.x=Math.PI/2;faixa.scale.set(CL/2*.985,.655,1);faixa.position.y=-.14;g.add(faixa);
+  /* bancos */
+  for(let k=0;k<n;k++){const x=n>1?CL*.3-(k/(n-1))*CL*.6:0,bc=new THREE.Mesh(new THREE.BoxGeometry(.18,.06,1.1),mat(0x9b6b3d));bc.position.set(x,-.12,0);g.add(bc)}
+  g.position.y=.38;b.casco=g;b.corpo.add(g)}
+ function vesteCanoa(b){for(const id in b.bips)b.corpo.remove(b.bips[id].sede);b.bips={};montaCasco(b);const n=b.membros.length;
+  b.membros.forEach((a,k)=>{const P=BIPV.buildBody();try{BIPV.dress(P,a.look||BIPV.DEFAULT)}catch(e){}P.glow.visible=false;P.g.scale.setScalar(.55);
+   /* colete salva-vidas laranja com faixas refletivas */
+   const cv2=mat(0xff5a1f,{roughness:.55}),br=mat(0xffffff,{roughness:.3,emissive:0xffffff,emissiveIntensity:.15}),col=new THREE.Group();
+   const cx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;col.add(q)};
+   cx(1.14,.66,.84,cv2,0,1.12,0);cx(1.16,.09,.86,br,0,1.02,0);cx(1.16,.09,.86,br,0,1.26,0);cx(.22,.72,.06,cv2,-.3,1.14,.43);cx(.22,.72,.06,cv2,.3,1.14,.43);P.body.add(col);
+   P.legs.forEach(l=>l.visible=false);/* sentado: as pernas ficam dentro da canoa */
+   const x=n>1?b.CL*.3-(k/(n-1))*b.CL*.6:0,lado=k%2?-1:1;
+   const sede=new THREE.Group();sede.position.set(x,.1,0);sede.rotation.y=Math.PI/2;/* olha para a frente da canoa */
+   const corpoBip=new THREE.Group();corpoBip.position.y=-.2;corpoBip.add(P.g);sede.add(corpoBip);
+   /* remo: cabo de madeira, pá na cor da equipe e punho em T */
+   const remo=new THREE.Group(),cabo=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.6,6),mat(0xc8935a));cabo.position.y=-.35;remo.add(cabo);
+   const pa=new THREE.Mesh(new THREE.BoxGeometry(.26,.5,.045),mat(b.cor.c,{roughness:.4}));pa.position.y=-1.08;pa.castShadow=true;remo.add(pa);
+   const punho=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.05),mat(0x2b2f45));punho.position.y=.45;remo.add(punho);
+   remo.position.set(lado*.3,.5,.08);sede.add(remo);
+   const et=etiqueta(a.nome,"#ffffff",.85);et.position.y=1.5;sede.add(et);
+   b.corpo.add(sede);b.bips[a.id]={sede,corpoBip,P,remo,pa,lado,fila:0,ph:1,dur:.78,pot:1,festa:0,ops:0,humor:"",pisca:rnd(1,4),phx:Math.random()*6}})}
+ /* ---- física: cada remada empurra a canoa; a água freia (atrito linear + quadrático); a correnteza leva devagar ---- */
+ const C0=.6,KD=.35,KQ=.08,J=2.6,PUXA=.55;
+ function prepara(){hw=Math.max(7,botes.length*RAIA/2+3);geraRio();camOk=false;chegada=[];
+  for(const b of botes){coloca(b,0,0);b.fim=0;b.festa=0;b.quedas=0;b.yaw=b.wy=b.roll=b.vroll=0;b.membros.forEach(zera);for(const id in b.bips){const bp=b.bips[id];bp.fila=0;bp.ph=1;bp.festa=0;bp.ops=0}}
+  montaMundo()}
+ function coloca(b,s,v){b.s=s;if(v!==undefined)b.v=v;b.y=Y(s);b.vy=0}
+ const _p=new THREE.Vector3();
+ function passo(dt){tCorr+=dt;
+  for(const b of botes){
+   if(b.fim){b.v+=(1.4-b.v)*dt*.6;b.s+=b.v*dt;b.y=Y(b.s);continue}
+   /* remadas: cada Bip puxa durante 55% do movimento; a força é dividida pelo tamanho da equipe (canoa de 3 e de 4 andam igual se acertarem no mesmo ritmo) */
+   const n=Math.max(1,b.membros.length);let F=0;
+   for(const id in b.bips){const bp=b.bips[id],a=alunos.get(id),seq=a?a.seq:0;
+    if(bp.ph<1){const antes=bp.ph;bp.ph=Math.min(1,bp.ph+dt/bp.dur);if(antes<PUXA)F+=J*bp.pot/(n*PUXA*bp.dur);
+     if(antes<PUXA&&bp.ph>=PUXA){bp.pa.getWorldPosition(_p);respingo(_p,.25)}}
+    if(bp.ph>=1&&bp.fila>0){bp.fila--;bp.ph=0;bp.dur=RITMO(seq);bp.pot=FORCA(seq);b.wy+=-bp.lado*.1;b.vroll+=bp.lado*.5;bp.pa.getWorldPosition(_p);respingo(_p,.4)}}
+   const dv=b.v-C0;b.v+=(F-KD*dv-KQ*dv*Math.abs(dv))*dt;b.s+=b.v*dt;const ys=Y(b.s);
+   /* queda d'água: voa e cai com respingo e embalo */
+   const borda=quedas.some(q=>b.s>q-.05&&b.s<q+LQ),voa=b.y>ys+.12||Math.abs(b.vy)>.3||(borda&&b.y>ys+.005);
+   if(voa){b.vy-=13*dt;b.y+=b.vy*dt;const y2=Y(b.s);if(b.y<=y2&&borda){b.y=y2}else if(b.y<=y2){const imp=-b.vy;b.y=y2;b.vy=0;if(imp>2.5){const p=ponto(b.s,raia(b.i));respingo(new THREE.Vector3(p.x,y2+.3,p.z),2.6);b.v+=1.2;b.quedas++;b.festa=1.3;b.vroll+=rnd(-1,1)}}}
+   else{b.y=Y(b.s);b.vy=0}
+   if(b.s>=L){b.fim=tCorr;chegada.push(b);const p=ponto(b.s,raia(b.i));respingo(new THREE.Vector3(p.x,b.y+.4,p.z),2)}
+   /* balanço: cada remada gira e inclina um pouco a canoa; molas trazem de volta */
+   b.wy+=(-b.yaw*10-b.wy*4)*dt;b.yaw+=b.wy*dt;b.vroll+=(-b.roll*30-b.vroll*5)*dt;b.roll+=b.vroll*dt;b.festa-=dt}
+  if(chegada.length&&(chegada.length==botes.length||tCorr-chegada[0].fim>40))termina()}
  /* ---- desenho ---- */
  const alvoCam=new THREE.Vector3(),alvoLiso=new THREE.Vector3(),olho=new THREE.Vector3();let camOk=false,camAng=0;
- function coracoes(b){const c=b.vidaC||(b.vidaC=document.createElement("canvas"));c.width=128;c.height=40;const g=c.getContext("2d");g.clearRect(0,0,128,40);g.font='800 30px system-ui,sans-serif';g.textAlign="center";g.textBaseline="middle";g.lineWidth=6;g.strokeStyle="rgba(10,14,40,.85)";
-  for(let k=0;k<3;k++){g.strokeText("♥",28+k*36,22);g.fillStyle=k<b.vida?"#ff4d6d":"rgba(255,255,255,.4)";g.fillText("♥",28+k*36,22)}
-  if(!b.vidaS){const t=new THREE.CanvasTexture(c);b.vidaS=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));b.vidaS.scale.set(1.3,.4,1);b.vidaS.position.y=3.1;b.vidaS.renderOrder=6;b.G.add(b.vidaS)}else b.vidaS.material.map.needsUpdate=true;b.vidaD=b.vida}
- function desenha(t,dt){const ss=botes.length?botes.map(b=>b.s):[0],lider=Math.max(...ss),ult=Math.min(...ss),meio=(lider+ult)/2,esp=Math.min(26,lider-ult);
-  const os=botes.length?botes.map(b=>b.off||0):[0],om=(Math.max(...os)+Math.min(...os))/2,larg=Math.max(...os)-Math.min(...os);
-  const sc=Math.max(meio+2,lider-6),dist=8.5+esp*.5+larg*.55,pa=(em(sc-3).a+em(sc+9).a)/2;
-  if(!camOk)camAng=pa;camAng+=(pa-camAng)*Math.min(1,dt*1.6);
-  const tp=ponto(sc,om*.5);alvoCam.set(tp.x,tp.y,tp.z);olho.set(tp.x-Math.cos(camAng)*dist*.95,tp.y+dist*.72,tp.z-Math.sin(camAng)*dist*.95);
-  if(!camOk){cam.position.copy(olho);alvoLiso.copy(alvoCam);camOk=true}if(!window.__camFixa){cam.position.lerp(olho,Math.min(1,dt*2.5));alvoLiso.lerp(alvoCam,Math.min(1,dt*4));cam.lookAt(alvoLiso)}
+ function animaBips(b,t,dt){const voando=b.y>Y(b.s)+.25,primeiro=chegada[0]===b;
+  for(const id in b.bips){const bp=b.bips[id],P=bp.P,a=alunos.get(id);bp.festa-=dt;bp.ops-=dt;bp.pisca-=dt;
+   /* rosto: festa ao acertar, susto ao errar ou cair, pensando enquanto faz a conta */
+   let humor="normal";
+   if(bp.ops>0||voando)humor="ops";else if(b.fim)humor=primeiro?"festa":"feliz";else if(bp.festa>0||b.festa>0)humor="festa";
+   else if(bp.pisca<0){humor="pisca";if(bp.pisca<-.14)bp.pisca=rnd(2,5)}else if(fase=="corrida"&&a&&tCorr-a.ult>4)humor="pensa";
+   if(humor!==bp.humor){try{BIPV.setMood(P,humor)}catch(e){}bp.humor=humor}
+   const A=P.arms,R=bp.remo;
+   if(b.fim){/* comemora: remo para o alto */const w=Math.sin(t*7+bp.phx);R.rotation.set(-.2,0,bp.lado*(2.5+w*.25));R.position.y=.75;P.inner.position.y=Math.abs(Math.sin(t*6+bp.phx))*(primeiro?.35:.15);A.forEach((x,i)=>{x.rotation.x=-2.8+w*.2;x.rotation.z=0});P.body.rotation.set(0,0,w*.08)}
+   else{let th,lift;
+    if(bp.ph<1){if(bp.ph<PUXA){const u=bp.ph/PUXA,e=u*u*(3-2*u);th=-.8+e*1.45;lift=0}else{const u=(bp.ph-PUXA)/(1-PUXA);th=.65-u*1.45;lift=Math.sin(u*Math.PI)*.38}}
+    else{th=-.25+Math.sin(t*1.6+bp.phx)*.05;lift=.32}
+    R.rotation.set(th,0,bp.lado*.45);R.position.y=.5+lift;
+    A.forEach((x,i)=>{x.rotation.x=-1.05+th*.55-lift*.6;x.rotation.z=(i?-1:1)*.1});
+    P.body.rotation.set(-th*.18+(bp.ops>0?Math.sin(t*36)*.05:0),0,bp.lado*.06+(bp.ops>0?Math.sin(t*30)*.12:0));P.inner.position.y=voando?.12:0}
+   try{BIPV.tick(P,t,dt)}catch(e){}}}
+ function desenha(t,dt){const ss=botes.length?botes.map(b=>b.s):[0],lider=Math.max(...ss),ult=Math.min(...ss),esp=Math.min(60,lider-ult);
+  /* câmera de transmissão: à frente e de lado, olhando para as canoas (dá para ver o rosto dos Bips) */
+  const sc=Math.max((lider+ult)/2,lider-30)+1,dist=8+hw*.6+esp*.45,pa=em(sc+4).a;
+  if(!camOk)camAng=pa;let d=pa-camAng;camAng+=d*Math.min(1,dt*1.4);
+  const tp=ponto(sc,0),fx=Math.cos(camAng),fz=Math.sin(camAng),nx=-fz,nz=fx;alvoCam.set(tp.x,tp.y+.4,tp.z);
+  olho.set(tp.x+fx*dist*.62-nx*dist*.42,tp.y+dist*.52,tp.z+fz*dist*.62-nz*dist*.42);
+  if(!camOk){cam.position.copy(olho);alvoLiso.copy(alvoCam);camOk=true}
+  if(!window.__camFixa){cam.position.lerp(olho,Math.min(1,dt*2.2));alvoLiso.lerp(alvoCam,Math.min(1,dt*3.5));cam.lookAt(alvoLiso)}
   sol.position.set(alvoLiso.x-20,alvoLiso.y+40,alvoLiso.z+18);sol.target.position.copy(alvoLiso);
   mexeAgua(sc,t);
-  for(const q of quedas)if(Math.abs(q-sc)<50){if(Math.random()<dt*10){const p=ponto(q+LQ+rnd(.2,1.5),rnd(-hw,hw));respingo(new THREE.Vector3(p.x,p.y+.1,p.z),.35)}
+  for(const q of quedas)if(Math.abs(q-sc)<55){if(Math.random()<dt*10){const p=ponto(q+LQ+rnd(.2,1.5),rnd(-hw,hw));respingo(new THREE.Vector3(p.x,p.y+.1,p.z),.35)}
    if(Math.random()<dt*14){const n=nuvens[iN++%nuvens.length],p=ponto(q+LQ+rnd(0,2.5),rnd(-hw,hw));n.t=n.t0=rnd(.9,1.4);n.s.visible=true;n.s.position.set(p.x,p.y+.8,p.z);n.v=new THREE.Vector3(rnd(-.4,.4),rnd(3,5.5),rnd(-.4,.4))}}
-  for(const o of obst)if(o.m){o.m.position.set(o.x,o.y+.15+Math.sin(t*2+o.ph)*.08,o.z);o.m.rotation.y=t*.8}
-  for(const b of botes){const ys=Y(b.s),naAgua=Math.abs(b.y-ys)<.05,y=b.y+(naAgua?onda(b.x,b.z,t):0),gx=naAgua?(onda(b.x+.6,b.z,t)-onda(b.x-.6,b.z,t))/1.2:0,gz=naAgua?(onda(b.x,b.z+.6,t)-onda(b.x,b.z-.6,t))/1.2:0;
-   let afunda=0;if(b.estoura>0){const k=1-b.estoura/2.6;afunda=k*1.8;b.corpo.scale.set(1-k*.35,1-k*.7,1-k*.35)}
-   b.G.position.set(b.x,y+.05-afunda,b.z);b.corpo.rotation.set(0,0,0);b.corpo.rotation.y=-b.ang;b.corpo.rotation.z=gx*1.4+b.tx*.18;b.corpo.rotation.x=-gz*1.4-b.tz*.18;
-   b.G.visible=!(b.pisca>0&&Math.floor(t*10)%2==0);
-   b.boia.scale.z=.5+.5*Math.max(0,b.vida)/3;b.boia.material.emissive.setHex(b.flash>0?0xff2030:0);b.boia.material.emissiveIntensity=b.flash>0?b.flash*1.8:0;
-   if(b.vidaD!==b.vida)coracoes(b);if(b.estS)b.estS.position.set(b.x,y+3.4,b.z);
+  for(const b of botes){const p=ponto(b.s,raia(b.i)),ys=Y(b.s),naAgua=Math.abs(b.y-ys)<.05,y=b.y+(naAgua?onda(p.x,p.z,t):0);
+   const gx=naAgua?(onda(p.x+.8,p.z,t)-onda(p.x-.8,p.z,t))/1.6:0;
+   b.G.position.set(p.x,y,p.z);b.corpo.rotation.set(0,0,0);b.corpo.rotation.y=-(p.a+b.yaw);b.corpo.rotation.x=b.roll*.12;b.corpo.rotation.z=gx*1.2+(b.vy?-b.vy*.03:0);
+   /* esteira atrás da canoa quando está rápida */
+   if(naAgua&&b.v>1.6&&Math.random()<dt*b.v*3){const q=ponto(b.s-b.CL/2-.3,raia(b.i)+rnd(-.4,.4));respingo(new THREE.Vector3(q.x,y+.05,q.z),.15)}
    animaBips(b,t,dt)}
   for(const n of nuvens){if(!n.s.visible)continue;n.t-=dt;if(n.t<=0){n.s.visible=false;continue}const k=1-n.t/n.t0;n.s.position.addScaledVector(n.v,dt);n.v.multiplyScalar(Math.exp(-3*dt));n.s.scale.setScalar(.35+k*1.6);n.s.material.opacity=Math.min(1,n.t*2.2)*.9}
   for(const g of gotas){if(!g.m.visible)continue;g.t-=dt;g.v.y-=12*dt;g.m.position.addScaledVector(g.v,dt);if(g.t<=0||g.m.position.y<g.y0-.3)g.m.visible=false}
   R3.render(cena,cam);
-  /* barra de progresso */
-  $("tBar").innerHTML=botes.map(b=>`<i style="left:${(cl(b.s/L,0,1)*100).toFixed(2)}%;background:${b.cor.c}" title="Bote ${b.cor.n}"></i>`).join("")}
+  $("tBar").innerHTML=botes.map(b=>`<i style="left:${(cl(b.s/L,0,1)*100).toFixed(2)}%;background:${b.cor.c}" title="Canoa ${b.cor.n}"></i>`).join("")}
  function termina(){fase="fim";const resto=botes.filter(b=>!b.fim).sort((a,b)=>b.s-a.s),ord=[...chegada,...resto];
-  $("tPodT").textContent=`🏆 Bote ${ord[0].cor.n} venceu!`;
-  $("tPodL").innerHTML=ord.map((b,k)=>`<li style="--c:${b.cor.c}"><b>${k+1}º</b><span>Bote ${b.cor.n}<small>${b.membros.map(a=>esc(a.nome)+(a.jatos?` (${a.jatos} sopros)`:"")).join(" · ")}</small></span><span>${b.fim?fmt(b.fim):Math.round(L-b.s)+" m faltando"}</span></li>`).join("");
+  $("tPodT").textContent=`🏆 Canoa ${ord[0].cor.n} venceu!`;
+  $("tPodL").innerHTML=ord.map((b,k)=>`<li style="--c:${b.cor.c}"><b>${k+1}º</b><span>Canoa ${b.cor.n}<small>${[...b.membros].sort((x,y)=>y.acertos-x.acertos).map(a=>`${esc(a.nome)} ${a.acertos}✓`).join(" · ")}</small></span><span>${b.fim?fmt(b.fim):Math.round(L-b.s)+" m faltando"}</span></li>`).join("");
+  const todos=botes.flatMap(b=>b.membros),top=[...todos].sort((x,y)=>y.acertos-x.acertos)[0],seq=[...todos].sort((x,y)=>y.melhor-x.melhor)[0],tot=todos.reduce((s,a)=>s+a.acertos,0);
+  $("tDest").innerHTML=(top&&top.acertos?`<div><small>⚡ Mais contas certas</small><b>${esc(top.nome)}</b> · ${top.acertos}</div>`:"")+(seq&&seq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(seq.nome)}</b> · ${seq.melhor} seguidas</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${tot}</b> contas</div>`;
   $("tPod").hidden=false;manda()}
  const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
  function comeca(){monta(false);if(!botes.some(b=>b.membros.length))return;prepara();fase="contagem";contT=3.5;contFim=performance.now()+3500;tCorr=0;$("tLob").hidden=true;$("tPod").hidden=true;manda()}
@@ -436,54 +414,53 @@ function telao(){$("telao").hidden=false;
  $("tSair").onclick=sair;$("tSair2").onclick=sair;
  let last=performance.now();function loop(now){requestAnimationFrame(loop);const real=Math.min(.25,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;
   if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=contT>.5?Math.ceil(contT-.5):"JÁ!";if(contT<=0){fase="corrida";$("tCont").hidden=true;manda()}}
-  if(fase=="corrida"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="corrida";i++)passo(real/n)}else if(fase=="espera"||fase=="contagem")botes.forEach(b=>{b.w*=.9});
+  if(fase=="corrida"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="corrida";i++)passo(real/n)}
   $("tT").textContent=fmt(tCorr);desenha(now/1000,dt)}
- window.__telao=()=>({alunos,botes,get fase(){return fase},comeca,passo,jato,coloca,ponto,get hw(){return hw},get quedas(){return quedas},get postos(){return postos},angMax:()=>Math.max(...Array.from(PA,Math.abs)),cam,L,set L(v){L=v}});
+ window.__telao=()=>({alunos,botes,get fase(){return fase},comeca,passo,rema,erra,coloca,ponto,raia,get hw(){return hw},get quedas(){return quedas},angMax:()=>Math.max(...Array.from(PA,Math.abs)),cam,camReset(){camOk=false},get L(){return L},set L(v){L=v},get tCorr(){return tCorr}});
  RT.liga("bip-correnteza-"+SALA).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
  prepara();desenhaLobby();requestAnimationFrame(loop)}
 
-/* =============================== CONTROLE =============================== */
+/* =============================== CONTROLE (celular) =============================== */
 function controle(){$("ctl").hidden=false;
  let info={};try{info=JSON.parse(localStorage.getItem("bip-aovivo")||"{}")}catch(e){}
  const pid=(HASH.get("p")||location.hash.match(/p-([^&]+)/)?.[1]||info.pid||"anon");
  let nome="Bip";try{const ps=JSON.parse(localStorage.getItem("bipsite-profiles")||"[]");const p=ps.find(x=>x.id==pid);if(p)nome=p.name||p.nome||nome}catch(e){}
  if(Q.get("nome"))nome=Q.get("nome");
  const ID=(info.token?String(info.token).slice(0,8):"")+pid,SALA=Q.get("sala")||info.sala||"local";
- let est=null,meu=null,ar=0,conta=null,trava=0,niv=0,certas=0;
+ let est=null,conta=null,trava=0,niv=0,certas=0,seq=0,acertos=0,melhor=0;
  const msg=(t,p)=>{$("cMsg").hidden=false;$("cJogo").hidden=true;$("cMT").textContent=t;$("cMP").innerHTML=p||""};
  const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
  $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
  function nova(){conta=novaConta(est?est.modo:"tabuada",niv);$("cQ").textContent=conta.t;$("cQ").className="q";
   $("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
- $("cOps").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b||performance.now()<trava)return;
-  if(+b.dataset.v==conta.r){certas++;niv=Math.min(5,Math.floor(certas/5));if(ar<3)ar++;$("cQ").textContent=`${conta.t} = ${conta.r} ✓`;$("cQ").className="q ok";vibra(20);desenhaAr();setTimeout(nova,350);trava=performance.now()+350}
-  else{$("cQ").textContent=`${conta.t} = ${conta.r}`;$("cQ").className="q no";$("cCalc").classList.remove("treme");void $("cCalc").offsetWidth;$("cCalc").classList.add("treme");vibra([40,40,40]);
-   document.querySelectorAll("#cOps button").forEach(x=>x.disabled=true);trava=performance.now()+1300;setTimeout(()=>{nova()},1300)}});
- function desenhaAr(){document.querySelectorAll(".ar i").forEach((i,k)=>i.classList.toggle("on",k<ar));document.querySelectorAll(".pump").forEach(p=>p.classList.toggle("vaz",!ar))}
- function desenhaPumps(){$("cPumps").innerHTML=(meu?meu.lugares:[]).map(l=>`<button class="pump" data-l="${l}"><b>${LUGAR[l].seta} BOMBEAR</b><small>${LUGAR[l].nome}</small></button>`).join("");desenhaAr()}
- $("cPumps").addEventListener("pointerdown",e=>{const b=e.target.closest(".pump");if(!b)return;e.preventDefault();
-  if(!est||est.fase!="corrida")return;if(ar<=0){b.classList.remove("treme");void b.offsetWidth;b.classList.add("treme");$("cQ").className="q no";$("cQ").textContent="Resolva a conta!";setTimeout(()=>{if(conta){$("cQ").textContent=conta.t;$("cQ").className="q"}},700);return}
-  ar--;desenhaAr();RT.envia("jato",{id:ID,lugar:b.dataset.l});vibra(30);b.classList.remove("bate");void b.offsetWidth;b.classList.add("bate")});
- let ultFase="",ultLug="",ultVida=3;
- RT.on("estado",e=>{est=e;if(e.fase!="corrida")ultVida=3;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou a corrida.");return}
-  let bote=null;meu=null;for(const b of e.botes||[]){const m=b.membros.find(x=>x.id==ID);if(m){bote=b;meu=m}}
-  document.getElementById("ctl").style.setProperty("--c",bote?bote.cor:"#5ec8ff");$("cTm").textContent=bote?`Bote ${bote.nome}`:"Bip Correnteza";
-  const lug=meu?meu.lugares.join(","):"";
-  if(e.fase=="espera"){$("cSt").textContent="";msg("Você entrou! 🚣",bote?`Espere o professor começar. Você está no <b>Bote ${esc(bote.nome)}</b>.`:"Espere o professor começar.");
-   $("cPapel").hidden=!meu;$("cPapel").innerHTML=meu?meu.lugares.map(l=>`<span class="seta">${LUGAR[l].seta}</span><span><b>${LUGAR[l].nome}</b><br><small>${LUGAR[l].dica}</small></span>`).join(""):""}
-  else if(e.fase=="contagem"){msg(String(e.cont||"…"),meu?"Prepare a bombinha: "+meu.lugares.map(l=>LUGAR[l].nome).join(" e "):"");$("cPapel").hidden=true}
-  else if(e.fase=="corrida"){if(!meu){msg("Corrida em andamento","Você entra no próximo bote que tiver lugar.");return}
-   $("cMsg").hidden=true;$("cJogo").hidden=false;if(ultFase!="corrida"||lug!=ultLug){desenhaPumps();if(!conta)nova()}
-   const vd=bote.vida??3;if(vd<ultVida&&!bote.chegou)vibra([80,40,80]);ultVida=vd;
-   $("cSt").textContent=bote.chegou?`Chegou em ${bote.pos}º!`:bote.estourou?"💥 A boia estourou! Voltando na bandeira…":`${bote.pos}º · faltam ${bote.falta} m · boia ${"♥".repeat(Math.max(0,vd))}${"♡".repeat(Math.max(0,3-vd))}`}
-  else if(e.fase=="fim"){msg(bote?`${bote.pos}º lugar!`:"Fim da corrida",bote?(bote.pos==1?"🏆 Seu bote venceu! Mandaram bem na equipe.":"Olhe o telão para ver o resultado."):"");$("cPapel").hidden=true;ar=0}
-  ultFase=e.fase;ultLug=lug});
+ function desenhaRemo(){const k=Math.min(5,seq);$("cSeq").textContent=(seq>=3?"🔥 ":"🚣 ")+seq;document.querySelectorAll("#cNiv i").forEach((i,j)=>i.classList.toggle("on",j<k));
+  $("cDica").textContent=seq==0?"Cada conta certa = remadas. Acerte seguido para remar mais rápido!":seq<5?`Sequência de ${seq}! Remo ${["","um pouco mais rápido","mais rápido","bem mais rápido","muito mais rápido"][k]}.`:"🔥 Remo no máximo! Continue acertando!"}
+ $("cOps").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b||performance.now()<trava||!est||est.fase!="corrida")return;
+  if(+b.dataset.v==conta.r){certas++;acertos++;seq++;melhor=Math.max(melhor,seq);niv=Math.min(3,Math.floor(certas/8));RT.envia("rema",{id:ID});
+   $("cQ").textContent=`${conta.t} = ${conta.r} ✓`;$("cQ").className="q ok";vibra(20);desenhaRemo();$("cRemo").classList.remove("puxa");void $("cRemo").offsetWidth;$("cRemo").classList.add("puxa");
+   trava=performance.now()+300;setTimeout(nova,300)}
+  else{seq=0;RT.envia("erro",{id:ID});desenhaRemo();$("cQ").textContent=`${conta.t} = ${conta.r}`;$("cQ").className="q no";$("cCalc").classList.remove("treme");void $("cCalc").offsetWidth;$("cCalc").classList.add("treme");vibra([40,40,40]);
+   document.querySelectorAll("#cOps button").forEach(x=>x.disabled=true);trava=performance.now()+1300;setTimeout(nova,1300)}});
+ let ultFase="";
+ RT.on("estado",e=>{est=e;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou a corrida.");return}
+  let bote=null;for(const b of e.botes||[])if(b.membros.some(x=>x.id==ID))bote=b;
+  document.getElementById("ctl").style.setProperty("--c",bote?bote.cor:"#5ec8ff");$("cTm").textContent=bote?`Canoa ${bote.nome}`:"Bip Correnteza";
+  const eq=bote?bote.membros.map(m=>`<span>${m.id==ID?"⭐ ":""}${esc(m.nome)}</span>`).join(""):"";
+  if(e.fase=="espera"){$("cSt").textContent="";seq=0;acertos=0;melhor=0;certas=0;niv=0;
+   msg("Você entrou! 🛶",bote?`Espere o professor começar. Você rema na <b>Canoa ${esc(bote.nome)}</b> com:`:"Espere o professor começar.");$("cEq").hidden=!bote;$("cEq").innerHTML=eq}
+  else if(e.fase=="contagem"){seq=0;acertos=0;melhor=0;certas=0;niv=0;msg(String(e.cont||"…"),"Prepare o remo! Cada conta certa faz o seu Bip remar.");$("cEq").hidden=true}
+  else if(e.fase=="corrida"){if(!bote){msg("Corrida em andamento","Você entra na próxima canoa que tiver lugar.");return}
+   $("cMsg").hidden=true;$("cJogo").hidden=false;if(ultFase!="corrida"||!conta){nova();desenhaRemo()}
+   $("cSt").textContent=bote.chegou?`🏁 Chegou em ${bote.pos}º!`:`${bote.pos}º · faltam ${bote.falta} m`}
+  else if(e.fase=="fim"){const eu=bote&&bote.membros.find(m=>m.id==ID);
+   msg(bote?`${bote.pos}º lugar!`:"Fim da corrida",(bote&&bote.pos==1?"🏆 A sua canoa venceu! ":"")+(eu?`Você acertou <b>${eu.ac}</b> contas (melhor sequência: ${eu.melhor}).`:"Olhe o telão para ver o resultado."));$("cEq").hidden=true}
+  ultFase=e.fase});
  msg("Conectando…","Ligando o seu celular ao telão.");
  RT.liga("bip-correnteza-"+SALA).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
   msg("Procurando o telão…","Se demorar, confira se o professor está com a corrida aberta.");
   let look=null;try{look=BIPV.loja(pid).look}catch(e){}
   const oi=()=>RT.envia("oi",{id:ID,nome,look});oi();setInterval(oi,2000)});
  addEventListener("pagehide",()=>RT.envia("tchau",{id:ID}));
- window.__ctl=()=>({ID,get ar(){return ar},set ar(v){ar=v;desenhaAr()},get conta(){return conta},get est(){return est},get meu(){return meu}})}
+ window.__ctl=()=>({ID,get conta(){return conta},get est(){return est},get seq(){return seq},get acertos(){return acertos}})}
 }
 </script>
