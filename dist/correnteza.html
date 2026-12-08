@@ -873,8 +873,10 @@ function telao(){$("telao").hidden=false;
   const borda=new THREE.Mesh(new THREE.TorusGeometry(1,.075,8,56),mat(b.cor.c,{roughness:.3}));borda.rotation.x=Math.PI/2;borda.scale.set(CL/2,.66,1);g.add(borda);
   const faixa=new THREE.Mesh(new THREE.TorusGeometry(1,.04,6,56),mat(0xffffff,{emissive:0xffffff,emissiveIntensity:.1}));faixa.rotation.x=Math.PI/2;faixa.scale.set(CL/2*.985,.655,1);faixa.position.y=-.14;g.add(faixa);
   /* bancos */
-  for(let k=0;k<n;k++){const x=n>1?CL*.3-(k/(n-1))*CL*.6:0,bc=new THREE.Mesh(new THREE.BoxGeometry(.18,.06,1.1),mat(0x9b6b3d));bc.position.set(x,-.12,0);g.add(bc)}
-  g.position.y=.38;b.casco=g;b.corpo.add(g)}
+  for(let k=0;k<n;k++){const x=n>1?CL*.3-(k/(n-1))*CL*.6:0,bc=new THREE.Mesh(new THREE.BoxGeometry(.18,.06,1.1),mat(0x9b6b3d));bc.position.set(x,-.13,0);g.add(bc)}
+  /* assoalho de madeira acima da linha d'água: a água não aparece dentro da canoa */
+  const ass=new THREE.Mesh(new THREE.CircleGeometry(1,40),mat(0xb07a45,{roughness:.9}));ass.rotation.x=-Math.PI/2;ass.scale.set(CL/2*.86,.66*.86,1);ass.position.y=-.27;ass.receiveShadow=true;g.add(ass);
+  g.position.y=.47;b.casco=g;b.corpo.add(g)}
  function vesteCanoa(b){for(const id in b.bips)b.corpo.remove(b.bips[id].sede);b.bips={};montaCasco(b);const n=b.membros.length;
   b.membros.forEach((a,k)=>{const P=BIPV.buildBody();try{BIPV.dress(P,a.look||BIPV.DEFAULT)}catch(e){}P.glow.visible=false;P.g.scale.setScalar(.55);
    /* colete salva-vidas laranja com faixas refletivas */
@@ -883,15 +885,17 @@ function telao(){$("telao").hidden=false;
    cx(1.14,.66,.84,cv2,0,1.12,0);cx(1.16,.09,.86,br,0,1.02,0);cx(1.16,.09,.86,br,0,1.26,0);cx(.22,.72,.06,cv2,-.3,1.14,.43);cx(.22,.72,.06,cv2,.3,1.14,.43);P.body.add(col);
    P.legs.forEach(l=>l.visible=false);/* sentado: as pernas ficam dentro da canoa */
    const x=n>1?b.CL*.3-(k/(n-1))*b.CL*.6:0,lado=k%2?-1:1;
-   const sede=new THREE.Group();sede.position.set(x,.1,0);sede.rotation.y=Math.PI/2;/* olha para a frente da canoa */
-   const corpoBip=new THREE.Group();corpoBip.position.y=-.2;corpoBip.add(P.g);sede.add(corpoBip);
+   const sede=new THREE.Group();sede.position.set(x,.22,-lado*.2);sede.rotation.y=Math.PI/2;/* olha para a frente, sentado junto da borda do lado em que rema */
+   const corpoBip=new THREE.Group();corpoBip.position.y=-.12;corpoBip.add(P.g);sede.add(corpoBip);
    /* remo: cabo de madeira, pá na cor da equipe e punho em T */
-   const remo=new THREE.Group(),cabo=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.6,6),mat(0xc8935a));cabo.position.y=-.35;remo.add(cabo);
-   const pa=new THREE.Mesh(new THREE.BoxGeometry(.26,.5,.045),mat(b.cor.c,{roughness:.4}));pa.position.y=-1.08;pa.castShadow=true;remo.add(pa);
-   const punho=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.05),mat(0x2b2f45));punho.position.y=.45;remo.add(punho);
-   remo.position.set(lado*.3,.5,.08);sede.add(remo);
+   /* o grupo do remo fica na mão de cima (punho em T); o cabo desce quase em pé, por fora da borda (como na canoa de verdade) */
+   const remo=new THREE.Group(),eixo=new THREE.Group();remo.add(eixo);
+   const cabo=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.35,6),mat(0xc8935a));cabo.position.y=-.68;eixo.add(cabo);
+   const pa=new THREE.Mesh(new THREE.BoxGeometry(.26,.5,.045),mat(b.cor.c,{roughness:.4}));pa.position.y=-1.3;pa.castShadow=true;eixo.add(pa);
+   const punho=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.05),mat(0x2b2f45));eixo.add(punho);
+   remo.position.set(lado*.62,1.0,.35);sede.add(remo);
    const et=etiqueta(a.nome,"#ffffff",.85);et.position.y=1.5;sede.add(et);
-   b.corpo.add(sede);b.bips[a.id]={sede,corpoBip,P,remo,pa,lado,fila:0,ph:1,dur:.78,pot:1,festa:0,ops:0,humor:"",pisca:rnd(1,4),phx:Math.random()*6}})}
+   b.corpo.add(sede);b.bips[a.id]={sede,corpoBip,P,remo,eixo,pa,lado,fila:0,ph:1,dur:.78,pot:1,festa:0,ops:0,humor:"",pisca:rnd(1,4),phx:Math.random()*6}})}
  /* ---- física: cada remada empurra a canoa; a água freia (atrito linear + quadrático); a correnteza leva devagar ---- */
  const C0=.6,KD=.35,KQ=.08,J=2.6,PUXA=.55;
  function prepara(){hw=Math.max(7,botes.length*RAIA/2+3);geraRio();camOk=false;chegada=[];
@@ -926,23 +930,29 @@ function telao(){$("telao").hidden=false;
    if(bp.ops>0||voando)humor="ops";else if(b.fim)humor=primeiro?"festa":"feliz";else if(bp.festa>0||b.festa>0)humor="festa";
    else if(bp.pisca<0){humor="pisca";if(bp.pisca<-.14)bp.pisca=rnd(2,5)}else if(fase=="corrida"&&a&&tCorr-a.ult>4)humor="pensa";
    if(humor!==bp.humor){try{BIPV.setMood(P,humor)}catch(e){}bp.humor=humor}
-   const A=P.arms,R=bp.remo;
-   if(b.fim){/* comemora: remo para o alto */const w=Math.sin(t*7+bp.phx);R.rotation.set(-.2,0,bp.lado*(2.5+w*.25));R.position.y=.75;P.inner.position.y=Math.abs(Math.sin(t*6+bp.phx))*(primeiro?.35:.15);A.forEach((x,i)=>{x.rotation.x=-2.8+w*.2;x.rotation.z=0});P.body.rotation.set(0,0,w*.08)}
-   else{let th,lift;
-    if(bp.ph<1){if(bp.ph<PUXA){const u=bp.ph/PUXA,e=u*u*(3-2*u);th=-.8+e*1.45;lift=0}else{const u=(bp.ph-PUXA)/(1-PUXA);th=.65-u*1.45;lift=Math.sin(u*Math.PI)*.38}}
-    else{th=-.25+Math.sin(t*1.6+bp.phx)*.05;lift=.32}
-    R.rotation.set(th,0,bp.lado*.45);R.position.y=.5+lift;
-    A.forEach((x,i)=>{x.rotation.x=-1.05+th*.55-lift*.6;x.rotation.z=(i?-1:1)*.1});
-    P.body.rotation.set(-th*.18+(bp.ops>0?Math.sin(t*36)*.05:0),0,bp.lado*.06+(bp.ops>0?Math.sin(t*30)*.12:0));P.inner.position.y=voando?.12:0}
+   const R=bp.remo;
+   const fora=bp.lado>0?1:0,A=P.arms,mCima=A[1-fora],mBaixo=A[fora];
+   if(b.fim){/* comemora: remo para o alto */const w=Math.sin(t*7+bp.phx);R.position.set(bp.lado*.3,1.75+w*.08,.1);R.rotation.set(0,0,bp.lado*(Math.PI-.25));bp.eixo.rotation.y=0;
+    P.inner.position.y=Math.abs(Math.sin(t*6+bp.phx))*(primeiro?.3:.12);A.forEach(x=>{x.rotation.x=-2.9+w*.15;x.rotation.z=0});P.body.rotation.set(0,0,w*.08)}
+   else{let z,y,th,gira;
+    if(bp.ph<1){if(bp.ph<PUXA){/* puxada: pá dentro d'água, do pé até o quadril */const u=bp.ph/PUXA,e=u*u*(3-2*u);z=.55-e*.85;y=.8-Math.sin(u*Math.PI)*.06;th=-.28+e*.55;gira=0}
+     else{/* volta: pá fora d'água e virada (corta o vento) */const u=(bp.ph-PUXA)/(1-PUXA),e=u*u*(3-2*u);z=-.3+e*.85;y=.8+Math.sin(u*Math.PI)*.6;th=.27-e*.55-Math.sin(u*Math.PI)*.35;gira=Math.sin(u*Math.PI)*1.4}}
+    else{/* parado, esperando a conta: remo pronto, pá logo acima da água */z=.35+Math.sin(t*1.4+bp.phx)*.03;y=1.0;th=-.95;gira=0}
+    R.position.set(bp.lado*.62,y,z);R.rotation.set(th,0,bp.lado*.07);bp.eixo.rotation.y=gira;
+    /* braços: a mão de dentro segura o punho em cima, a de fora segura o cabo embaixo */
+    const alc=(z-.1)*.9;
+    mCima.rotation.x=-2.05-alc*.6-(y-.8)*.8;mCima.rotation.z=bp.lado*.75;
+    mBaixo.rotation.x=-1.05-alc*.9;mBaixo.rotation.z=bp.lado*.42;
+    P.body.rotation.set(-alc*.22+(bp.ops>0?Math.sin(t*36)*.05:0),-bp.lado*alc*.25,bp.lado*.05+(bp.ops>0?Math.sin(t*30)*.12:0));P.inner.position.y=voando?.12:0}
    try{BIPV.tick(P,t,dt)}catch(e){}}}
- function desenha(t,dt){const ss=botes.length?botes.map(b=>b.s):[0],lider=Math.max(...ss),ult=Math.min(...ss),esp=Math.min(60,lider-ult);
+ function desenha(t,dt,real){real=real||dt;const ss=botes.length?botes.map(b=>b.s):[0],lider=Math.max(...ss),ult=Math.min(...ss),esp=Math.min(60,lider-ult);
   /* câmera de transmissão: à frente e de lado, olhando para as canoas (dá para ver o rosto dos Bips) */
   const sc=Math.max((lider+ult)/2,lider-30)+1,dist=8+hw*.6+esp*.45,pa=em(sc+4).a;
-  if(!camOk)camAng=pa;let d=pa-camAng;camAng+=d*Math.min(1,dt*1.4);
+  if(!camOk)camAng=pa;let d=pa-camAng;camAng+=d*Math.min(1,real*1.4);
   const tp=ponto(sc,0),fx=Math.cos(camAng),fz=Math.sin(camAng),nx=-fz,nz=fx;alvoCam.set(tp.x,tp.y+.4,tp.z);
   olho.set(tp.x+fx*dist*.62-nx*dist*.42,tp.y+dist*.52,tp.z+fz*dist*.62-nz*dist*.42);
   if(!camOk){cam.position.copy(olho);alvoLiso.copy(alvoCam);camOk=true}
-  if(!window.__camFixa){cam.position.lerp(olho,Math.min(1,dt*2.2));alvoLiso.lerp(alvoCam,Math.min(1,dt*3.5));cam.lookAt(alvoLiso)}
+  if(!window.__camFixa){cam.position.lerp(olho,Math.min(1,real*2.2));alvoLiso.lerp(alvoCam,Math.min(1,real*3.5));cam.lookAt(alvoLiso)}
   sol.position.set(alvoLiso.x-20,alvoLiso.y+40,alvoLiso.z+18);sol.target.position.copy(alvoLiso);
   mexeAgua(sc,t);
   for(const q of quedas)if(Math.abs(q-sc)<55){if(Math.random()<dt*10){const p=ponto(q+LQ+rnd(.2,1.5),rnd(-hw,hw));respingo(new THREE.Vector3(p.x,p.y+.1,p.z),.35)}
@@ -972,7 +982,7 @@ function telao(){$("telao").hidden=false;
  let last=performance.now();function loop(now){requestAnimationFrame(loop);const real=Math.min(.25,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;
   if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=contT>.5?Math.ceil(contT-.5):"JÁ!";if(contT<=0){fase="corrida";$("tCont").hidden=true;manda()}}
   if(fase=="corrida"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="corrida";i++)passo(real/n)}
-  $("tT").textContent=fmt(tCorr);desenha(now/1000,dt)}
+  $("tT").textContent=fmt(tCorr);desenha(now/1000,dt,real)}
  window.__telao=()=>({alunos,botes,get fase(){return fase},comeca,passo,rema,erra,coloca,ponto,raia,get hw(){return hw},get quedas(){return quedas},angMax:()=>Math.max(...Array.from(PA,Math.abs)),cam,camReset(){camOk=false},get L(){return L},set L(v){L=v},get tCorr(){return tCorr}});
  RT.liga("bip-correnteza-"+SALA).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
  prepara();desenhaLobby();requestAnimationFrame(loop)}

@@ -73,9 +73,9 @@ async def main():
     check("na queda d'água a canoa voa e cai lá embaixo",r['voou'] and r['y1']<r['y0']-2 and r['quedas']==1,r)
     # fotos
     await T.evaluate("""(()=>{const t=window.__telao();t.botes.forEach((b,k)=>{t.coloca(b,60+k*2.5,3);b.membros.forEach(a=>{a.seq=3});});
-      window.__rem=setInterval(()=>{t.botes.forEach(b=>b.membros.forEach(a=>{if(Math.random()<.5)t.rema(a.id)}))},700)})()""")
+      window.__rem=setInterval(()=>{t.botes.forEach(b=>b.membros.forEach(a=>{if(Math.random()<.5)t.rema(a.id)}))},700);t.camReset()})()""")
     await T.wait_for_timeout(3500);await T.screenshot(path=OUT+'c-corrida.png')
-    await T.evaluate("""(()=>{const t=window.__telao(),q=t.quedas[0];t.botes.forEach((b,k)=>t.coloca(b,q-14-k*2,4))})()""")
+    await T.evaluate("""(()=>{const t=window.__telao(),q=t.quedas[0];t.botes.forEach((b,k)=>t.coloca(b,q-14-k*2,4));t.camReset()})()""")
     await T.wait_for_timeout(3200);await T.screenshot(path=OUT+'c-queda.png')
     await T.evaluate("clearInterval(window.__rem)")
     # aluno que chega no meio da corrida
