@@ -145,7 +145,7 @@ const RT={hs:{},ch:null,bc:null,
  envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
 /* provas disponíveis e quanto tempo cada uma costuma levar (minutos) */
 const PROVAS=[{j:"corrida",d:"Corrida individual: cada acerto é um impulso",min:2.5,on:true},{j:"cabo",d:"Dois times puxando a corda",min:2,on:true},
- {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false},{j:"voo",d:"Cada acerto é uma batida de asa: quem voa mais alto",min:2.5,on:true}];
+ {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false},{j:"voo",d:"Cada acerto é uma batida de asa: quem voa mais alto",min:2.5,on:true},{j:"penalti",d:"Pênaltis em revezamento: todos batem e defendem (mais longo)",min:0,on:false}];
 if(HASH.has("telao"))telao();else controle();
 
 function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("olimpiada");
@@ -155,7 +155,7 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("olimpiada")
  $("tProvas").innerHTML=PROVAS.map((p,i)=>`<label class="pv"><input type="checkbox" data-pv="${i}"${p.on?" checked":""}><span>${OLIMP.NOMES[p.j]}<small>${p.d}</small></span></label>`).join("");
  const escolhidas=()=>[...document.querySelectorAll("[data-pv]")].filter(c=>c.checked).map(c=>PROVAS[+c.dataset.pv]);
  function atualiza(){const vs=[...gente.values()].filter(g=>performance.now()-g.t<12000),ps=escolhidas();$("tGente").textContent=vs.length?`${vs.length} ${vs.length>1?"alunos conectados":"aluno conectado"}:`:"Ninguém conectado ainda. Quem entrar agora espera aqui e vai junto para a 1ª prova.";
-  $("tNomes").innerHTML=vs.map(g=>`<span>${esc(g.nome)}</span>`).join("");const n=Math.max(2,vs.length),min=ps.reduce((s,p)=>s+(p.j=="arena"?(n-1)*.7:p.min),0)+ps.length*1;
+  $("tNomes").innerHTML=vs.map(g=>`<span>${esc(g.nome)}</span>`).join("");const n=Math.max(2,vs.length),min=ps.reduce((s,p)=>s+(p.j=="arena"?(n-1)*.7:p.j=="penalti"?n*.3:p.min),0)+ps.length*1;
   $("tTempo").textContent=ps.length?`${ps.length} ${ps.length>1?"provas":"prova"} · mais ou menos ${Math.round(min)} minutos.`:"Escolha pelo menos uma prova.";$("tGo").disabled=!ps.length}
  document.querySelectorAll("[data-pv]").forEach(c=>c.onchange=atualiza);setInterval(atualiza,500);
  $("tGo").onclick=()=>{const ps=escolhidas();if(!ps.length)return;OLIMP.grava(SALA,{etapas:ps.map(p=>p.j),i:-1,pts:{},modo});$("tGo").disabled=true;OLIMP.vai(RT,SALA,COD,modo)};

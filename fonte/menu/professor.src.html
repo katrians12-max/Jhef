@@ -491,9 +491,10 @@ const AO_JOGOS=[{j:"runner",o:"tabuada",n:"Bip Runner",s:"Tabuada",ic:"🏃"},{j
  {j:"cabo",o:"tabuada",n:"🪢 Bip Cabo de Guerra",s:"A sala em dois times puxando a corda (telão)",ic:"",bote:true},
  {j:"fortaleza",o:"tabuada",n:"🏰 Bip Fortaleza",s:"A turma toda defende a muralha dos monstros (telão)",ic:"",bote:true},
  {j:"voo",o:"tabuada",n:"🪽 Bip Voo",s:"Cada acerto é uma batida de asa; ganha quem voar mais alto (telão)",ic:"",bote:true},
+ {j:"penalti",o:"tabuada",n:"⚽ Bip Pênalti",s:"Disputa de pênaltis em revezamento: canto + conta (telão)",ic:"",bote:true},
  {j:"olimpiada",o:"tabuada",n:"🏅 Bip Olimpíada",s:"As provas da TV em sequência, com quadro de medalhas",ic:"",bote:true,olimp:true}];
 /* cartões dos jogos de telão: ícone, frase curta e cores */
-const AO_TV={olimpiada:["🏅","Várias provas seguidas e quadro de medalhas no fim","#ffb02e","#ff5f8f"],corrida:["🏃","Corrida de 100 m: cada acerto é um impulso","#ff8a5c","#d4573f"],cabo:["🪢","Dois times puxando a corda","#ff5a64","#4f7dff"],correnteza:["🚣","Canoas em equipe descendo o rio","#3fb6ff","#2a7bd8"],fortaleza:["🏰","A turma toda contra ondas de monstros","#8c6bff","#4a3db0"],arena:["🥊","Torneio de luta em chaves, uma por vez","#ff4d6d","#7a2bb5"],voo:["🪽","Cada acerto é uma batida de asa: quem voa mais alto?","#5ec8ff","#3a6fe0"]};
+const AO_TV={olimpiada:["🏅","Várias provas seguidas e quadro de medalhas no fim","#ffb02e","#ff5f8f"],corrida:["🏃","Corrida de 100 m: cada acerto é um impulso","#ff8a5c","#d4573f"],cabo:["🪢","Dois times puxando a corda","#ff5a64","#4f7dff"],correnteza:["🚣","Canoas em equipe descendo o rio","#3fb6ff","#2a7bd8"],fortaleza:["🏰","A turma toda contra ondas de monstros","#8c6bff","#4a3db0"],arena:["🥊","Torneio de luta em chaves, uma por vez","#ff4d6d","#7a2bb5"],voo:["🪽","Cada acerto é uma batida de asa: quem voa mais alto?","#5ec8ff","#3a6fe0"],penalti:["⚽","Pênaltis em revezamento: escolha o canto e acerte a conta","#3ccf6e","#1f8a4c"]};
 const AO_NOME={runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space"},AO_IC={runner:"🏃",snake:"🐍",defesa:"🛡️",bomber:"💣",space:"🚀"};
 let AO=null,aoSel=0,aoTimer=0,aoTick=0,aoOff=0,aoDesenhado="",aoErro="";
 const aoJogo=s=>AO_JOGOS.find(x=>x.j==s.jogo&&x.o==(s.opcao||""))||AO_JOGOS[0];

@@ -73,6 +73,13 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - No celular, a barra de fôlego mostra quanto falta para as asas cansarem ("Planando", "As asas estão cansando", "Caindo!").
 - Banco: `fonte/banco/015_voo.sql` libera o jogo "voo". Também é prova da Olimpíada. Teste: `ferramentas/teste/voo.py`.
 
+## Bip Pênalti (telão)
+
+- `fonte/menu/penalti.src.html` → `penalti.html`. Disputa de pênaltis individual em revezamento: quem acabou de bater vai para o gol na cobrança seguinte (o primeiro goleiro é o último da fila). Numa rodada, cada um bate uma vez e defende uma vez; o professor escolhe 1, 2 ou 3 rodadas. Quem chega no meio entra no fim da fila.
+- Cada cobrança: apresentação (2,4 s), escolha (12 s) e chute. No celular, o batedor escolhe o canto e o goleiro o lado do pulo (esquerda/meio/direita como aparecem na TV), e os dois resolvem uma conta (evento `jogada`). Batedor errou a conta ou não respondeu: pra fora. Goleiro errou ou não respondeu: gol. Os dois acertaram: canto igual é defesa, diferente é gol. Gol = 1 ponto, defesa = 2.
+- Os outros alunos assistem: o celular mostra quem bate, quem defende e quantas cobranças faltam para a sua vez. O telão tem Pausar (segura o resultado), Pular cobrança e Encerrar.
+- Banco: `fonte/banco/016_penalti.sql` libera o jogo "penalti". Na Olimpíada é prova opcional (desligada por padrão, porque é longa). Teste: `ferramentas/teste/penalti.py`.
+
 ## Trilha sonora dos jogos de telão
 
 - `fonte/comum/trilha.js` (inserido no lugar de `/*TRILHA*/` pelo `build.py`): músicas compostas em código e tocadas pelo navegador (Web Audio), sem arquivos de áudio.
