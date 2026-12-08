@@ -64,6 +64,19 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
 
+## Bip Arena (torneio de luta em chaves)
+
+- Banco: `fonte/banco/012_arena.sql` (libera o jogo `arena` na sala do Desafio ao vivo).
+- Professor: **⚡ Desafio ao vivo** → **🥊 Bip Arena** → abre `arena.html#telao&sala=…&cod=…`. No lobby escolhe o tipo de conta e o tempo por luta (20, 30 ou 45 s); o telão mostra quantas lutas serão e quanto tempo leva.
+- Chaves: sorteadas no início, com tamanho na próxima potência de 2; quem sobra passa direto para a 2ª fase. Para n alunos são n − 1 lutas, **uma por vez** no ringue.
+- Entre as lutas: tela das chaves (vencedores em verde, K.O. marcado) com a próxima luta e contagem de 8 s (**▶ Começar agora** ou **⏸ Esperar**).
+- Na luta: cada conta certa = golpe de 11 × (1 + 0,12 por acerto seguido, até 5); energia 100. Vence por nocaute ou com mais energia no fim do tempo; empate vira **morte súbita** (o primeiro acerto vence). Errar zera a sequência e trava as respostas 1,3 s. Botão **⏭ Encerrar esta luta** decide pela energia.
+- Quem saiu do Desafio perde por W.O.; quem entra depois do sorteio assiste e luta no próximo torneio. Quem perde sai do torneio e acompanha as lutas (o celular mostra a energia dos dois).
+- Ringue 3D com cordas, corners vermelho e azul, torcida e holofotes; Bips com luvas da cor do corner, socos, estrelas e "POW!", nocaute (voa e cai) e comemoração.
+- Fim: campeão, vice e semifinalistas, destaques (mais contas certas, maior sequência, golpe mais forte, total da turma) e as chaves completas.
+- Tempo real: canal `bip-arena-<id da sala>`, eventos `oi`, `acerto`, `erro`, `estado`, `tchau`.
+- Teste: `python3 ferramentas/teste/arena.py` (telão + 6 celulares com `?local`; 24 verificações).
+
 ## Bip 100 metros (corrida individual)
 
 - Banco: `fonte/banco/011_corrida.sql` (libera o jogo `corrida` na sala do Desafio ao vivo; opções tabuada, somasub, misto).

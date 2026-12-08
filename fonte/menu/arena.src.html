@@ -1,0 +1,387 @@
+<title>Bip Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Bip Arena: torneio de luta em chaves, uma luta por vez no ringue do telão.
+   #telao  = o professor projeta o ringue e as chaves (este computador comanda o torneio)
+   #p-…&ao = o celular do aluno: na sua luta, cada conta certa é um golpe no adversário (mais forte com sequência).
+   Vence por nocaute (zerar a energia do outro) ou por ter mais energia quando o tempo acaba; empate vai para morte súbita.
+   Quem perde sai do torneio e assiste. Tempo real: canal "bip-arena-<sala>"; com ?local usa BroadcastChannel (testes). */
+:root{color-scheme:dark;--bg:#0b1030;--ink:#f3f6ff;--muted:#b9c3ea;--glass:rgba(10,14,40,.85);--line:rgba(255,255,255,.18);--bip:#f2c230;--ok:#55ffad;--no:#ff5a64;--ver:#ff4d5e;--azu:#4fb3ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:700}
+.btn.go{border:0;background:linear-gradient(180deg,#ffe45c,#f5b70f);color:#3a2600;font:800 1.2rem "Baloo 2",system-ui,sans-serif}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.esp{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- ================= TELÃO ================= -->
+<style>
+#telao canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.tt{position:fixed;top:12px;left:16px;right:16px;display:flex;gap:10px;align-items:center;pointer-events:none;z-index:3}
+.pl{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;display:flex;gap:8px;align-items:baseline;pointer-events:auto}
+.pl b{font:800 1.4rem/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}.pl small{color:var(--muted)}
+.lob,.chv,.pod{position:fixed;inset:0;display:grid;place-items:center;padding:64px 20px 20px;background:rgba(7,10,30,.78);backdrop-filter:blur(3px);overflow:auto;z-index:2}
+.card{width:min(1180px,100%);background:rgba(11,16,48,.96);border:1px solid var(--line);border-radius:26px;padding:22px;display:grid;gap:14px}
+.lob h1{font-size:clamp(2rem,4vw,3rem)}.lob h1 span{color:#ff7a8a}
+.brandrow{display:flex;align-items:center;gap:10px;color:#fff}.brandrow svg{width:140px;height:auto}
+.card p{margin:0;color:var(--muted)}
+.cod{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cod .num{font:800 clamp(3rem,9vw,5.5rem)/1 "Baloo 2",sans-serif;letter-spacing:.12em;color:var(--bip);background:rgba(242,194,48,.1);border:2px solid var(--bip);border-radius:20px;padding:6px 22px}
+.nomes{display:flex;flex-wrap:wrap;gap:8px}.nomes span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700}
+.opc{display:flex;gap:6px;flex-wrap:wrap}.opc button{min-height:42px;border-radius:12px;padding:6px 14px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700}
+.opc button[aria-pressed=true]{border-color:var(--bip);background:rgba(242,194,48,.2)}
+.aviso{color:#ffb4ba!important}
+/* chaves */
+.arv{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px}
+.col{flex:1 0 170px;display:flex;flex-direction:column;gap:8px;justify-content:space-around}
+.col h3{font-size:1rem;color:var(--muted);text-align:center;margin-bottom:2px}
+.mt{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);font-weight:700;font-size:.92rem;overflow:hidden}
+.mt div{display:flex;justify-content:space-between;gap:6px;padding:3px 9px}.mt div+div{border-top:1px solid var(--line)}
+.mt .v{color:#fff;background:rgba(85,255,173,.16)}.mt .p{color:#8890b4;text-decoration:line-through}.mt .q{color:#8890b4}
+.mt.agora{border:2px solid var(--bip);box-shadow:0 0 18px rgba(242,194,48,.45)}
+.mt small{color:var(--muted);font-weight:400}
+.passou{font-size:.85rem;color:var(--muted);text-align:center}
+.prox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.prox h3{font-size:clamp(1.6rem,3.4vw,2.4rem)}.prox h3 .a{color:var(--ver)}.prox h3 .b{color:var(--azu)}
+/* luta */
+.hud{position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(1100px,94vw);display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;pointer-events:none;z-index:1}
+.ld{display:grid;gap:4px}.ld b{font:800 clamp(1.4rem,2.6vw,2.2rem)/1 "Baloo 2",sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.ld.b{text-align:right}.ld.a b{color:var(--ver)}.ld.b b{color:var(--azu)}
+.hp{height:22px;border-radius:11px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.6);overflow:hidden;display:flex}
+.ld.b .hp{justify-content:flex-end}
+.hp i{display:block;height:100%;transition:width .25s}.ld.a .hp i{background:linear-gradient(90deg,#ff2d44,#ff8a5c)}.ld.b .hp i{background:linear-gradient(270deg,#2d7dff,#5ef0e0)}
+.ld small{color:#fff;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.rel{display:grid;justify-items:center;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.rel b{font:800 2.2rem/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}.rel small{color:var(--muted);font-weight:700}
+.grito{position:fixed;inset:0;display:grid;place-items:center;font:800 min(16vw,22vh)/1 "Baloo 2",sans-serif;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.45),0 0 40px rgba(255,210,80,.7);pointer-events:none;text-align:center;z-index:1}
+.grito small{display:block;font-size:.32em;margin-top:.2em}
+.bts{position:fixed;bottom:16px;right:16px;display:flex;gap:8px;z-index:3}
+/* fim */
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.top3 div{border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center;background:rgba(255,255,255,.05)}
+.top3 div.c{order:2;padding-top:24px;border-color:var(--bip)}.top3 div.v{order:1}.top3 div.t{order:3}
+.top3 i{font-style:normal;font-size:2.4rem;display:block}.top3 b{font:800 1.4rem/1.1 "Baloo 2",sans-serif;display:block}.top3 small{color:var(--muted)}
+.dest{display:flex;gap:10px;flex-wrap:wrap}.dest div{flex:1 1 200px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(255,255,255,.05)}.dest small{display:block;color:var(--muted)}
+</style>
+<div id="telao" hidden>
+ <canvas id="cv" aria-label="Ringue em 3D com a luta dos Bips"></canvas>
+ <div class="tt"><div class="pl"><small>código</small><b id="tCod">—</b></div><span class="esp"></span><div class="pl"><small>conexão</small><b id="tRedeTx">…</b></div></div>
+ <div class="hud" id="tHud" hidden>
+  <div class="ld a"><b id="hNa">—</b><div class="hp"><i id="hHa" style="width:100%"></i></div><small id="hSa"></small></div>
+  <div class="rel"><small id="hRod">Final</small><b id="hT">30</b></div>
+  <div class="ld b"><b id="hNb">—</b><div class="hp"><i id="hHb" style="width:100%"></i></div><small id="hSb"></small></div>
+ </div>
+ <div class="grito" id="tGrito" hidden></div>
+ <div class="bts" id="tBts" hidden><button class="btn" id="tEnc">⏭ Encerrar esta luta</button></div>
+ <div class="lob" id="tLob">
+  <div class="card">
+   <div class="brandrow"><!--LOGO--></div>
+   <h1>Bip <span>Arena</span></h1>
+   <div class="cod"><p>No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p><div class="num" id="tCod2">—</div></div>
+   <p>Torneio de luta em chaves, <b>uma luta por vez</b> no ringue. Na sua luta, <b>cada conta certa é um golpe</b> no adversário; acertando seguido, o golpe fica mais forte. Vence quem nocautear ou tiver mais energia quando o tempo acabar. Quem perde sai do torneio e assiste.</p>
+   <div class="acts"><span>Contas:</span><div class="opc" id="tModo" role="group" aria-label="Tipo de conta"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misto</button></div>
+    <span style="margin-left:12px">Tempo por luta:</span><div class="opc" id="tTempo" role="group" aria-label="Tempo de cada luta"><button data-t="20">20 s</button><button data-t="30">30 s</button><button data-t="45">45 s</button></div></div>
+   <p id="tNin">Ninguém entrou ainda. Os lutadores aparecem aqui conforme os alunos entram.</p>
+   <div class="nomes" id="tNomes"></div>
+   <p id="tEst"></p>
+   <p class="aviso" id="tAviso" hidden></p>
+   <div class="acts"><button class="btn go" id="tGo" disabled>Sortear as chaves e começar</button><span class="esp"></span><button class="btn" id="tSair">Fechar sala</button></div>
+  </div>
+ </div>
+ <div class="chv" id="tChv" hidden>
+  <div class="card"><h2 id="tChT">Chaves do torneio</h2><div class="arv" id="tArv"></div>
+   <div class="prox"><div><p>Próxima luta · <span id="tPxR"></span></p><h3 id="tPx"></h3></div><span class="esp"></span><button class="btn go" id="tJa">▶ Começar agora <span id="tCd"></span></button><button class="btn" id="tPausa">⏸ Esperar</button></div>
+  </div>
+ </div>
+ <div class="pod" id="tPod" hidden><div class="card"><h2 id="tPodT">🏆 Campeão!</h2><div class="top3" id="tTop"></div><div class="dest" id="tDest"></div><div class="acts"><button class="btn" id="tVerCh">Ver as chaves</button><span class="esp"></span><button class="btn go" id="tDeNovo">Novo torneio</button><button class="btn" id="tSair2">Fechar sala</button></div></div></div>
+</div>
+
+<!-- ================= CONTROLE (celular do aluno) ================= -->
+<style>
+#ctl{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;padding:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));gap:10px;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--c,#ff7a8a) 28%,#0b1030),#0b1030 70%)}
+.ch{display:flex;gap:8px;align-items:center}.ch .tm{font:800 1.3rem/1 "Baloo 2",sans-serif;color:var(--c,#fff)}.ch .st{margin-left:auto;color:var(--muted);font-weight:700;font-size:.95rem;text-align:right}
+.sair{min-height:40px;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700}
+.cm{display:grid;align-content:center;gap:14px;max-width:520px;width:100%;margin:0 auto}
+.msgc{text-align:center;display:grid;gap:10px;justify-items:center}.msgc h2{font-size:clamp(1.7rem,8vw,2.3rem)}.msgc p{margin:0;color:var(--muted)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;width:100%;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.vs .ld b{font-size:1.15rem}.vs .hp{height:14px}.vs em{font:800 1.2rem/1 "Baloo 2",sans-serif;font-style:normal;color:var(--muted)}
+.calc{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:12px}
+.calc .q{font:800 clamp(2.6rem,14vw,3.6rem)/1 "Baloo 2",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.calc .q.ok{color:var(--ok)}.calc .q.no{color:var(--no)}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ops button{min-height:76px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.08);font:800 2.1rem/1 "Baloo 2",sans-serif;touch-action:manipulation}
+.ops button:disabled{opacity:.45}
+.forca{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+.forca .fogo{grid-row:span 2;font:800 2.2rem/1 "Baloo 2",sans-serif;min-width:2.6em;text-align:center}
+.niv{display:flex;gap:6px}.niv i{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid var(--line)}
+.niv i.on{background:linear-gradient(90deg,#ffd84a,#ff4d5e);box-shadow:0 0 10px #ff7a8a}
+.forca small{color:var(--muted);font-weight:700}
+.puxa{animation:puxa .3s ease}@keyframes puxa{40%{transform:scale(1.05)}}
+.treme{animation:treme .3s}@keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ico{width:110px;height:100px}
+</style>
+<div id="ctl" hidden>
+ <div class="ch"><button class="sair" id="cSair">← Sair</button><span class="tm" id="cTm">Bip Arena</span><span class="st" id="cSt"></span></div>
+ <div class="cm">
+  <div class="msgc" id="cMsg">
+   <svg class="ico" viewBox="0 0 110 100" aria-hidden="true"><rect x="8" y="84" width="94" height="10" rx="3" fill="#2b6cff"/><rect x="34" y="22" width="42" height="40" rx="11" fill="#f2c230"/><rect x="41" y="31" width="28" height="16" rx="5" fill="#1b2240"/><path d="M46 40 l5-3 M60 37 l5 3" stroke="#5ef0e0" stroke-width="3"/><circle cx="24" cy="44" r="12" fill="#ff4d5e"/><circle cx="88" cy="38" r="12" fill="#ff4d5e"/><path d="M42 62 L38 84 M68 62 L72 84" stroke="#2b2f45" stroke-width="7" stroke-linecap="round"/></svg>
+   <h2 id="cMT">Conectando…</h2><p id="cMP">Ligando o seu celular ao telão.</p>
+   <div class="vs" id="cVs" hidden><div class="ld a"><b id="vNa">—</b><div class="hp"><i id="vHa" style="width:100%"></i></div></div><em>×</em><div class="ld b"><b id="vNb">—</b><div class="hp"><i id="vHb" style="width:100%"></i></div></div></div>
+  </div>
+  <div id="cJogo" hidden style="display:grid;gap:12px">
+   <div class="vs" id="cVs2"><div class="ld a"><b id="wNa">Você</b><div class="hp"><i id="wHa" style="width:100%"></i></div></div><em id="wT">30</em><div class="ld b"><b id="wNb">—</b><div class="hp"><i id="wHb" style="width:100%"></i></div></div></div>
+   <div class="calc" id="cCalc"><div class="q" id="cQ">7 × 8</div><div class="ops" id="cOps"></div></div>
+   <div class="forca" id="cFor" aria-live="polite"><div class="fogo" id="cSeq">🥊 0</div><div class="niv" id="cNiv"><i></i><i></i><i></i><i></i><i></i></div><small id="cDica">Cada conta certa = um golpe. Acerte seguido para bater mais forte!</small></div>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/*BIPV*/</script>
+<script>
+{
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),HASH=new URLSearchParams(location.hash.slice(1));
+const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EVENTOS=["oi","acerto","erro","estado","tchau"];
+const RT={hs:{},ch:null,bc:null,
+ on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
+ _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
+ async liga(nome){
+  if(LOCAL){this.bc=new BroadcastChannel(nome);this.bc.onmessage=e=>this._rec(e.data.ev,e.data.p);return true}
+  const carrega=src=>new Promise((ok,ruim)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ruim;document.head.appendChild(s)});
+  for(const src of ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"]){if(window.supabase)break;try{await carrega(src)}catch(e){}}
+  if(!window.supabase)return false;
+  const cli=supabase.createClient(BIP_CFG.url,BIP_CFG.key,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:30}}});
+  this.ch=cli.channel(nome,{config:{broadcast:{self:false,ack:false}}});
+  for(const ev of EVENTOS)this.ch.on("broadcast",{event:ev},m=>this._rec(ev,m.payload));
+  return await new Promise(ok=>{let feito=false;const fim=v=>{if(!feito){feito=true;ok(v)}};setTimeout(()=>fim(false),9000);this.ch.subscribe(st=>{if(st=="SUBSCRIBED")fim(true);else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED")fim(false)})})},
+ envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
+function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
+ if(m=="tabuada"){const a=ri(2,Math.min(10,6+niv)),b=ri(2,9);t=`${a} × ${b}`;r=a*b}
+ else{const a=ri(8,20+niv*8),b=ri(3,9+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
+ const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,r+(m=="tabuada"?ri(2,9):ri(3,6)),r-(m=="tabuada"?ri(2,9):ri(3,6))].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
+ return {t,r,ops:[...ds].sort(()=>Math.random()-.5)}}
+const GOLPE=11,FORCA=s=>1+.12*Math.min(5,s);/* dano de um golpe; acertando seguido fica mais forte (até +60%) */
+const NOMEFASE=n=>({1:"Final",2:"Semifinal",4:"Quartas de final",8:"Oitavas de final"}[n]||`${n*2} avos de final`);
+if(HASH.has("telao"))telao();else controle();
+
+/* =============================== TELÃO =============================== */
+function telao(){$("telao").hidden=false;
+ const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada",TEMPO=30;
+ $("tCod").textContent=COD;$("tCod2").textContent=COD;
+ const marca=()=>{document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));document.querySelectorAll("#tTempo button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t==TEMPO))};marca();
+ document.querySelectorAll("#tModo button").forEach(b=>b.onclick=()=>{modo=b.dataset.m;marca();manda()});
+ document.querySelectorAll("#tTempo button").forEach(b=>b.onclick=()=>{TEMPO=+b.dataset.t;marca()});
+ const alunos=new Map();
+ const vivo=a=>a&&performance.now()-a.visto<12000;
+ const zera=a=>{a.acertos=0;a.erros=0;a.seq=0;a.melhor=0;a.ult=0;a.kos=0;a.golpeMax=0};
+ /* ---- torneio ---- */
+ let fase="espera",rod=[],rA=0,mA=0,luta=null,cd=0,pausa=false,campeao=null,vice=null;
+ const nome=id=>{const a=alunos.get(id);return a?a.nome:"—"};
+ RT.on("oi",p=>{if(!p||!p.id)return;let a=alunos.get(p.id);const novo=!a;if(!a){a={id:p.id,nome:"Bip",entrou:performance.now()};zera(a);alunos.set(p.id,a)}
+  a.visto=performance.now();a.nome=String(p.nome||a.nome).slice(0,16);const lk=p.look&&typeof p.look=="object"?JSON.stringify(p.look).slice(0,600):"";if(lk!=a.lk){a.lk=lk;try{a.look=lk?JSON.parse(lk):null}catch(e){a.look=null}}
+  if(novo){desenhaLobby();manda()}});
+ RT.on("tchau",p=>{if(p&&alunos.has(p.id)){alunos.get(p.id).visto=-1e9;desenhaLobby();manda()}});
+ RT.on("acerto",p=>{if(p&&p.id)golpe(p.id)});
+ RT.on("erro",p=>{if(p&&p.id)tropeca(p.id)});
+ const jogadores=()=>[...alunos.values()].filter(vivo);
+ function desenhaLobby(){const js=jogadores();$("tNin").hidden=js.length>0;$("tGo").disabled=js.length<2;
+  $("tNomes").innerHTML=js.map(a=>`<span>🥊 ${esc(a.nome)}</span>`).join("");
+  const S=js.length<2?0:2**Math.ceil(Math.log2(js.length));$("tEst").textContent=js.length<2?(js.length?"Precisa de pelo menos 2 lutadores.":""):`${js.length} lutadores → ${js.length-1} lutas (começa nas ${NOMEFASE(S/2).toLowerCase()}${S-js.length?`; ${S-js.length} ${S-js.length>1?"passam":"passa"} direto para a 2ª fase`:""}). Com ${TEMPO} s por luta, leva até uns ${Math.ceil((js.length-1)*(TEMPO+12)/60)} minutos.`}
+ /* chaves: o tamanho é a próxima potência de 2; quem sobra "passa direto" (luta contra ninguém) */
+ function sorteia(){const js=jogadores().sort(()=>Math.random()-.5);js.forEach(zera);const S=2**Math.ceil(Math.log2(js.length)),n=S/2;rod=[];
+  const r0=[];for(let k=0;k<n;k++){const a=js[k]?js[k].id:null,b=js[n+k]?js[n+k].id:null;r0.push({a,b,v:b?null:a,bye:!b})}
+  rod.push(r0);for(let m=n/2;m>=1;m/=2)rod.push(Array.from({length:m},()=>({a:null,b:null,v:null})));sobe();rA=0;mA=-1;campeao=vice=null}
+ function sobe(){/* leva os vencedores para a próxima fase */for(let r=0;r<rod.length-1;r++)rod[r].forEach((m,k)=>{if(m.v){const nx=rod[r+1][k>>1];if(k%2==0)nx.a=m.v;else nx.b=m.v}})}
+ function proxima(){for(let r=0;r<rod.length;r++)for(let k=0;k<rod[r].length;k++){const m=rod[r][k];if(!m.v&&m.a&&m.b)return [r,k]}return null}
+ function vaiChaves(){const px=proxima();if(!px){fim();return}[rA,mA]=px;fase="chaves";cd=8;$("tChv").hidden=false;$("tHud").hidden=true;$("tBts").hidden=true;$("tGrito").hidden=true;desenhaChaves();manda()}
+ function desenhaChaves(){const nR=rod.length;let h="";
+  for(let r=0;r<nR;r++){const ms=rod[r].map((m,k)=>({m,k})).filter(x=>!x.m.bye);const pass=rod[r].filter(m=>m.bye).length;
+   h+=`<div class="col"><h3>${NOMEFASE(rod[r].length)}</h3>`+ms.map(({m,k})=>{const ag=r==rA&&k==mA&&fase=="chaves";const ln=id=>id?`<div class="${m.v?(m.v==id?"v":"p"):""}">${esc(nome(id))}${m.v==id&&m.ko?" <small>K.O.</small>":""}</div>`:`<div class="q">—</div>`;return `<div class="mt${ag?" agora":""}">${ln(m.a)}${ln(m.b)}</div>`}).join("")+(pass?`<div class="passou">${pass} ${pass>1?"passaram":"passou"} direto</div>`:"")+`</div>`}
+  $("tArv").innerHTML=h;const m=rod[rA]&&rod[rA][mA];$("tPxR").textContent=m?NOMEFASE(rod[rA].length):"";$("tPx").innerHTML=m?`<span class="a">${esc(nome(m.a))}</span> × <span class="b">${esc(nome(m.b))}</span>`:"";
+  $("tChT").textContent=fase=="fim"?"Como foi o torneio":"Chaves do torneio";$("tJa").hidden=$("tPausa").hidden=fase!="chaves"}
+ $("tJa").onclick=()=>comecaLuta();$("tPausa").onclick=()=>{pausa=!pausa;$("tPausa").textContent=pausa?"▶ Continuar contagem":"⏸ Esperar"};
+ /* ---- a luta ---- */
+ function comecaLuta(){if(fase!="chaves")return;const m=rod[rA][mA],A=alunos.get(m.a),B=alunos.get(m.b);
+  /* W.O.: quem saiu do Desafio perde sem lutar */
+  if(!vivo(A)||!vivo(B)){m.v=vivo(A)?m.a:vivo(B)?m.b:m.a;m.wo=true;sobe();vaiChaves();return}
+  fase="luta";$("tChv").hidden=true;luta={m,a:m.a,b:m.b,hp:{[m.a]:100,[m.b]:100},t:TEMPO,sub:"contagem",st:3.4,morte:false};
+  [A,B].forEach(x=>{x.seq=0;x.ult=0});montaLutadores(A,B);desenhaHud();$("tHud").hidden=false;$("tBts").hidden=false;manda()}
+ function golpe(id){if(fase!="luta"||!luta||(luta.sub!="ativa"&&luta.sub!="morte"))return;if(id!=luta.a&&id!=luta.b)return;const a=alunos.get(id);a.visto=performance.now();
+  a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=luta.tt||0;const alvo=id==luta.a?luta.b:luta.a;
+  let d=Math.round(GOLPE*FORCA(a.seq));if(luta.sub=="morte")d=luta.hp[alvo];else a.golpeMax=Math.max(a.golpeMax,d);/* o golpe da morte súbita não conta como "mais forte" */
+  luta.hp[alvo]=Math.max(0,luta.hp[alvo]-d);ataca(id,alvo,d);desenhaHud();
+  if(luta.hp[alvo]<=0)acaba(id,true);manda()}
+ function tropeca(id){if(fase!="luta"||!luta||(id!=luta.a&&id!=luta.b))return;const a=alunos.get(id);a.erros++;a.seq=0;const F=lut[id];if(F)F.ops=1.1}
+ function acaba(v,ko){if(luta.sub=="fim")return;const m=luta.m;m.v=v;m.ko=ko;luta.sub="fim";luta.st=4;luta.v=v;if(ko)alunos.get(v).kos++;
+  const p=v==luta.a?luta.b:luta.a;if(lut[p])lut[p].ko=ko?1:0;if(lut[v])lut[v].vence=1;
+  grito(ko?"K.O.!":"TEMPO!",`${esc(nome(v))} vence!`);$("tBts").hidden=true;sobe();manda()}
+ $("tEnc").onclick=()=>{if(luta&&luta.sub!="fim"){const ha=luta.hp[luta.a],hb=luta.hp[luta.b];acaba(ha>=hb?luta.a:luta.b,false)}};
+ function decideTempo(){const ha=luta.hp[luta.a],hb=luta.hp[luta.b];if(ha!=hb){acaba(ha>hb?luta.a:luta.b,false);return}
+  luta.sub="morte";luta.morte=true;grito("MORTE SÚBITA!","quem acertar primeiro vence");manda()}
+ function desenhaHud(){if(!luta)return;$("hNa").textContent=nome(luta.a);$("hNb").textContent=nome(luta.b);$("hHa").style.width=luta.hp[luta.a]+"%";$("hHb").style.width=luta.hp[luta.b]+"%";
+  const A=alunos.get(luta.a),B=alunos.get(luta.b);$("hSa").textContent=A.seq>=2?`🔥 ${A.seq} seguidas`:"";$("hSb").textContent=B.seq>=2?`🔥 ${B.seq} seguidas`:"";
+  $("hRod").textContent=NOMEFASE(rod[rA].length);$("hT").textContent=luta.sub=="morte"?"⚡":Math.ceil(Math.max(0,luta.t))}
+ let gritoT=0;function grito(t,s){$("tGrito").innerHTML=esc(t)+(s?`<small>${s}</small>`:"");$("tGrito").hidden=false;gritoT=1.6}
+ function fim(){fase="fim";const fin=rod[rod.length-1][0];campeao=fin.v;vice=fin.a==fin.v?fin.b:fin.a;const semi=rod.length>1?rod[rod.length-2].map(m=>m.a==m.v?m.b:m.a).filter(Boolean):[];
+  $("tPodT").textContent=`🏆 ${nome(campeao)} é o campeão da Bip Arena!`;
+  $("tTop").innerHTML=`<div class="c"><i>🥇</i><b>${esc(nome(campeao))}</b><small>campeão</small></div><div class="v"><i>🥈</i><b>${esc(nome(vice))}</b><small>vice</small></div>`+(semi.length?`<div class="t"><i>🥉</i><b>${semi.map(x=>esc(nome(x))).join(" e ")}</b><small>semifinal</small></div>`:"");
+  const js=[...alunos.values()].filter(a=>rod[0].some(m=>m.a==a.id||m.b==a.id)),top=[...js].sort((x,y)=>y.acertos-x.acertos)[0],sq=[...js].sort((x,y)=>y.melhor-x.melhor)[0],fo=[...js].sort((x,y)=>y.golpeMax-x.golpeMax)[0],tot=js.reduce((s,a)=>s+a.acertos,0);
+  $("tDest").innerHTML=(top&&top.acertos?`<div><small>⚡ Mais contas certas</small><b>${esc(top.nome)}</b> · ${top.acertos}</div>`:"")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor} seguidas</div>`:"")+(fo&&fo.golpeMax?`<div><small>💥 Golpe mais forte</small><b>${esc(fo.nome)}</b> · ${fo.golpeMax}</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${tot}</b> contas</div>`;
+  $("tPod").hidden=false;$("tChv").hidden=true;$("tHud").hidden=true;$("tBts").hidden=true;
+  const C=alunos.get(campeao);if(C){montaLutadores(C,null);lut[campeao].vence=1}luta=null;manda()}
+ $("tVerCh").onclick=()=>{$("tPod").hidden=true;$("tChv").hidden=false;desenhaChaves();setTimeout(()=>{if(fase=="fim"){$("tChv").hidden=true;$("tPod").hidden=false}},8000)};
+ $("tGo").onclick=()=>{if(jogadores().length<2)return;sorteia();$("tLob").hidden=true;vaiChaves()};
+ $("tDeNovo").onclick=()=>{fase="espera";rod=[];luta=null;$("tPod").hidden=true;$("tLob").hidden=false;limpaLutadores();desenhaLobby();manda()};
+ const sair=async()=>{RT.envia("estado",{fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA})}catch(e){}location.href="professor.html"};
+ $("tSair").onclick=sair;$("tSair2").onclick=sair;
+ /* estado para os celulares */
+ function situacao(id){if(!rod.length)return {st:"espera"};let saiu=null,em=null;
+  for(let r=0;r<rod.length;r++)for(const m of rod[r]){if(m.a!=id&&m.b!=id)continue;if(m.v&&m.v!=id)saiu={r,por:m.v};else em=r}
+  if(!rod[0].some(m=>m.a==id||m.b==id))return {st:"fora_torneio"};
+  if(fase=="fim")return {st:id==campeao?"campeao":id==vice?"vice":"fim",fase:saiu?NOMEFASE(rod[saiu.r].length):""};
+  if(saiu)return {st:"eliminado",fase:NOMEFASE(rod[saiu.r].length),por:nome(saiu.por)};
+  if(luta&&(luta.a==id||luta.b==id))return {st:"lutando"};
+  const px=rod[rA]&&rod[rA][mA];if(fase=="chaves"&&px&&(px.a==id||px.b==id))return {st:"proximo",contra:nome(px.a==id?px.b:px.a)};
+  return {st:"vivo",fase:em!=null?NOMEFASE(rod[em].length):""}}
+ function manda(){const m=rod[rA]&&rod[rA][mA];const e={fase,modo,sub:luta?luta.sub:"",rodada:rod.length&&rod[rA]?NOMEFASE(rod[rA].length):"",
+   luta:luta?{a:{id:luta.a,nome:nome(luta.a),hp:luta.hp[luta.a]},b:{id:luta.b,nome:nome(luta.b),hp:luta.hp[luta.b]},t:Math.ceil(Math.max(0,luta.t))}:null,
+   prox:fase=="chaves"&&m?{a:nome(m.a),b:nome(m.b),cd:Math.ceil(cd)}:null,campeao:campeao?nome(campeao):"",
+   jog:Object.fromEntries([...alunos.values()].map(a=>[a.id,Object.assign(situacao(a.id),{ac:a.acertos,melhor:a.melhor})]))};RT.envia("estado",e)}
+ setInterval(()=>{manda();if(fase=="espera")desenhaLobby()},300);
+
+ /* ================= cena 3D: o ringue ================= */
+ const cv=$("cv"),R3=new THREE.WebGLRenderer({canvas:cv,antialias:true});R3.setPixelRatio(Math.min(2,devicePixelRatio||1));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;R3.outputEncoding=THREE.sRGBEncoding;
+ const cena=new THREE.Scene();cena.background=new THREE.Color(0x10163f);cena.fog=new THREE.Fog(0x10163f,18,46);
+ const cam=new THREE.PerspectiveCamera(42,1,.1,200);
+ const mat=(c,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();return m};
+ cena.add(new THREE.HemisphereLight(0xb8c8ff,0x1a1d3a,.55));
+ const luz=new THREE.SpotLight(0xffffff,1.25,40,.62,.45);luz.position.set(0,13,2);luz.target.position.set(0,0,0);luz.castShadow=true;luz.shadow.mapSize.set(2048,2048);cena.add(luz,luz.target);
+ [[-7,8,6,0xff4d5e],[7,8,6,0x4fb3ff]].forEach(([x,y,z,c])=>{const l=new THREE.SpotLight(c,.6,30,.5,.6);l.position.set(x,y,z);l.target.position.set(0,1,0);cena.add(l,l.target)});
+ const size=()=>{const w=innerWidth,h=innerHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener("resize",size);size();
+ function etiqueta(txt,cor,k=1){const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");g.font='800 40px "Baloo 2",system-ui,sans-serif';const w=Math.min(250,g.measureText(txt).width+28);
+  g.fillStyle="rgba(10,14,40,.82)";g.beginPath();g.roundRect((256-w)/2,6,w,52,26);g.fill();g.fillStyle=cor;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,128,34);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(k*1.6,k*.4,1);s.renderOrder=5;return s}
+ /* ringue: tablado, lona azul, cordas e corners vermelho e azul */
+ const T=.7,LADO=7;{const base=new THREE.Mesh(new THREE.BoxGeometry(LADO+1,T,LADO+1),mat(0x2b2f45));base.position.y=T/2;base.receiveShadow=true;cena.add(base);
+  const lona=new THREE.Mesh(new THREE.BoxGeometry(LADO,.05,LADO),mat(0x2b6cff,{roughness:.85}));lona.position.y=T+.025;lona.receiveShadow=true;cena.add(lona);
+  const centro=new THREE.Mesh(new THREE.CircleGeometry(1.2,40),mat(0xffffff,{roughness:.8,transparent:true,opacity:.25}));centro.rotation.x=-Math.PI/2;centro.position.y=T+.055;cena.add(centro);
+  const h=LADO/2;const cs=[[-h,-h,0xff4d5e],[-h,h,0xff4d5e],[h,-h,0x4fb3ff],[h,h,0x4fb3ff]];
+  cs.forEach(([x,z,c])=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.7,12),mat(c,{metalness:.3}));p.position.set(x,T+.85,z);p.castShadow=true;cena.add(p);
+   const al=new THREE.Mesh(new THREE.BoxGeometry(.3,1.1,.3),mat(c));al.position.set(x,T+.95,z);cena.add(al)});
+  [.45,.85,1.25].forEach((y,i)=>{const cor=[0xffffff,0xff4d5e,0x4fb3ff][i];[[[-h,-h],[h,-h]],[[-h,h],[h,h]],[[-h,-h],[-h,h]],[[h,-h],[h,h]]].forEach(([p,q])=>{
+   const len=Math.hypot(q[0]-p[0],q[1]-p[1]),c2=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,len,6),mat(cor,{roughness:.4}));c2.position.set((p[0]+q[0])/2,T+y,(p[1]+q[1])/2);
+   c2.rotation.z=p[1]==q[1]?Math.PI/2:0;c2.rotation.x=p[0]==q[0]?Math.PI/2:0;cena.add(c2)})});
+  const chao=new THREE.Mesh(new THREE.PlaneGeometry(120,120),mat(0x1a1f4a,{roughness:1}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;cena.add(chao)}
+ /* torcida em volta */
+ const nT=420,torc=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.6,.4),mat(0xffffff),nT),base=[];{const m4=new THREE.Matrix4(),c3=new THREE.Color(),cs=[0xff6f61,0x4fb3ff,0xffd84a,0x55e08a,0xb98cff,0xff9a3c,0xffffff,0x5ef0e0];
+  for(let i=0;i<nT;i++){const fila=i%4,ang=rnd(0,Math.PI*2),r=8+fila*1.3,y=.3+fila*.55;if(Math.sin(ang)>.55&&fila<3){i--;continue}const p=new THREE.Vector3(Math.cos(ang)*r*1.15,y,Math.sin(ang)*r);base.push(p);m4.makeTranslation(p.x,p.y,p.z);torc.setMatrixAt(i,m4);torc.setColorAt(i,c3.set(pick(cs)).convertSRGBToLinear())}
+  torc.instanceColor.needsUpdate=true;cena.add(torc)}
+ /* estrelinhas e "POW!" dos golpes */
+ const eTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#ffe45c";g.beginPath();for(let i=0;i<10;i++){const r=i%2?12:30,a=i*Math.PI/5-Math.PI/2;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}g.fill();return new THREE.CanvasTexture(c)})();
+ const fx=[];for(let i=0;i<90;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:eTex,transparent:true,depthWrite:false}));s.visible=false;cena.add(s);fx.push({s,t:0,v:new THREE.Vector3()})}let iF=0;
+ const estrelas=(p,n)=>{for(let k=0;k<n;k++){const f=fx[iF++%fx.length];f.t=f.t0=rnd(.35,.7);f.s.visible=true;f.s.position.copy(p);f.v.set(rnd(-3,3),rnd(1,4),rnd(-2,2));f.s.scale.setScalar(rnd(.2,.4))}};
+ const pows=[];function pow(p,d){const s=etiqueta(d>=16?`💥 ${d}`:`POW! ${d}`,d>=16?"#ff7a3c":"#ffe45c",d>=16?1.6:1.2);s.position.copy(p);cena.add(s);pows.push({s,t:.9})}
+ /* ---- lutadores: o Bip do aluno com luvas (vermelha ou azul) ---- */
+ const lut={};let tremor=0;
+ function limpaLutadores(){for(const id in lut){cena.remove(lut[id].G);delete lut[id]}}
+ function veste(a,lado){const G=new THREE.Group(),P=BIPV.buildBody();try{BIPV.dress(P,a.look||BIPV.DEFAULT)}catch(e){}P.glow.visible=false;P.g.scale.setScalar(.9);
+  const cor=lado<0?0xff4d5e:0x4fb3ff;P.arms.forEach(ar=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),mat(cor,{roughness:.35}));l.scale.set(1,1,1.15);l.position.set(0,-.68,.02);l.castShadow=true;ar.add(l)});
+  P.g.traverse(o=>{if(o.isMesh)o.castShadow=true});G.add(P.g);const et=etiqueta(a.nome,lado<0?"#ff7a8a":"#8fd0ff",1.15);et.position.y=3.3;G.add(et);
+  G.position.set(lado*1.35,T+.05,0);cena.add(G);return {id:a.id,G,P,lado,x:lado*1.35,atk:0,braco:0,dor:0,ko:0,vence:0,ops:0,humor:"",pisca:rnd(1,3),ph:Math.random()*6,y:0,vy:0,giro:0}}
+ function montaLutadores(A,B){limpaLutadores();lut[A.id]=veste(A,B?-1:0);if(B)lut[B.id]=veste(B,1)}
+ function ataca(id,alvo,d){const F=lut[id],V=lut[alvo];if(!F||!V)return;F.atk=.42;F.braco^=1;F.festa=1;V.dor=.5;V.ops=.6;tremor=Math.min(.35,.08+d*.01);
+  const p=new THREE.Vector3(V.x-V.lado*.25,T+1.9,.3);estrelas(p,d>=16?14:8);pow(new THREE.Vector3(V.x-V.lado*.9,T+1.4,.9),d)}
+ const vira=lado=>lado<0?Math.PI/2-.35:lado>0?-Math.PI/2+.35:0;/* de frente para o outro, um pouco virado para a câmera (o campeão sozinho olha para a câmera) */
+ function anima(F,t,dt){const P=F.P,A=P.arms,L=P.legs;F.atk-=dt;F.dor-=dt;F.ops-=dt;F.pisca-=dt;F.festa=(F.festa||0)-dt;
+  const a=alunos.get(F.id);let humor="normal";
+  if(F.ko)humor="ops";else if(F.vence)humor="festa";else if(F.dor>0||F.ops>0)humor="ops";else if(F.atk>0||F.festa>0)humor="festa";else if(F.pisca<0){humor="pisca";if(F.pisca<-.14)F.pisca=rnd(2,4)}else if(luta&&luta.sub=="ativa"&&a&&(luta.tt||0)-a.ult>4)humor="pensa";
+  if(humor!==F.humor){try{BIPV.setMood(P,humor)}catch(e){}F.humor=humor}
+  const base=F.lado*1.35;
+  if(F.ko){/* nocaute: voa para trás e cai deitado */F.ko+=dt;const k=Math.min(1,F.ko/.7);F.x=base+F.lado*2*k;F.G.position.y=T+.05+Math.sin(k*Math.PI)*1.1;P.g.rotation.set(0,vira(F.lado),0);P.inner.rotation.x=-k*1.45;A.forEach(x=>{x.rotation.x=-2.6;x.rotation.z=0});
+   if(F.ko>.7&&Math.random()<dt*6)estrelas(new THREE.Vector3(F.x,T+.9,0),1)}
+  else if(F.vence){/* vitória: pula com os braços para cima */const w=Math.sin(t*8+F.ph);F.x+=(base-F.x)*Math.min(1,dt*4);F.G.position.y=T+.05+Math.abs(Math.sin(t*6+F.ph))*.45;P.inner.rotation.set(0,0,0);
+   P.g.rotation.y=F.lado<0?.45:F.lado>0?-.45:0;A.forEach((x,i)=>{x.rotation.x=-2.9+w*.2;x.rotation.z=(i?-1:1)*.15});L.forEach(x=>x.rotation.x=0)}
+  else{/* guarda: pula na ponta dos pés; golpe: avança e soca; apanhou: recua e inclina */
+   const av=F.atk>0?Math.sin((1-F.atk/.42)*Math.PI)*.75:0,re=F.dor>0?Math.sin((1-F.dor/.5)*Math.PI)*.45:0;F.x=base-F.lado*av+F.lado*re;F.G.position.y=T+.05+Math.abs(Math.sin(t*5.5+F.ph))*.06;
+   P.g.rotation.y=vira(F.lado);P.inner.rotation.set(-re*.5+av*.2+(F.ops>0&&F.dor<=0?Math.sin(t*30)*.05:0),0,0);
+   A.forEach((x,i)=>{const soca=F.atk>0&&i==F.braco;x.rotation.x=soca?-1.62:-1.15+Math.sin(t*5.5+F.ph+i*2)*.08;x.rotation.z=soca?0:(i?-1:1)*.42});
+   L.forEach((x,i)=>x.rotation.x=(i?1:-1)*.25+Math.sin(t*5.5+F.ph)*.05)}
+  F.G.position.x=F.x;try{BIPV.tick(P,t,dt)}catch(e){}}
+ /* câmera: de lado e um pouco à frente, enquadrando o ringue; treme nos golpes fortes */
+ const alvo=new THREE.Vector3(0,T+1.2,0);
+ function desenha(t,dt){const solo=Object.keys(lut).length==1;const D=solo?6.5:9.8,ang=Math.PI/2+Math.sin(t*.15)*.12;/* câmera do lado +z: o lutador vermelho (x<0) fica à esquerda, como no placar */
+  cam.position.set(Math.cos(ang)*D*.2,T+(solo?2.4:3.1),Math.sin(ang)*D);tremor*=Math.exp(-dt*7);if(tremor>.01)cam.position.add(new THREE.Vector3(rnd(-1,1),rnd(-1,1),0).multiplyScalar(tremor));cam.lookAt(alvo);
+  for(const id in lut)anima(lut[id],t,dt);
+  const m4=new THREE.Matrix4(),pul=fase=="luta"||fase=="fim";for(let i=0;i<base.length;i++){const b=base[i];m4.makeTranslation(b.x,b.y+(pul?Math.max(0,Math.sin(t*(6+i%5)+i))*.2:0),b.z);torc.setMatrixAt(i,m4)}torc.instanceMatrix.needsUpdate=true;
+  for(const f of fx){if(!f.s.visible)continue;f.t-=dt;if(f.t<=0){f.s.visible=false;continue}f.v.y-=6*dt;f.s.position.addScaledVector(f.v,dt);f.s.material.opacity=Math.min(1,f.t*3)}
+  for(let i=pows.length-1;i>=0;i--){const p=pows[i];p.t-=dt;p.s.position.y+=dt*.8;p.s.material.opacity=Math.min(1,p.t*2.5);if(p.t<=0){cena.remove(p.s);pows.splice(i,1)}}
+  R3.render(cena,cam)}
+ /* ---- relógio do torneio ---- */
+ let last=performance.now();function loop(now){requestAnimationFrame(loop);const real=Math.min(.25,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;
+  if(gritoT>0){gritoT-=real;if(gritoT<=0)$("tGrito").hidden=true}
+  if(fase=="chaves"&&!pausa){cd-=real;$("tCd").textContent=`(${Math.max(0,Math.ceil(cd))})`;if(cd<=0)comecaLuta()}else if(fase=="chaves")$("tCd").textContent="";
+  if(fase=="luta"&&luta){luta.tt=(luta.tt||0)+real;
+   if(luta.sub=="contagem"){luta.st-=real;$("tGrito").hidden=false;$("tGrito").innerHTML=luta.st>.6?String(Math.ceil(luta.st-.6)):"LUTA!";if(luta.st<=0){luta.sub="ativa";$("tGrito").hidden=true;luta.tt=0;manda()}}
+   else if(luta.sub=="ativa"){luta.t-=real;if(luta.t<=0){luta.t=0;decideTempo()}}
+   else if(luta.sub=="fim"){luta.st-=real;if(luta.st<=0){luta=null;vaiChaves()}}
+   desenhaHud()}
+  desenha(now/1000,dt)}
+ window.__telao=()=>({alunos,get fase(){return fase},get luta(){return luta},get rod(){return rod},golpe,tropeca,comecaLuta,proxima,set TEMPO(v){TEMPO=v},cam,lut,
+  pula(){/* testes: acaba a contagem da luta na hora */if(luta&&luta.sub=="contagem")luta.st=0;if(fase=="chaves")cd=0}});
+ RT.liga("bip-arena-"+SALA).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
+ desenhaLobby();requestAnimationFrame(loop)}
+
+/* =============================== CONTROLE (celular) =============================== */
+function controle(){$("ctl").hidden=false;
+ let info={};try{info=JSON.parse(localStorage.getItem("bip-aovivo")||"{}")}catch(e){}
+ const pid=(HASH.get("p")||location.hash.match(/p-([^&]+)/)?.[1]||info.pid||"anon");
+ let nome="Bip";try{const ps=JSON.parse(localStorage.getItem("bipsite-profiles")||"[]");const p=ps.find(x=>x.id==pid);if(p)nome=p.name||p.nome||nome}catch(e){}
+ if(Q.get("nome"))nome=Q.get("nome");
+ const ID=(info.token?String(info.token).slice(0,8):"")+pid,SALA=Q.get("sala")||info.sala||"local";
+ let est=null,conta=null,trava=0,niv=0,certas=0,seq=0,lutando=false;
+ const msg=(t,p,vs)=>{$("cMsg").hidden=false;$("cJogo").hidden=true;$("cMT").textContent=t;$("cMP").innerHTML=p||"";$("cVs").hidden=!vs;lutando=false};
+ const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+ $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
+ function nova(){conta=novaConta(est?est.modo:"tabuada",niv);$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
+ function desenhaForca(){const k=Math.min(5,seq);$("cSeq").textContent=(seq>=3?"🔥 ":"🥊 ")+seq;document.querySelectorAll("#cNiv i").forEach((i,j)=>i.classList.toggle("on",j<k));
+  $("cDica").textContent=seq==0?"Cada conta certa = um golpe. Acerte seguido para bater mais forte!":seq<5?`Sequência de ${seq}! Golpe ${["","um pouco mais forte","mais forte","bem mais forte","muito mais forte"][k]}.`:"🔥 Golpe no máximo! Continue acertando!"}
+ $("cOps").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b||performance.now()<trava||!lutando)return;
+  if(+b.dataset.v==conta.r){certas++;seq++;niv=Math.min(3,Math.floor(certas/8));RT.envia("acerto",{id:ID});
+   $("cQ").textContent=`${conta.t} = ${conta.r} ✓`;$("cQ").className="q ok";vibra(25);desenhaForca();$("cFor").classList.remove("puxa");void $("cFor").offsetWidth;$("cFor").classList.add("puxa");
+   trava=performance.now()+300;setTimeout(nova,300)}
+  else{seq=0;RT.envia("erro",{id:ID});desenhaForca();$("cQ").textContent=`${conta.t} = ${conta.r}`;$("cQ").className="q no";$("cCalc").classList.remove("treme");void $("cCalc").offsetWidth;$("cCalc").classList.add("treme");vibra([40,40,40]);
+   document.querySelectorAll("#cOps button").forEach(x=>x.disabled=true);trava=performance.now()+1300;setTimeout(nova,1300)}});
+ const barras=(L,pre)=>{if(!L)return;$(pre+"Na").textContent=L.a.nome;$(pre+"Nb").textContent=L.b.nome;$(pre+"Ha").style.width=L.a.hp+"%";$(pre+"Hb").style.width=L.b.hp+"%"};
+ let eraLuta=false;
+ RT.on("estado",e=>{est=e;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou o torneio.");return}
+  const eu=(e.jog||{})[ID]||{st:"espera"};$("cSt").textContent=e.rodada&&e.fase!="espera"&&e.fase!="fim"?e.rodada:"";
+  if(e.fase=="espera"){seq=0;certas=0;niv=0;msg("Você entrou! 🥊","Espere o professor sortear as chaves do torneio.");return}
+  if(eu.st=="fora_torneio"){msg("Torneio em andamento","Você entrou depois do sorteio das chaves. Assista no telão: no próximo torneio você luta!",!!e.luta);barras(e.luta,"v");return}
+  if(e.fase=="fim"){const t=eu.st=="campeao"?"🏆 Você é o campeão!":eu.st=="vice"?"🥈 Vice-campeão!":"Fim do torneio";
+   msg(t,(e.campeao&&eu.st!="campeao"?`Campeão: <b>${esc(e.campeao)}</b>. `:"")+`Você acertou <b>${eu.ac||0}</b> contas (melhor sequência: ${eu.melhor||0}).`);return}
+  if(eu.st=="eliminado"){msg("Você foi eliminado",`Você saiu na fase <b>${esc((eu.fase||"").toLowerCase())}</b>, contra ${esc(eu.por||"")}. Agora é torcer: assista às lutas no telão!`,!!e.luta);barras(e.luta,"v");return}
+  if(e.fase=="chaves"){if(eu.st=="proximo")msg("⚔️ Você luta agora!",`Contra <b>${esc(eu.contra)}</b>. Prepare-se: cada conta certa é um golpe!`);
+   else msg("Você está no torneio! 💪",`Fase: <b>${esc((eu.fase||e.rodada||"").toLowerCase())}</b>. Próxima luta: ${e.prox?esc(e.prox.a)+" × "+esc(e.prox.b):"—"}. Espere a sua vez.`);return}
+  if(e.fase=="luta"&&e.luta){if(eu.st!="lutando"){msg("Luta no ringue! 👀","Assista no telão e espere a sua vez.",true);barras(e.luta,"v");eraLuta=false;return}
+   const sou=e.luta.a.id==ID,mine=sou?e.luta.a:e.luta.b,ele=sou?e.luta.b:e.luta.a;
+   $("wNa").textContent="Você";$("wNb").textContent=ele.nome;$("wHa").style.width=mine.hp+"%";$("wHb").style.width=ele.hp+"%";$("wT").textContent=e.sub=="morte"?"⚡":e.luta.t;
+   if(e.sub=="contagem"){msg("Prepare-se!",`Você × <b>${esc(ele.nome)}</b>. A luta já vai começar!`);eraLuta=false;return}
+   if(e.sub=="fim"){msg(mine.hp>ele.hp||ele.hp==0?"🏆 Você venceu a luta!":"Não foi desta vez",mine.hp>ele.hp||ele.hp==0?"Você passou para a próxima fase!":"Você lutou bem! Agora é torcer pelos colegas.");eraLuta=false;return}
+   $("cMsg").hidden=true;$("cJogo").hidden=false;lutando=true;if(!eraLuta){seq=0;nova();desenhaForca()}eraLuta=true;return}
+  msg("Bip Arena","Olhe o telão.")});
+ msg("Conectando…","Ligando o seu celular ao telão.");
+ RT.liga("bip-arena-"+SALA).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
+  msg("Procurando o telão…","Se demorar, confira se o professor está com o torneio aberto.");
+  let look=null;try{look=BIPV.loja(pid).look}catch(e){}
+  const oi=()=>RT.envia("oi",{id:ID,nome,look});oi();setInterval(oi,2000)});
+ addEventListener("pagehide",()=>RT.envia("tchau",{id:ID}));
+ window.__ctl=()=>({ID,get conta(){return conta},get est(){return est},get seq(){return seq},get lutando(){return lutando}})}
+}
+</script>

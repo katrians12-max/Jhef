@@ -42,7 +42,7 @@ async def main():
         A=[aluno(tid,'Ana','#e0408f'),aluno(tid,'Davi','#2f9bff'),aluno(tid,'Lia','#2fd47a')];X=aluno(outra,'Fora','#999999')
         # professor cria a sala
         await PR.click('#bAoVivo');await PR.wait_for_selector('#aoTel:not([hidden])')
-        check('telão do desafio: 8 jogos + Maratona + Correnteza + 100 metros',await PR.evaluate("document.querySelectorAll('[data-aoj]').length")==11)
+        check('telão do desafio: 8 jogos + Maratona + Correnteza + 100 metros + Arena',await PR.evaluate("document.querySelectorAll('[data-aoj]').length")==12)
         await PR.screenshot(path=OUT+'ao-escolha.png')
         await PR.click('[data-aoj="0"]');await PR.click('#aoCria');await PR.wait_for_selector('.codigo')
         cod=(await PR.inner_text('.codigo')).strip();check('sala criada com código de 4 números',len(cod)==4 and cod.isdigit(),cod)
