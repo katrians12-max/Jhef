@@ -64,6 +64,18 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
 
+## Bip 100 metros (corrida individual)
+
+- Banco: `fonte/banco/011_corrida.sql` (libera o jogo `corrida` na sala do Desafio ao vivo; opções tabuada, somasub, misto).
+- Professor: **⚡ Desafio ao vivo** → **🏃 Bip 100 metros** → abre `corrida.html#telao&sala=…&cod=…` (a pista no telão). Este computador simula a corrida.
+- Aluno: **⚡ Desafio ao vivo** → código → o celular mostra só as contas (`corrida.html#p-…&ao`).
+- Cada aluno é um Bip (visual da loja) na sua raia. Conta certa = impulso de 1,15 m/s × (1 + 0,12 por acerto seguido, até 5). O atrito tira velocidade aos poucos, então quem para de acertar desacelera. Errar zera a sequência e trava as respostas 1,3 s.
+- Pista de atletismo 3D: raias numeradas com blocos de largada, marcas de 10 em 10 m, chegada quadriculada com pórtico e relógio, arquibancada com torcida. Câmera de transmissão com zoom automático (mostra todos; se o último ficar longe demais, fica com o grupo da frente). Placar dos 8 primeiros e botão **🏁 Encerrar corrida**.
+- Fim: quando todos chegam ou 60 s depois do primeiro (ou pelo botão). Pódio com 🥇🥈🥉, classificação com tempos e contas certas, e destaques (mais contas, maior sequência, total da turma).
+- Quem entra com a corrida andando ganha uma raia nova e larga do zero.
+- Tempo real: canal `bip-corrida-<id da sala>`, eventos `oi`, `acerto`, `erro`, `estado`, `tchau`.
+- Teste: `python3 ferramentas/teste/corrida.py` (telão + 7 celulares com `?local`; 18 verificações).
+
 ## Bip Correnteza (corrida de canoas em equipe)
 
 - Banco: `fonte/banco/010_correnteza.sql` (já aplicado; libera o jogo `correnteza` na sala do Desafio ao vivo).
