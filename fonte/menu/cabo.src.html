@@ -143,6 +143,8 @@ const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EVENTOS=["oi","acerto","erro","estado","tchau"];
+const JOGO="cabo";
+/*OLIMP*/
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -190,7 +192,7 @@ function telao(){$("telao").hidden=false;
  function lobby(){const vs=[...alunos.values()].filter(a=>vivo(a)&&a.time!=null);$("tNin").hidden=vs.length>0;$("tGo").disabled=time(0).filter(vivo).length<1||time(1).filter(vivo).length<1;
   $("tTimes").innerHTML=TIMES.map((T,i)=>`<div class="time" style="--c:${T.c}"><h3>Time ${T.n} (${time(i).filter(vivo).length})</h3><ul>${time(i).filter(vivo).map(a=>`<li>${esc(a.nome)}</li>`).join("")}</ul></div>`).join("");posiciona()}
  const soma=t=>time(t).reduce((s,a)=>s+a.acertos,0);
- function manda(){RT.envia("estado",{fase,modo,cont:fase=="contagem"?Math.ceil(contT):0,X:+X.toFixed(2),WIN,t:Math.ceil(Math.max(0,tRest)),venc:vencedor,
+ function manda(){RT.envia("estado",{jogo:JOGO,fase,modo,cont:fase=="contagem"?Math.ceil(contT):0,X:+X.toFixed(2),WIN,t:Math.ceil(Math.max(0,tRest)),venc:vencedor,
    jog:Object.fromEntries([...alunos.values()].filter(a=>a.time!=null).map(a=>[a.id,{time:a.time,ac:a.acertos,melhor:a.melhor}])),tot:[soma(0),soma(1)],n:[time(0).length,time(1).length]})}
  setInterval(()=>{manda();if(fase=="espera"){equilibra();lobby()}},250);
 
@@ -248,6 +250,7 @@ function telao(){$("telao").hidden=false;
   const todos=[...alunos.values()].filter(a=>a.time!=null&&(vivo(a)||a.acertos)),top=t=>[...time(t)].sort((x,y)=>y.acertos-x.acertos)[0],sq=[...todos].sort((x,y)=>y.melhor-x.melhor)[0];
   $("tDest").innerHTML=[0,1].map(t=>{const a=top(t);return a&&a.acertos?`<div><small>💪 Mais puxões do Time ${TIMES[t].n}</small><b>${esc(a.nome)}</b> · ${a.acertos}</div>`:""}).join("")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor} seguidas</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${soma(0)+soma(1)}</b> contas</div>`;
   $("tPodTimes").innerHTML=TIMES.map((T,i)=>`<div class="time" style="--c:${T.c}"><h3>Time ${T.n}: ${soma(i)} acertos</h3><ul>${[...time(i)].sort((x,y)=>y.acertos-x.acertos).map(a=>`<li>${esc(a.nome)} ${a.acertos}✓</li>`).join("")}</ul></div>`).join("");
+  OLIMP.registra(SALA,todos.map(a=>({id:a.id,nome:a.nome,pts:a.acertos+(v==null?5:a.time==v?10:3),m:v!=null&&a.time==v?"o":null})));OLIMP.botoes($("tPod").querySelector(".acts"),RT,SALA,COD,modo);
   setTimeout(()=>{if(fase=="fim")$("tPod").hidden=false},2200);manda()}
  $("tGo").onclick=comeca;$("tFim").onclick=()=>termina(Math.abs(X)<.2?null:X<0?0:1);
  $("tDeNovo").onclick=()=>{fase="espera";$("tPod").hidden=true;equilibra();comeca()};
@@ -261,7 +264,8 @@ function telao(){$("telao").hidden=false;
   if(fase=="jogo"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="jogo";i++)passo(real/n)}
   if(fase!="espera")placar();desenha(now/1000,dt,real)}
  window.__telao=()=>({alunos,get fase(){return fase},get X(){return X},set X(v){X=v},get V(){return V},set V(v){V=v},puxa,erra,passo,comeca,termina,time,set TEMPO(v){TEMPO=v},cam,get vencedor(){return vencedor}});
- RT.liga("bip-cabo-"+SALA).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
+ OLIMP.selo($("tLob").querySelector(".card"),SALA,JOGO);
+ RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
  lobby();requestAnimationFrame(loop)}
 
 /* =============================== CONTROLE (celular) =============================== */
@@ -284,7 +288,7 @@ function controle(){$("ctl").hidden=false;
   else{seq=0;RT.envia("erro",{id:ID});desenhaF();$("cQ").textContent=`${conta.t} = ${conta.r}`;$("cQ").className="q no";$("cCalc").classList.remove("treme");void $("cCalc").offsetWidth;$("cCalc").classList.add("treme");vibra([40,40,40]);
    document.querySelectorAll("#cOps button").forEach(x=>x.disabled=true);trava=performance.now()+1300;setTimeout(nova,1300)}});
  let ult="";
- RT.on("estado",e=>{est=e;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou o jogo.");return}
+ RT.on("estado",e=>{if(OLIMP.troca(e,JOGO,pid))return;est=e;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou o jogo.");return}
   const eu=(e.jog||{})[ID],T=eu?TIMES[eu.time]:null;document.getElementById("ctl").style.setProperty("--c",T?T.c:"#ffd84a");$("cTm").textContent=T?`Time ${T.n}`:"Cabo de Guerra";
   /* o lenço no medidor: o meu time fica sempre puxando para a esquerda? não: vermelho à esquerda e azul à direita, igual ao telão */
   $("cMk").style.left=(50+cl(e.X/e.WIN,-1.15,1.15)*38)+"%";
@@ -296,7 +300,7 @@ function controle(){$("ctl").hidden=false;
   else if(e.fase=="fim"){msg(e.venc==null?"Empate! 🤝":e.venc==eu.time?"🏆 Seu time venceu!":"Não foi desta vez",`Você deu <b>${eu.ac}</b> puxões (melhor sequência: ${eu.melhor}). O time ${TIMES[0].n} acertou ${e.tot[0]} e o ${TIMES[1].n}, ${e.tot[1]}.`)}
   ult=e.fase});
  msg("Conectando…","Ligando o seu celular ao telão.");
- RT.liga("bip-cabo-"+SALA).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
+ RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
   msg("Procurando o telão…","Se demorar, confira se o professor está com o jogo aberto.");
   let look=null;try{look=BIPV.loja(pid).look}catch(e){}const oi=()=>RT.envia("oi",{id:ID,nome,look});oi();setInterval(oi,2000)});
  addEventListener("pagehide",()=>RT.envia("tchau",{id:ID}));

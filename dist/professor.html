@@ -183,6 +183,15 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
 .aoc .jg span{font-weight:700;opacity:.85}.aoc .jg b{font-family:var(--display);font-size:1.3rem;line-height:1.15}
 .aoc .jg[aria-pressed=true]{border-color:#ffd24a;background:rgba(255,210,74,.16)}
 .aoc .jg.mara{grid-column:1/-1;background:linear-gradient(90deg,rgba(255,79,216,.18),rgba(255,140,40,.18))}
+.aoc .jogos.tv{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.aoc .jg.tvj{position:relative;min-height:120px;justify-content:flex-end;background:linear-gradient(135deg,var(--g1),var(--g2));border-color:rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.aoc .jg.tvj .ico{font-size:2.3rem;line-height:1;opacity:1}.aoc .jg.tvj small{font-weight:600;opacity:.95;font-size:.95rem}
+.aoc .jg.tvj em{position:absolute;top:10px;right:10px;font-style:normal;font-weight:800;font-size:.72rem;letter-spacing:.06em;background:#ffd24a;color:#3a2600;border-radius:999px;padding:2px 8px}
+.aoc .jg.tvj[aria-pressed=true]{border-color:#fff;outline:3px solid #ffd24a;outline-offset:2px;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.aoc .jg.olimp{grid-column:1/-1;min-height:100px}.aoc .jg.olimp b{font-size:1.6rem}
+.tvban{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:4px 0 14px;padding:14px 18px;border-radius:18px;border:0;color:#fff;cursor:pointer;background:linear-gradient(100deg,#ff7a3c,#ff4d8d 45%,#6b5bff);box-shadow:0 6px 18px rgba(107,91,255,.3);font:inherit}
+.tvban .tvi{font-size:2.2rem}.tvban b{display:block;font-family:var(--display);font-size:1.35rem}.tvban small{display:block;opacity:.95}.tvban i{margin-left:auto;font-style:normal;font-weight:800;background:rgba(255,255,255,.22);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.tvban:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
 .aoc .btn.go{background:linear-gradient(180deg,#ffe45c,#f5b70f);color:#3a2600;border:none;font-size:1.3rem;padding:12px 28px}
 .aoc .btn.go:disabled{opacity:.45}
 .aoc .entra{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
@@ -293,6 +302,7 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
   </div>
   <div class="aula" id="aula"></div>
   <div class="aula foco" id="foco"></div>
+  <button class="tvban" id="bTvBan"><span class="tvi" aria-hidden="true">📺</span><span><b>Jogos ao vivo na TV</b><small>🏅 Olimpíada · 🏃 100 metros · 🪢 Cabo de Guerra · 🚣 Correnteza · 🏰 Fortaleza · 🥊 Arena: a turma toda joga junta, cada um no seu celular</small></span><i>Abrir →</i></button>
   <div class="stats" id="stats"></div>
   <div class="tabbar">
    <div role="tablist" aria-label="O que ver da turma" class="acts" style="gap:4px">
@@ -1036,7 +1046,10 @@ const AO_JOGOS=[{j:"runner",o:"tabuada",n:"Bip Runner",s:"Tabuada",ic:"🏃"},{j
  {j:"corrida",o:"tabuada",n:"🏃 Bip 100 metros",s:"Corrida individual: cada acerto é um impulso (telão)",ic:"",bote:true},
  {j:"arena",o:"tabuada",n:"🥊 Bip Arena",s:"Torneio de luta em chaves, uma luta por vez (telão)",ic:"",bote:true},
  {j:"cabo",o:"tabuada",n:"🪢 Bip Cabo de Guerra",s:"A sala em dois times puxando a corda (telão)",ic:"",bote:true},
- {j:"fortaleza",o:"tabuada",n:"🏰 Bip Fortaleza",s:"A turma toda defende a muralha dos monstros (telão)",ic:"",bote:true}];
+ {j:"fortaleza",o:"tabuada",n:"🏰 Bip Fortaleza",s:"A turma toda defende a muralha dos monstros (telão)",ic:"",bote:true},
+ {j:"olimpiada",o:"tabuada",n:"🏅 Bip Olimpíada",s:"As provas da TV em sequência, com quadro de medalhas",ic:"",bote:true,olimp:true}];
+/* cartões dos jogos de telão: ícone, frase curta e cores */
+const AO_TV={olimpiada:["🏅","Várias provas seguidas e quadro de medalhas no fim","#ffb02e","#ff5f8f"],corrida:["🏃","Corrida de 100 m: cada acerto é um impulso","#ff8a5c","#d4573f"],cabo:["🪢","Dois times puxando a corda","#ff5a64","#4f7dff"],correnteza:["🚣","Canoas em equipe descendo o rio","#3fb6ff","#2a7bd8"],fortaleza:["🏰","A turma toda contra ondas de monstros","#8c6bff","#4a3db0"],arena:["🥊","Torneio de luta em chaves, uma por vez","#ff4d6d","#7a2bb5"]};
 const AO_NOME={runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space"},AO_IC={runner:"🏃",snake:"🐍",defesa:"🛡️",bomber:"💣",space:"🚀"};
 let AO=null,aoSel=0,aoTimer=0,aoTick=0,aoOff=0,aoDesenhado="",aoErro="";
 const aoJogo=s=>AO_JOGOS.find(x=>x.j==s.jogo&&x.o==(s.opcao||""))||AO_JOGOS[0];
@@ -1065,10 +1078,13 @@ function aoGeral(){return [...(AO.jogadores||[])].sort((a,b)=>a.posg-b.posg).map
 /* desenha a moldura quando o estado muda; nas outras vezes só troca as partes que mudam (sem piscar) */
 function aoDraw(){const st=AO?AO.estado:"escolha",tel=$("aoTel");
  if(st!=aoDesenhado){aoDesenhado=st;clearInterval(aoTick);
-  if(st=="escolha")tel.innerHTML=`<div class="in aoc"><div class="th"><h2 id="aoTitle">⚡ Desafio ao vivo<small>${esc(turma.nome)} · todos jogam a mesma partida, ao mesmo tempo, até o último cair</small></h2><button class="btn" id="aoX">✕ Fechar</button></div>
-   <p class="aoq">Escolha o jogo:</p><div class="jogos" role="group" aria-label="Jogo do desafio">${AO_JOGOS.map((g,i)=>`<button class="jg${g.mara?" mara":""}" data-aoj="${i}" aria-pressed="${i==aoSel}"><span>${g.ic} ${g.n}</span><b>${g.s}</b></button>`).join("")}</div>
+  if(st=="escolha")tel.innerHTML=`<div class="in aoc"><div class="th"><h2 id="aoTitle">⚡ Desafio ao vivo<small>${esc(turma.nome)} · escolha o jogo e crie a sala; os alunos entram com o código</small></h2><button class="btn" id="aoX">✕ Fechar</button></div>
+   <p class="aoq">📺 <b>Na TV, todos juntos</b> · o telão mostra o jogo e cada aluno joga pelo celular</p>
+   <div class="jogos tv" role="group" aria-label="Jogos de telão">${AO_JOGOS.map((g,i)=>[g,i]).filter(([g])=>g.bote).sort((a,b)=>(b[0].olimp?1:0)-(a[0].olimp?1:0)).map(([g,i])=>{const t=AO_TV[g.j]||["📺",g.s,"#555","#333"];return `<button class="jg tvj${g.olimp?" olimp":""}" style="--g1:${t[2]};--g2:${t[3]}" data-aoj="${i}" aria-pressed="${i==aoSel}"><span class="ico" aria-hidden="true">${t[0]}</span><b>${esc(g.n.replace(/^\S+\s/,""))}</b><small>${esc(t[1])}</small><em>NOVO</em></button>`}).join("")}</div>
+   <p class="aoq">📱 <b>Cada um no seu celular</b> · todos na mesma partida, com ranking ao vivo</p>
+   <div class="jogos" role="group" aria-label="Jogos no celular">${AO_JOGOS.map((g,i)=>[g,i]).filter(([g])=>!g.bote).map(([g,i])=>`<button class="jg${g.mara?" mara":""}" data-aoj="${i}" aria-pressed="${i==aoSel}"><span>${g.ic} ${g.n}</span><b>${g.s}</b></button>`).join("")}</div>
    <p class="aoerr" id="aoErr"></p><div class="acts"><button class="btn main go" id="aoCria">Criar sala</button></div>
-   <p class="hint" style="color:#cfd8ff">Só os alunos desta turma conseguem entrar. Ninguém gasta energia, e não dá para pausar. Um jogo dura até o último cair ou 10 minutos (no Runner e no Snake, aos 8 minutos vem a <b>morte súbita</b>: 1 vida e mais rápido).<br><b>Maratona:</b> Runner → Snake → Defesa → Bomber → Space, até 3 minutos cada. Em cada jogo, o 1º lugar ganha tantos pontos quantos alunos na sala, e o último ganha 1. Vence quem somar mais.<br><b>Bip Correnteza:</b> abre o telão com o rio; cada aluno vira um Bip com o seu remo na canoa da equipe (até 4 por canoa). No celular, cada conta certa faz o Bip remar, e acertando seguido o remo fica mais rápido: ganha a equipe mais ágil nas contas.<br><b>Bip 100 metros:</b> abre o telão com a pista de atletismo; cada aluno corre na sua raia. Cada conta certa dá um impulso no Bip (mais forte com sequência), e ele perde velocidade se o aluno parar de acertar.<br><b>Bip Arena:</b> sorteia as chaves e faz uma luta por vez no ringue do telão. Na luta, cada conta certa é um golpe (mais forte com sequência); vence quem nocautear ou tiver mais energia no fim do tempo. Quem perde sai e assiste, até a final.<br><b>Bip Cabo de Guerra:</b> a sala vira dois times, um de cada lado da corda; cada conta certa é um puxão (dividido pelo tamanho do time, para ser justo). Vence quem puxar o lenço até a sua linha ou estiver ganhando no fim do tempo.<br><b>Bip Fortaleza:</b> a turma toda na muralha contra 5 ondas de monstros (a última com chefão); cada conta certa é um tiro de laser, mais forte com sequência. Todos ganham ou perdem juntos.</p></div>`;
+   <p class="hint" style="color:#cfd8ff">Só os alunos desta turma conseguem entrar. Ninguém gasta energia, e não dá para pausar. Um jogo dura até o último cair ou 10 minutos (no Runner e no Snake, aos 8 minutos vem a <b>morte súbita</b>: 1 vida e mais rápido).<br><b>Maratona:</b> Runner → Snake → Defesa → Bomber → Space, até 3 minutos cada. Em cada jogo, o 1º lugar ganha tantos pontos quantos alunos na sala, e o último ganha 1. Vence quem somar mais.<br><b>Bip Correnteza:</b> abre o telão com o rio; cada aluno vira um Bip com o seu remo na canoa da equipe (até 4 por canoa). No celular, cada conta certa faz o Bip remar, e acertando seguido o remo fica mais rápido: ganha a equipe mais ágil nas contas.<br><b>Bip 100 metros:</b> abre o telão com a pista de atletismo; cada aluno corre na sua raia. Cada conta certa dá um impulso no Bip (mais forte com sequência), e ele perde velocidade se o aluno parar de acertar.<br><b>Bip Arena:</b> sorteia as chaves e faz uma luta por vez no ringue do telão. Na luta, cada conta certa é um golpe (mais forte com sequência); vence quem nocautear ou tiver mais energia no fim do tempo. Quem perde sai e assiste, até a final.<br><b>Bip Cabo de Guerra:</b> a sala vira dois times, um de cada lado da corda; cada conta certa é um puxão (dividido pelo tamanho do time, para ser justo). Vence quem puxar o lenço até a sua linha ou estiver ganhando no fim do tempo.<br><b>Bip Fortaleza:</b> a turma toda na muralha contra 5 ondas de monstros (a última com chefão); cada conta certa é um tiro de laser, mais forte com sequência. Todos ganham ou perdem juntos.<br><b>Bip Olimpíada:</b> você escolhe as provas da TV (100 metros, Cabo de Guerra, Correnteza, Fortaleza e, se quiser, Arena) e elas acontecem em sequência; os celulares trocam de prova sozinhos. Cada conta certa vale 1 ponto, mais o bônus da colocação, e no fim aparece o quadro de medalhas.</p></div>`;
   else if(st=="espera")tel.innerHTML=`<div class="in aoc"><div class="th"><h2 id="aoTitle">${aoMara()?"🏁 Maratona":esc(aoTitulo())}<small>${esc(turma.nome)}${aoMara()?" · "+AO.etapas.map(e=>AO_IC[e.split(":")[0]]+" "+AO_NOME[e.split(":")[0]]).join(" → "):""}</small></h2><button class="btn" id="aoCanc">Cancelar</button></div>
    <div class="entra"><div><p class="aoq">No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p><div class="codigo" aria-label="Código da sala">${esc(AO.codigo)}</div></div>
    <div class="acts"><span class="aoN" id="aoN"></span><button class="btn main go" id="aoGo">▶ Começar</button></div></div>
@@ -1102,7 +1118,7 @@ function aoRelogio(){if(!AO||AO.estado!="jogando")return;const t=aoT(),cd=$("aoC
  const s=Math.max(0,Math.floor(t)),lim=AO.limite||600,resta=Math.max(0,Math.ceil(lim-t));
  $("aoTempo").hidden=t<0;$("aoTempo").textContent=aoMara()?`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} · faltam ${Math.floor(resta/60)}:${String(resta%60).padStart(2,"0")}`:`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
  $("aoMorte").hidden=!(t>=lim*.8&&(AO.jogo=="runner"||AO.jogo=="snake"))}
-$("bAoVivo").onclick=aoAbrir;
+$("bAoVivo").onclick=aoAbrir;$("bTvBan").onclick=()=>{aoSel=AO_JOGOS.findIndex(g=>g.olimp);aoAbrir()};
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("aoTel").hidden&&(!AO||AO.estado!="jogando"))aoFechar()});
 
 

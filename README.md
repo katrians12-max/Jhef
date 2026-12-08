@@ -64,6 +64,15 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
 
+## Bip Olimpíada (provas de telão em sequência)
+
+- Banco: `fonte/banco/014_olimpiada.sql` (libera o jogo `olimpiada`).
+- Professor: na página da turma, a faixa **📺 Jogos ao vivo na TV** (ou **⚡ Desafio ao vivo**) abre o menu com a seção **Na TV, todos juntos**; o cartão **🏅 Bip Olimpíada** abre `olimpiada.html#telao&…`, onde se escolhem as provas (100 metros, Cabo de Guerra, Correnteza, Fortaleza e, opcional, Arena), o tipo de conta, e aparece o tempo estimado.
+- Cada prova abre com `&olimp`: todas usam o mesmo canal `bip-olimp-<sala>`, e todo `estado` do telão leva `jogo`; o celular que recebe um `jogo` diferente do seu abre a página dessa prova (`fonte/comum/olimpiada.js`, inserido pelo build no lugar de `/*OLIMP*/`).
+- Pontos por prova = contas certas + bônus: 100 metros 15/10/6 (+3 para quem completa), Correnteza 10/6/3 para a canoa, Arena 15/10/6, Cabo de Guerra 10 para o time vencedor (3 para o outro; empate 5), Fortaleza 10 para todos se a base resistir (+5 para quem derrubou mais monstros). Medalhas: pódio das provas individuais, canoa e time vencedores.
+- No fim de cada prova, o botão **▶ Próxima prova** troca o "jogar de novo"; depois da última, o **quadro de medalhas** (`olimpiada.html#…&final`) mostra os pontos por prova, as medalhas e o campeão. O placar fica no navegador do telão (`localStorage` `bip-olimp-<sala>`).
+- Teste: `python3 ferramentas/teste/olimpiada.py` (4 celulares, 100 metros + Cabo de Guerra + quadro; 15 verificações).
+
 ## Bip Cabo de Guerra (dois times)
 
 - Banco: `fonte/banco/013_cabo_fortaleza.sql` (libera `cabo` e `fortaleza`).

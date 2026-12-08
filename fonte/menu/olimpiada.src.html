@@ -1,0 +1,196 @@
+<title>Bip Olimpíada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Bip Olimpíada: as provas do telão em sequência (100 metros, Cabo de Guerra, Correnteza, Fortaleza e, se quiser, Arena).
+   #telao             = o professor escolhe as provas e começa; cada prova abre com "&olimp" e no fim leva para a próxima
+   #telao&…&final     = quadro de medalhas (pontos guardados no navegador do telão)
+   #p-…&ao            = o celular do aluno espera aqui e segue o telão para cada prova (canal "bip-olimp-<sala>") */
+:root{color-scheme:dark;--bg:#0b1030;--ink:#f3f6ff;--muted:#b9c3ea;--glass:rgba(10,14,40,.82);--line:rgba(255,255,255,.18);--bip:#f2c230;--ok:#55ffad;--no:#ff5a64;--pista:#d4573f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:700}
+.btn.go{border:0;background:linear-gradient(180deg,#ffe45c,#f5b70f);color:#3a2600;font:800 1.2rem "Baloo 2",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- ================= TELÃO ================= -->
+<style>
+#telao canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.tt{position:fixed;top:12px;left:16px;right:16px;display:flex;gap:10px;align-items:center;pointer-events:none}
+.pl{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;display:flex;gap:8px;align-items:baseline;pointer-events:auto}
+.pl b{font:800 1.4rem/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
+.pl small{color:var(--muted)}
+.pl.bt{padding:6px 14px;min-height:40px}
+.esp{flex:1}
+.lob{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(7,10,30,.72);backdrop-filter:blur(3px);overflow:auto}
+.lob .card{width:min(1100px,100%);background:rgba(11,16,48,.96);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:16px}
+.lob h1{font-size:clamp(2rem,4vw,3rem)}
+.brandrow{display:flex;align-items:center;gap:10px;color:#fff}.brandrow svg{width:140px;height:auto}.lob h1 span{color:#ff8a5c}
+.lob p{margin:0;color:var(--muted)}
+.cod{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cod .num{font:800 clamp(3rem,9vw,5.5rem)/1 "Baloo 2",sans-serif;letter-spacing:.12em;color:var(--bip);background:rgba(242,194,48,.1);border:2px solid var(--bip);border-radius:20px;padding:6px 22px}
+.raias{display:flex;flex-wrap:wrap;gap:8px}
+.raias span{display:flex;gap:6px;align-items:center;border:2px solid var(--c);border-radius:999px;padding:4px 12px 4px 4px;font-weight:700}
+.raias b{display:grid;place-items:center;min-width:1.8em;height:1.8em;border-radius:50%;background:var(--c);color:#0b1030;font:800 1rem/1 "Baloo 2",sans-serif}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opc{display:flex;gap:6px;flex-wrap:wrap}.opc button{min-height:42px;border-radius:12px;padding:6px 14px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700}
+.opc button[aria-pressed=true]{border-color:var(--bip);background:rgba(242,194,48,.2)}
+.aviso{color:#ffb4ba!important}
+.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,72vw);display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:10px 16px}
+.trilho{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}.trilho i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #0b1030}
+.rank{position:fixed;top:64px;right:16px;width:min(270px,30vw);display:grid;gap:5px;pointer-events:none}
+.rank div{display:grid;grid-template-columns:2.1em 1fr auto;gap:8px;align-items:center;background:var(--glass);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:4px 10px;font-weight:700}
+.rank b{font:800 1.2rem/1 "Baloo 2",sans-serif;color:var(--c)}.rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank small{color:var(--muted);font-variant-numeric:tabular-nums}
+.rank p{margin:0;text-align:right;color:var(--muted);font-weight:700;font-size:.9rem}
+.cont{position:fixed;inset:0;display:grid;place-items:center;font:800 min(30vw,30vh)/1 "Baloo 2",sans-serif;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.35);pointer-events:none}
+.pod{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(7,10,30,.75);backdrop-filter:blur(3px);overflow:auto}
+.pod .card{width:min(900px,100%);max-height:calc(100vh - 40px);overflow:auto;background:rgba(11,16,48,.96);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:14px}
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.top3 div{border:2px solid var(--c);border-radius:16px;padding:10px;text-align:center;background:rgba(255,255,255,.05)}
+.top3 div:nth-child(1){order:2;padding-top:22px}.top3 div:nth-child(2){order:1}.top3 div:nth-child(3){order:3}
+.top3 i{font-style:normal;font-size:2.2rem;display:block}.top3 b{font:800 1.4rem/1.1 "Baloo 2",sans-serif;display:block;overflow:hidden;text-overflow:ellipsis}.top3 small{color:var(--muted)}
+.pod ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.pod li{display:grid;grid-template-columns:2.4em 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:5px 10px}
+.pod li b{font:800 1.1rem/1 "Baloo 2",sans-serif}.pod li small{color:var(--muted);font-variant-numeric:tabular-nums}
+.dest{display:flex;gap:10px;flex-wrap:wrap}.dest div{flex:1 1 200px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(255,255,255,.05)}.dest small{display:block;color:var(--muted)}
+</style>
+<!-- ================= CONTROLE (celular do aluno) ================= -->
+<style>
+#ctl{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;padding:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));gap:10px;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--c,#ff8a5c) 30%,#0b1030),#0b1030 70%)}
+.ch{display:flex;gap:8px;align-items:center}
+.ch .tm{font:800 1.3rem/1 "Baloo 2",sans-serif;color:var(--c,#fff)}
+.ch .st{margin-left:auto;color:var(--muted);font-weight:700;font-size:.95rem;text-align:right}
+.sair{min-height:40px;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700}
+.cm{display:grid;align-content:center;gap:14px;max-width:520px;width:100%;margin:0 auto}
+.msgc{text-align:center;display:grid;gap:10px;justify-items:center}
+.msgc h2{font-size:clamp(1.8rem,8vw,2.4rem)}.msgc p{margin:0;color:var(--muted)}
+.calc{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:12px}
+.calc .q{font:800 clamp(2.6rem,14vw,3.6rem)/1 "Baloo 2",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.calc .q.ok{color:var(--ok)}.calc .q.no{color:var(--no)}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ops button{min-height:76px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.08);font:800 2.1rem/1 "Baloo 2",sans-serif;touch-action:manipulation}
+.ops button:disabled{opacity:.45}
+.vel{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+.vel .fogo{grid-row:span 2;font:800 2.2rem/1 "Baloo 2",sans-serif;min-width:2.6em;text-align:center}
+.niv{display:flex;gap:6px}.niv i{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid var(--line)}
+.niv i.on{background:linear-gradient(90deg,#ffd84a,#ff7a1a);box-shadow:0 0 10px #ff9a3c}
+.vel small{color:var(--muted);font-weight:700}
+.vel.puxa{animation:puxa .3s ease}@keyframes puxa{40%{transform:scale(1.04)}}
+.treme{animation:treme .3s}@keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ico{width:120px;height:100px}
+</style>
+<style>
+#telao{position:fixed;inset:0;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#2a2470,#0b1030 70%)}
+.olw{min-height:100%;display:grid;place-items:center;padding:24px}
+.olw .card{width:min(1100px,100%)}
+.provas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.pv{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:16px;padding:12px;background:rgba(255,255,255,.05);cursor:pointer;font-weight:700}
+.pv input{flex:none;width:22px;height:22px;accent-color:#ffd24a;margin-top:2px}.pv small{display:block;color:var(--muted);font-weight:400}
+.pv:has(input:checked){border-color:#ffd24a;background:rgba(255,210,74,.12)}
+.anel{font-size:2.6rem;line-height:1}
+.quadro{width:100%;border-collapse:collapse;font-weight:700}
+.quadro th{color:var(--muted);font-weight:700;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.quadro td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
+.quadro td.n{text-align:center}.quadro tr.t1 td{background:rgba(255,210,74,.14)}
+.mini{display:flex;gap:6px;flex-wrap:wrap}.mini span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-weight:700}
+</style>
+<div id="telao" hidden><div class="olw">
+ <div class="card" id="tCfg">
+  <div class="brandrow"><!--LOGO--></div>
+  <div style="display:flex;gap:12px;align-items:center"><span class="anel" aria-hidden="true">🏅</span><h1>Bip <span>Olimpíada</span></h1></div>
+  <div class="cod"><div><p>No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p></div><div class="num" id="tCod2">—</div></div>
+  <p>As provas do telão, uma depois da outra. Em cada prova o aluno soma <b>1 ponto por conta certa</b> mais o bônus da colocação (pódio, time vencedor, fortaleza salva), e ganha medalhas. No fim, o <b>quadro de medalhas</b> mostra quem foi o grande campeão da Olimpíada. Os celulares trocam de prova sozinhos.</p>
+  <p class="aoq"><b>Provas</b> (na ordem):</p>
+  <div class="provas" id="tProvas"></div>
+  <div class="acts"><span>Contas:</span><div class="opc" id="tModo" role="group" aria-label="Tipo de conta"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misto</button></div></div>
+  <p id="tGente">Ninguém conectado ainda.</p><div class="mini" id="tNomes"></div>
+  <p id="tTempo"></p>
+  <div class="acts"><button class="btn go" id="tGo">🏅 Começar a Olimpíada</button><span class="esp"></span><button class="btn" id="tSair">Fechar sala</button></div>
+ </div>
+ <div class="card" id="tFinal" hidden>
+  <h2 id="tFT">🏅 Quadro de medalhas</h2>
+  <div class="top3" id="tTop"></div>
+  <div style="overflow-x:auto"><table class="quadro" id="tQuadro"></table></div>
+  <div class="acts"><button class="btn go" id="tNova">Nova Olimpíada</button><span class="esp"></span><button class="btn" id="tSair2">Fechar sala</button></div>
+ </div>
+</div></div>
+<!-- ================= CONTROLE ================= -->
+<div id="ctl" hidden>
+ <div class="ch"><button class="sair" id="cSair">← Sair</button><span class="tm">🏅 Olimpíada</span><span class="st" id="cSt"></span></div>
+ <div class="cm"><div class="msgc" id="cMsg"><div class="anel" aria-hidden="true">🏅</div><h2 id="cMT">Conectando…</h2><p id="cMP">Ligando o seu celular ao telão.</p></div></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),HASH=new URLSearchParams(location.hash.slice(1));
+const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EVENTOS=["oi","estado","tchau"];
+const JOGO="olimpiada";
+/*OLIMP*/
+const RT={hs:{},ch:null,bc:null,
+ on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
+ _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
+ async liga(nome){
+  if(LOCAL){this.bc=new BroadcastChannel(nome);this.bc.onmessage=e=>this._rec(e.data.ev,e.data.p);return true}
+  const carrega=src=>new Promise((ok,ruim)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ruim;document.head.appendChild(s)});
+  for(const src of ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"]){if(window.supabase)break;try{await carrega(src)}catch(e){}}
+  if(!window.supabase)return false;
+  const cli=supabase.createClient(BIP_CFG.url,BIP_CFG.key,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:30}}});
+  this.ch=cli.channel(nome,{config:{broadcast:{self:false,ack:false}}});
+  for(const ev of EVENTOS)this.ch.on("broadcast",{event:ev},m=>this._rec(ev,m.payload));
+  return await new Promise(ok=>{let feito=false;const fim=v=>{if(!feito){feito=true;ok(v)}};setTimeout(()=>fim(false),9000);this.ch.subscribe(st=>{if(st=="SUBSCRIBED")fim(true);else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED")fim(false)})})},
+ envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
+/* provas disponíveis e quanto tempo cada uma costuma levar (minutos) */
+const PROVAS=[{j:"corrida",d:"Corrida individual: cada acerto é um impulso",min:2.5,on:true},{j:"cabo",d:"Dois times puxando a corda",min:2,on:true},
+ {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false}];
+if(HASH.has("telao"))telao();else controle();
+
+function telao(){$("telao").hidden=false;
+ const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada";$("tCod2").textContent=COD;
+ const gente=new Map();RT.on("oi",p=>{if(p&&p.id)gente.set(p.id,{nome:String(p.nome||"Bip").slice(0,16),t:performance.now()})});RT.on("tchau",p=>{if(p)gente.delete(p.id)});
+ const marca=()=>document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));marca();document.querySelectorAll("#tModo button").forEach(b=>b.onclick=()=>{modo=b.dataset.m;marca()});
+ $("tProvas").innerHTML=PROVAS.map((p,i)=>`<label class="pv"><input type="checkbox" data-pv="${i}"${p.on?" checked":""}><span>${OLIMP.NOMES[p.j]}<small>${p.d}</small></span></label>`).join("");
+ const escolhidas=()=>[...document.querySelectorAll("[data-pv]")].filter(c=>c.checked).map(c=>PROVAS[+c.dataset.pv]);
+ function atualiza(){const vs=[...gente.values()].filter(g=>performance.now()-g.t<12000),ps=escolhidas();$("tGente").textContent=vs.length?`${vs.length} ${vs.length>1?"alunos conectados":"aluno conectado"}:`:"Ninguém conectado ainda. Quem entrar agora espera aqui e vai junto para a 1ª prova.";
+  $("tNomes").innerHTML=vs.map(g=>`<span>${esc(g.nome)}</span>`).join("");const n=Math.max(2,vs.length),min=ps.reduce((s,p)=>s+(p.j=="arena"?(n-1)*.7:p.min),0)+ps.length*1;
+  $("tTempo").textContent=ps.length?`${ps.length} ${ps.length>1?"provas":"prova"} · mais ou menos ${Math.round(min)} minutos.`:"Escolha pelo menos uma prova.";$("tGo").disabled=!ps.length}
+ document.querySelectorAll("[data-pv]").forEach(c=>c.onchange=atualiza);setInterval(atualiza,500);
+ $("tGo").onclick=()=>{const ps=escolhidas();if(!ps.length)return;OLIMP.grava(SALA,{etapas:ps.map(p=>p.j),i:-1,pts:{},modo});$("tGo").disabled=true;OLIMP.vai(RT,SALA,COD,modo)};
+ const sair=async()=>{RT.envia("estado",{jogo:JOGO,fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA})}catch(e){}location.href="professor.html"};
+ $("tSair").onclick=sair;$("tSair2").onclick=sair;
+ /* quadro de medalhas (ordem: ouro, prata, bronze e, no empate, pontos) */
+ let final=null;
+ if(HASH.has("final")){const o=OLIMP.ler(SALA);$("tCfg").hidden=true;$("tFinal").hidden=false;
+  const ls=o?Object.entries(o.pts).map(([id,r])=>Object.assign({id},r)):[];ls.sort((a,b)=>b.pts-a.pts||b.o-a.o||b.p-a.p||b.b-a.b);final=ls.map((r,k)=>Object.assign(r,{pos:k+1}));
+  const md=["🥇","🥈","🥉"],cls=["c","v","t"];$("tFT").textContent=final[0]?`🏅 ${final[0].nome} é o campeão da Olimpíada!`:"🏅 Fim da Olimpíada";
+  $("tTop").innerHTML=final.slice(0,3).map((r,k)=>`<div class="${cls[k]}"><i>${md[k]}</i><b>${esc(r.nome)}</b><small>${r.pts} pontos · ${r.o}🥇 ${r.p}🥈 ${r.b}🥉</small></div>`).join("");
+  const et=o?o.etapas:[];$("tQuadro").innerHTML=`<tr><th>#</th><th>Aluno</th>${et.map(e=>`<th class="n">${OLIMP.NOMES[e].split(" ")[0]}</th>`).join("")}<th class="n">🥇</th><th class="n">🥈</th><th class="n">🥉</th><th class="n">Pontos</th></tr>`+
+   final.map(r=>`<tr class="${r.pos==1?"t1":""}"><td>${r.pos}º</td><td>${esc(r.nome)}</td>${et.map(e=>`<td class="n">${r.provas[e]??"–"}</td>`).join("")}<td class="n">${r.o}</td><td class="n">${r.p}</td><td class="n">${r.b}</td><td class="n"><b>${r.pts}</b></td></tr>`).join("")}
+ $("tNova").onclick=()=>{try{localStorage.removeItem("bip-olimp-"+SALA)}catch(e){}location.href=`olimpiada.html${location.search}#telao&sala=${encodeURIComponent(SALA)}&cod=${encodeURIComponent(COD)}&modo=${encodeURIComponent(modo)}`};
+ setInterval(()=>RT.envia("estado",{jogo:JOGO,fase:final?"final":"espera",n:final?final.length:0,jog:final?Object.fromEntries(final.map(r=>[r.id,{pos:r.pos,pts:r.pts,o:r.o,p:r.p,b:r.b}])):{},campeao:final&&final[0]?final[0].nome:""}),400);
+ window.__olimp=()=>({gente,get final(){return final}});
+ RT.liga("bip-olimp-"+SALA);atualiza()}
+
+function controle(){$("ctl").hidden=false;
+ let info={};try{info=JSON.parse(localStorage.getItem("bip-aovivo")||"{}")}catch(e){}
+ const pid=(HASH.get("p")||location.hash.match(/p-([^&]+)/)?.[1]||info.pid||"anon");
+ let nome="Bip";try{const ps=JSON.parse(localStorage.getItem("bipsite-profiles")||"[]");const p=ps.find(x=>x.id==pid);if(p)nome=p.name||p.nome||nome}catch(e){}
+ if(Q.get("nome"))nome=Q.get("nome");
+ const ID=(info.token?String(info.token).slice(0,8):"")+pid,SALA=Q.get("sala")||info.sala||"local";
+ const msg=(t,p)=>{$("cMT").textContent=t;$("cMP").innerHTML=p||""};
+ $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
+ RT.on("estado",e=>{if(!e)return;
+  /* o telão está numa prova: vai para ela (com o modo Olimpíada ligado) */
+  if(e.jogo&&e.jogo!=JOGO){location.replace(`${e.jogo}.html${location.search}#p-${encodeURIComponent(pid)}&ao&olimp`);return}
+  if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou a Olimpíada.");return}
+  if(e.fase=="final"){const eu=(e.jog||{})[ID];msg(eu?(eu.pos==1?"🏆 Você é o campeão da Olimpíada!":`${eu.pos}º lugar na Olimpíada`):"Fim da Olimpíada",eu?`Você fez <b>${eu.pts}</b> pontos e ganhou ${eu.o} 🥇, ${eu.p} 🥈 e ${eu.b} 🥉.`+(eu.pos>1&&e.campeao?` Campeão: <b>${esc(e.campeao)}</b>.`:""):"Olhe o quadro de medalhas no telão.");return}
+  msg("🏅 Você está na Olimpíada!","Espere o professor começar. Quando a prova começar, o seu celular troca sozinho.")});
+ msg("Conectando…","Ligando o seu celular ao telão.");
+ RT.liga("bip-olimp-"+SALA).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
+  msg("Procurando o telão…","Se demorar, confira se o professor está com a Olimpíada aberta.");const oi=()=>RT.envia("oi",{id:ID,nome});oi();setInterval(oi,2000)});
+ addEventListener("pagehide",()=>RT.envia("tchau",{id:ID}))}
+}
+</script>

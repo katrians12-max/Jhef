@@ -44,7 +44,7 @@ async def main():
     await c.wait_for_timeout(400);errado=await c.evaluate("(()=>{const q=window.__ctl().conta;return q.ops.find(v=>v!=q.r)})()");await c.click(f'#cOps button[data-v="{errado}"]');await T.wait_for_timeout(200)
     r=await T.evaluate(f"window.__telao().alunos.get('{idc}').seq");check('conta errada zera a sequência',r==0,r)
     b0=await T.evaluate("window.__telao().base")
-    await T.evaluate("(()=>{const t=window.__telao();const m=t.mons.find(x=>x.hp>0);if(m)m.z=-1.3})()");await T.wait_for_timeout(600)
+    await T.evaluate("(()=>{const t=window.__telao();const m=t.spawn('gosma');m.z=-1.3})()");await T.wait_for_timeout(600)
     r=await T.evaluate("window.__telao().base");check('monstro que chega na muralha tira energia da base',r<b0,(b0,r))
     await T.evaluate("""(()=>{const t=window.__telao();window.__f=setInterval(()=>{const ids=[...t.alunos.keys()];ids.forEach(id=>{if(Math.random()<.6)t.atira(id)})},500);t.mons.forEach(m=>m.z=Math.max(m.z,-22))})()""")
     await T.wait_for_timeout(2600);await T.screenshot(path=OUT+'f-jogo.png');await c.screenshot(path=OUT+'f-cel-jogo.png')

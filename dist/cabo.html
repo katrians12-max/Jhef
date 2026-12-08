@@ -700,6 +700,37 @@ const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EVENTOS=["oi","acerto","erro","estado","tchau"];
+const JOGO="cabo";
+/* Olimpíada do Mundo do Bip: os jogos de telão em sequência, com pontos e medalhas somados.
+   Modo ligado quando o endereço tem "olimp" (ex.: cabo.html#telao&sala=…&olimp).
+   - Todas as provas usam o mesmo canal de tempo real ("bip-olimp-<sala>"), então os celulares seguem o telão:
+     quando chega um "estado" de outra prova, o celular abre a página dessa prova sozinho.
+   - O placar fica guardado no navegador do telão (localStorage "bip-olimp-<sala>"). */
+const OLIMP=(()=>{const H=new URLSearchParams(location.hash.slice(1)),ativo=H.has("olimp");
+ const NOMES={corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena"};
+ const chave=s=>"bip-olimp-"+s;
+ const ler=s=>{try{return JSON.parse(localStorage.getItem(chave(s))||"null")}catch(e){return null}};
+ const grava=(s,o)=>{try{localStorage.setItem(chave(s),JSON.stringify(o))}catch(e){}};
+ const canal=(jogo,sala)=>ativo?"bip-olimp-"+sala:"bip-"+jogo+"-"+sala;
+ /* celular: se o telão já está em outra prova, vai para ela */
+ function troca(e,jogo,pid){if(!ativo||!e||!e.jogo||e.jogo==jogo)return false;location.replace(`${e.jogo}.html${location.search}#p-${encodeURIComponent(pid)}&ao&olimp`);return true}
+ if(ativo){const st=document.createElement("style");st.textContent=".olimpSelo{margin:0;padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(255,210,74,.22),rgba(255,122,138,.18));border:1px solid rgba(255,210,74,.55);color:#fff!important;font-weight:700}";document.head.appendChild(st)}
+ function selo(card,sala,jogo){if(!ativo||!card)return;const o=ler(sala);if(!o)return;const i=o.etapas.indexOf(jogo);const d=document.createElement("p");d.className="olimpSelo";
+  d.innerHTML=`🏅 <b>Olimpíada</b> · prova ${i+1} de ${o.etapas.length}: ${NOMES[jogo]||jogo}`;card.prepend(d)}
+ /* soma os pontos da prova: lista = [{id,nome,pts,m}] com m = "o" (ouro), "p" (prata), "b" (bronze) ou nada */
+ function registra(sala,lista){if(!ativo)return;const o=ler(sala);if(!o||o.feito===o.i)return;const prova=o.etapas[o.i];
+  for(const x of lista){const r=o.pts[x.id]||(o.pts[x.id]={nome:x.nome,pts:0,o:0,p:0,b:0,provas:{}});r.nome=x.nome;r.pts+=Math.round(x.pts);if(x.m)r[x.m]++;r.provas[prova]=Math.round(x.pts)}
+  o.feito=o.i;grava(sala,o)}
+ const proxima=sala=>{const o=ler(sala);return o?(o.etapas[o.i+1]||null):null};
+ function vai(RT,sala,cod,modo){const o=ler(sala);if(!o)return;o.i++;grava(sala,o);const nx=o.etapas[o.i]||"olimpiada";
+  const envia=()=>RT.envia("estado",{jogo:nx,fase:"troca"});envia();setTimeout(envia,500);setTimeout(envia,1000);
+  setTimeout(()=>{location.href=`${nx}.html${location.search}#telao&sala=${encodeURIComponent(sala)}&cod=${encodeURIComponent(cod)}&modo=${encodeURIComponent(modo)}&olimp${nx=="olimpiada"?"&final":""}`},1400)}
+ /* fim da prova: no lugar de "jogar de novo", o botão da próxima prova */
+ function botoes(acts,RT,sala,cod,modo){if(!ativo||!acts)return;[...acts.children].forEach(b=>{if(b.tagName=="BUTTON"&&!/Fechar|chaves/i.test(b.textContent)&&!b.classList.contains("olimpBt"))b.hidden=true});
+  let bt=acts.querySelector(".olimpBt");if(!bt){bt=document.createElement("button");bt.className="btn go olimpBt";acts.prepend(bt)}
+  const nx=proxima(sala);bt.disabled=false;bt.textContent=nx?`▶ Próxima prova: ${NOMES[nx]}`:"🏅 Ver o resultado da Olimpíada";bt.onclick=()=>{bt.disabled=true;vai(RT,sala,cod,modo)}}
+ return {ativo,canal,troca,selo,registra,vai,botoes,NOMES,ler,grava,proxima}})();
+
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -747,7 +778,7 @@ function telao(){$("telao").hidden=false;
  function lobby(){const vs=[...alunos.values()].filter(a=>vivo(a)&&a.time!=null);$("tNin").hidden=vs.length>0;$("tGo").disabled=time(0).filter(vivo).length<1||time(1).filter(vivo).length<1;
   $("tTimes").innerHTML=TIMES.map((T,i)=>`<div class="time" style="--c:${T.c}"><h3>Time ${T.n} (${time(i).filter(vivo).length})</h3><ul>${time(i).filter(vivo).map(a=>`<li>${esc(a.nome)}</li>`).join("")}</ul></div>`).join("");posiciona()}
  const soma=t=>time(t).reduce((s,a)=>s+a.acertos,0);
- function manda(){RT.envia("estado",{fase,modo,cont:fase=="contagem"?Math.ceil(contT):0,X:+X.toFixed(2),WIN,t:Math.ceil(Math.max(0,tRest)),venc:vencedor,
+ function manda(){RT.envia("estado",{jogo:JOGO,fase,modo,cont:fase=="contagem"?Math.ceil(contT):0,X:+X.toFixed(2),WIN,t:Math.ceil(Math.max(0,tRest)),venc:vencedor,
    jog:Object.fromEntries([...alunos.values()].filter(a=>a.time!=null).map(a=>[a.id,{time:a.time,ac:a.acertos,melhor:a.melhor}])),tot:[soma(0),soma(1)],n:[time(0).length,time(1).length]})}
  setInterval(()=>{manda();if(fase=="espera"){equilibra();lobby()}},250);
 
@@ -805,6 +836,7 @@ function telao(){$("telao").hidden=false;
   const todos=[...alunos.values()].filter(a=>a.time!=null&&(vivo(a)||a.acertos)),top=t=>[...time(t)].sort((x,y)=>y.acertos-x.acertos)[0],sq=[...todos].sort((x,y)=>y.melhor-x.melhor)[0];
   $("tDest").innerHTML=[0,1].map(t=>{const a=top(t);return a&&a.acertos?`<div><small>💪 Mais puxões do Time ${TIMES[t].n}</small><b>${esc(a.nome)}</b> · ${a.acertos}</div>`:""}).join("")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor} seguidas</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${soma(0)+soma(1)}</b> contas</div>`;
   $("tPodTimes").innerHTML=TIMES.map((T,i)=>`<div class="time" style="--c:${T.c}"><h3>Time ${T.n}: ${soma(i)} acertos</h3><ul>${[...time(i)].sort((x,y)=>y.acertos-x.acertos).map(a=>`<li>${esc(a.nome)} ${a.acertos}✓</li>`).join("")}</ul></div>`).join("");
+  OLIMP.registra(SALA,todos.map(a=>({id:a.id,nome:a.nome,pts:a.acertos+(v==null?5:a.time==v?10:3),m:v!=null&&a.time==v?"o":null})));OLIMP.botoes($("tPod").querySelector(".acts"),RT,SALA,COD,modo);
   setTimeout(()=>{if(fase=="fim")$("tPod").hidden=false},2200);manda()}
  $("tGo").onclick=comeca;$("tFim").onclick=()=>termina(Math.abs(X)<.2?null:X<0?0:1);
  $("tDeNovo").onclick=()=>{fase="espera";$("tPod").hidden=true;equilibra();comeca()};
@@ -818,7 +850,8 @@ function telao(){$("telao").hidden=false;
   if(fase=="jogo"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="jogo";i++)passo(real/n)}
   if(fase!="espera")placar();desenha(now/1000,dt,real)}
  window.__telao=()=>({alunos,get fase(){return fase},get X(){return X},set X(v){X=v},get V(){return V},set V(v){V=v},puxa,erra,passo,comeca,termina,time,set TEMPO(v){TEMPO=v},cam,get vencedor(){return vencedor}});
- RT.liga("bip-cabo-"+SALA).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
+ OLIMP.selo($("tLob").querySelector(".card"),SALA,JOGO);
+ RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
  lobby();requestAnimationFrame(loop)}
 
 /* =============================== CONTROLE (celular) =============================== */
@@ -841,7 +874,7 @@ function controle(){$("ctl").hidden=false;
   else{seq=0;RT.envia("erro",{id:ID});desenhaF();$("cQ").textContent=`${conta.t} = ${conta.r}`;$("cQ").className="q no";$("cCalc").classList.remove("treme");void $("cCalc").offsetWidth;$("cCalc").classList.add("treme");vibra([40,40,40]);
    document.querySelectorAll("#cOps button").forEach(x=>x.disabled=true);trava=performance.now()+1300;setTimeout(nova,1300)}});
  let ult="";
- RT.on("estado",e=>{est=e;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou o jogo.");return}
+ RT.on("estado",e=>{if(OLIMP.troca(e,JOGO,pid))return;est=e;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou o jogo.");return}
   const eu=(e.jog||{})[ID],T=eu?TIMES[eu.time]:null;document.getElementById("ctl").style.setProperty("--c",T?T.c:"#ffd84a");$("cTm").textContent=T?`Time ${T.n}`:"Cabo de Guerra";
   /* o lenço no medidor: o meu time fica sempre puxando para a esquerda? não: vermelho à esquerda e azul à direita, igual ao telão */
   $("cMk").style.left=(50+cl(e.X/e.WIN,-1.15,1.15)*38)+"%";
@@ -853,7 +886,7 @@ function controle(){$("ctl").hidden=false;
   else if(e.fase=="fim"){msg(e.venc==null?"Empate! 🤝":e.venc==eu.time?"🏆 Seu time venceu!":"Não foi desta vez",`Você deu <b>${eu.ac}</b> puxões (melhor sequência: ${eu.melhor}). O time ${TIMES[0].n} acertou ${e.tot[0]} e o ${TIMES[1].n}, ${e.tot[1]}.`)}
   ult=e.fase});
  msg("Conectando…","Ligando o seu celular ao telão.");
- RT.liga("bip-cabo-"+SALA).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
+ RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
   msg("Procurando o telão…","Se demorar, confira se o professor está com o jogo aberto.");
   let look=null;try{look=BIPV.loja(pid).look}catch(e){}const oi=()=>RT.envia("oi",{id:ID,nome,look});oi();setInterval(oi,2000)});
  addEventListener("pagehide",()=>RT.envia("tchau",{id:ID}));
