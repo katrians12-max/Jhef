@@ -64,6 +64,23 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
 
+## Bip Cabo de Guerra (dois times)
+
+- Banco: `fonte/banco/013_cabo_fortaleza.sql` (libera `cabo` e `fortaleza`).
+- Professor: **⚡ Desafio ao vivo** → **🪢 Bip Cabo de Guerra** → `cabo.html#telao&…`. Tempo: 1 min, 1 min 30 ou 2 min. Quem entra vai para o time com menos gente; **🔀 Misturar times** sorteia de novo.
+- Cada conta certa = puxão de 0,58 m/s × (1 + 0,12 por acerto seguido, até 5), **dividido pelo número de alunos do time** (times de 3 e de 4 no mesmo ritmo empatam). A corda perde velocidade com o atrito.
+- Vence quem puxar o lenço até a sua linha (4 m) ou estiver ganhando quando o tempo acaba (empate se o lenço está a menos de 20 cm do meio). **Revanche** mantém os times.
+- Telão: campo com lama no meio, linhas vermelha e azul, Bips com camiseta do time inclinados puxando a corda; medidor do lenço embaixo e placar de acertos de cada time.
+- Teste: `python3 ferramentas/teste/cabo.py` (16 verificações).
+
+## Bip Fortaleza (defesa coletiva)
+
+- Professor: **⚡ Desafio ao vivo** → **🏰 Bip Fortaleza** → `fortaleza.html#telao&…`.
+- A turma inteira em cima da muralha contra 5 ondas de monstros (gosma, rápido, blindado com 3 de vida; a 5ª onda tem um chefão com vida que cresce com a turma). A vida total de cada onda é 4, 6, 8, 10 e 11 por aluno.
+- Cada conta certa = tiro de laser do Bip do aluno no monstro mais perto da muralha (vale 1; 2 com 3 seguidas; 3 com 6 seguidas). Monstro que chega na muralha tira energia da base (gosma 6, rápido 4, blindado 10, chefão 40).
+- Vitória se a base aguenta as 5 ondas; derrota se a energia zera. Placar ao vivo de monstros derrubados; no fim, destaques (mais monstros, mais contas, maior sequência) e lista da turma.
+- Teste: `python3 ferramentas/teste/fortaleza.py` (16 verificações).
+
 ## Bip Arena (torneio de luta em chaves)
 
 - Banco: `fonte/banco/012_arena.sql` (libera o jogo `arena` na sala do Desafio ao vivo).
