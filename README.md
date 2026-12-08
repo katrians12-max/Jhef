@@ -64,6 +64,15 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
 
+## Bip Voo (telão)
+
+- `fonte/menu/voo.src.html` → `voo.html`. Cada aluno é um Bip com asas, todos lado a lado no chão (mais de 12: duas fileiras). Cada conta certa no celular é uma batida de asa.
+- Física (metros e segundos): a batida empurra para cima (45 m/s² por 0,3 s); arrasto quadrático. Subindo, só o corpo freia; descendo de asas abertas o Bip plana a ~0,7 m/s. Depois de 2 s sem bater, as asas cansam e fecham em 2 s, e a queda chega a ~6 m/s. Acertando a cada ~3,4 s o Bip fica na mesma altura; mais rápido sobe, mais devagar desce. No chão ele fica em pé e decola de novo com a próxima batida.
+- Ganha quem estiver mais alto quando o tempo acabar (1, 2 ou 3 minutos). O pódio também mostra quem foi mais alto em algum momento.
+- Câmera com zoom automático: enquadra a fileira toda e a altura dos Bips; quem ficar muito abaixo aparece na faixa "lá embaixo". Régua de altura a cada 10 m; o céu escurece com a altura (araras, nuvens, balão, avião e estrelas).
+- No celular, a barra de fôlego mostra quanto falta para as asas cansarem ("Planando", "As asas estão cansando", "Caindo!").
+- Banco: `fonte/banco/015_voo.sql` libera o jogo "voo". Também é prova da Olimpíada. Teste: `ferramentas/teste/voo.py`.
+
 ## Trilha sonora dos jogos de telão
 
 - `fonte/comum/trilha.js` (inserido no lugar de `/*TRILHA*/` pelo `build.py`): músicas compostas em código e tocadas pelo navegador (Web Audio), sem arquivos de áudio.

@@ -24,7 +24,7 @@ async def main():
     g=await T.inner_text('#tGente');check('a tela da Olimpíada mostra os alunos conectados','4 alunos' in g,g)
     txt=await cels[0].inner_text('#cMsg');check('o celular espera na Olimpíada','Olimpíada' in txt,txt[:80])
     await T.screenshot(path=OUT+'o-config.png')
-    await T.click('[data-pv="2"]');await T.click('[data-pv="3"]');await T.wait_for_timeout(300)
+    await T.click('[data-pv="2"]');await T.click('[data-pv="3"]');await T.click('[data-pv="5"]');await T.wait_for_timeout(300)
     tt=await T.inner_text('#tTempo');check('escolhendo 2 provas, mostra o tempo estimado','2 provas' in tt,tt)
     await T.click('#tGo');await T.wait_for_url('**/corrida.html**',timeout=15000);await T.wait_for_timeout(3200)
     check('o telão abre a 1ª prova (100 metros) no modo Olimpíada','olimp' in T.url)

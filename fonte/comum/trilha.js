@@ -40,6 +40,8 @@ const TRILHA=(()=>{let saida=null,gravar=null,bus=null,ana=null,ctx=null,mestre=
    mel:["74 - - 77 81 - 79 77","74 - - 77 82 - 81 79","77 - 81 - 84 - 81 79","76 - 79 - 84 - - ."],k:"x.....x.x.......",s:"....x.......x...",h:"..x...x...x...x."},
   chefe:{bpm:136,ac:[[50,"m"],[46,"M"],[48,"M"],[45,"M"]],baixo:"serra",arp:{tipo:"square",vol:.035,o:12},lead:{tipo:"sawtooth",vol:.08,filtro:2600},
    mel:["74 74 77 - 74 74 81 -","74 74 77 - 82 - 81 -","72 72 76 - 72 72 79 -","73 - 76 - 81 - 76 73"],k:"x.x.x.x.x.x.x.x.",s:"....x.......x.x.",h:"xxxxxxxxxxxxxxxx",hv:.03},
+  voo:{bpm:112,ac:[[65,"M"],[62,"m"],[58,"M"],[60,"M"]],baixo:"pulso",arp:{tipo:"triangle",vol:.05,o:24,marimba:true},lead:{tipo:"triangle",vol:.11},
+   mel:["77 - 81 - 84 - 81 79","77 - 74 - 81 - 77 -","74 - 77 82 - 81 79 77","79 - 84 - 88 - - ."],k:"x.......x.......",s:"....x.......x...",h:"..x...x...x...x.",hv:.04},
   olimpiada:{bpm:108,ac:[[48,"M"],[53,"M"],[55,"M"],[48,"M"]],baixo:"marcha",arp:{tipo:"triangle",vol:.05,o:12},lead:{tipo:"square",vol:.085,filtro:3200},
    mel:["72 - 76 79 - 84 - 79","77 - 81 84 - 81 - 77","79 - 83 86 - 83 81 79","84 - - 79 - 76 - ."],k:"x.......x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x."}};
  const evMel=str=>{const tk=str.split(/\s+/),ev=[];tk.forEach((x,i)=>{if(x=="-"){if(ev.length&&ev[ev.length-1].fim==i)ev[ev.length-1].fim=i+1}else if(x!=".")ev.push({m:+x,ini:i,fim:i+1})});return ev};
@@ -75,6 +77,9 @@ const TRILHA=(()=>{let saida=null,gravar=null,bus=null,ana=null,ctx=null,mestre=
    case "laser":if(!pode(nome,45))return;nota(t,96,.13,{...D,tipo:"square",vol:.05,desliza:-26,qd:.05,su:.4,filtro:5000});break;
    case "explode":if(!pode(nome,60))return;chiado(t,.45,{...D,tipo:"lowpass",f:1200,f2:200,vol:.35});bumbo(t,.35,sfxG);break;
    case "impacto":bumbo(t,.7,sfxG);chiado(t,.5,{...D,tipo:"lowpass",f:500,vol:.45});break;
+   case "asa":if(!pode(nome,60))return;chiado(t,.2,{...D,f:500,f2:1900,q:1.4,vol:.22});bumbo(t,.1,sfxG);break;
+   case "marco":[84,88,91,96].forEach((m,i)=>nota(t+i*.09,m,.35,{...D,tipo:"sine",vol:.22,qd:.2,su:.3,so:.2}));break;
+   case "pouso":if(!pode(nome,120))return;bumbo(t,.45,sfxG);chiado(t,.3,{...D,tipo:"lowpass",f:700,vol:.3});break;
    case "erro":if(!pode(nome,150))return;nota(t,43,.12,{...D,tipo:"square",vol:.05,filtro:600,qd:.05,su:.4});break}}
  /* vinhetas: a música baixa um pouco enquanto toca */
  const VIN={vitoria:[[72,0,.15],[76,.15,.15],[79,.3,.15],[84,.45,.9],[79,.45,.9],[76,.45,.9]],derrota:[[67,0,.3],[66,.3,.3],[65,.6,.3],[64,.9,1]],largada:[[72,0,.12],[76,.12,.12],[79,.24,.12],[84,.36,.5]]};

@@ -145,7 +145,7 @@ const RT={hs:{},ch:null,bc:null,
  envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
 /* provas disponíveis e quanto tempo cada uma costuma levar (minutos) */
 const PROVAS=[{j:"corrida",d:"Corrida individual: cada acerto é um impulso",min:2.5,on:true},{j:"cabo",d:"Dois times puxando a corda",min:2,on:true},
- {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false}];
+ {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false},{j:"voo",d:"Cada acerto é uma batida de asa: quem voa mais alto",min:2.5,on:true}];
 if(HASH.has("telao"))telao();else controle();
 
 function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("olimpiada");
