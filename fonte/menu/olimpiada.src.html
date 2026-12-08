@@ -129,7 +129,7 @@ const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EVENTOS=["oi","estado","tchau"];
 const JOGO="olimpiada";
-/*OLIMP*/
+/*OLIMP*//*TRILHA*/
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -148,7 +148,7 @@ const PROVAS=[{j:"corrida",d:"Corrida individual: cada acerto é um impulso",min
  {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false}];
 if(HASH.has("telao"))telao();else controle();
 
-function telao(){$("telao").hidden=false;
+function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("olimpiada");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada";$("tCod2").textContent=COD;
  const gente=new Map();RT.on("oi",p=>{if(p&&p.id)gente.set(p.id,{nome:String(p.nome||"Bip").slice(0,16),t:performance.now()})});RT.on("tchau",p=>{if(p)gente.delete(p.id)});
  const marca=()=>document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));marca();document.querySelectorAll("#tModo button").forEach(b=>b.onclick=()=>{modo=b.dataset.m;marca()});
@@ -171,6 +171,7 @@ function telao(){$("telao").hidden=false;
    final.map(r=>`<tr class="${r.pos==1?"t1":""}"><td>${r.pos}º</td><td>${esc(r.nome)}</td>${et.map(e=>`<td class="n">${r.provas[e]??"–"}</td>`).join("")}<td class="n">${r.o}</td><td class="n">${r.p}</td><td class="n">${r.b}</td><td class="n"><b>${r.pts}</b></td></tr>`).join("")}
  $("tNova").onclick=()=>{try{localStorage.removeItem("bip-olimp-"+SALA)}catch(e){}location.href=`olimpiada.html${location.search}#telao&sala=${encodeURIComponent(SALA)}&cod=${encodeURIComponent(COD)}&modo=${encodeURIComponent(modo)}`};
  setInterval(()=>RT.envia("estado",{jogo:JOGO,fase:final?"final":"espera",n:final?final.length:0,jog:final?Object.fromEntries(final.map(r=>[r.id,{pos:r.pos,pts:r.pts,o:r.o,p:r.p,b:r.b}])):{},campeao:final&&final[0]?final[0].nome:""}),400);
+ if(final){let n=0;const fan=()=>{if(TRILHA.ctx&&TRILHA.ctx.state=="running"){TRILHA.vinheta("vitoria");TRILHA.efeito("torcida")}else if(n++<200)setTimeout(fan,300)};setTimeout(fan,500)}
  window.__olimp=()=>({gente,get final(){return final}});
  RT.liga("bip-olimp-"+SALA);atualiza()}
 

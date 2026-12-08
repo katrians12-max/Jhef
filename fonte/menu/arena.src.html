@@ -150,7 +150,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EVENTOS=["oi","acerto","erro","estado","tchau"];
 const JOGO="arena";
-/*OLIMP*/
+/*OLIMP*//*TRILHA*/
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -174,7 +174,7 @@ const NOMEFASE=n=>({1:"Final",2:"Semifinal",4:"Quartas de final",8:"Oitavas de f
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;
+function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada",TEMPO=30;
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marca=()=>{document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));document.querySelectorAll("#tTempo button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t==TEMPO))};marca();
@@ -202,7 +202,7 @@ function telao(){$("telao").hidden=false;
   rod.push(r0);for(let m=n/2;m>=1;m/=2)rod.push(Array.from({length:m},()=>({a:null,b:null,v:null})));sobe();rA=0;mA=-1;campeao=vice=null}
  function sobe(){/* leva os vencedores para a próxima fase */for(let r=0;r<rod.length-1;r++)rod[r].forEach((m,k)=>{if(m.v){const nx=rod[r+1][k>>1];if(k%2==0)nx.a=m.v;else nx.b=m.v}})}
  function proxima(){for(let r=0;r<rod.length;r++)for(let k=0;k<rod[r].length;k++){const m=rod[r][k];if(!m.v&&m.a&&m.b)return [r,k]}return null}
- function vaiChaves(){const px=proxima();if(!px){fim();return}[rA,mA]=px;fase="chaves";cd=8;$("tChv").hidden=false;$("tHud").hidden=true;$("tBts").hidden=true;$("tGrito").hidden=true;desenhaChaves();manda()}
+ function vaiChaves(){const px=proxima();if(!px){fim();return}TRILHA.toca("lobby");[rA,mA]=px;fase="chaves";cd=8;$("tChv").hidden=false;$("tHud").hidden=true;$("tBts").hidden=true;$("tGrito").hidden=true;desenhaChaves();manda()}
  function desenhaChaves(){const nR=rod.length;let h="";
   for(let r=0;r<nR;r++){const ms=rod[r].map((m,k)=>({m,k})).filter(x=>!x.m.bye);const pass=rod[r].filter(m=>m.bye).length;
    h+=`<div class="col"><h3>${NOMEFASE(rod[r].length)}</h3>`+ms.map(({m,k})=>{const ag=r==rA&&k==mA&&fase=="chaves";const ln=id=>id?`<div class="${m.v?(m.v==id?"v":"p"):""}">${esc(nome(id))}${m.v==id&&m.ko?" <small>K.O.</small>":""}</div>`:`<div class="q">—</div>`;return `<div class="mt${ag?" agora":""}">${ln(m.a)}${ln(m.b)}</div>`}).join("")+(pass?`<div class="passou">${pass} ${pass>1?"passaram":"passou"} direto</div>`:"")+`</div>`}
@@ -213,15 +213,15 @@ function telao(){$("telao").hidden=false;
  function comecaLuta(){if(fase!="chaves")return;const m=rod[rA][mA],A=alunos.get(m.a),B=alunos.get(m.b);
   /* W.O.: quem saiu do Desafio perde sem lutar */
   if(!vivo(A)||!vivo(B)){m.v=vivo(A)?m.a:vivo(B)?m.b:m.a;m.wo=true;sobe();vaiChaves();return}
-  fase="luta";$("tChv").hidden=true;luta={m,a:m.a,b:m.b,hp:{[m.a]:100,[m.b]:100},t:TEMPO,sub:"contagem",st:3.4,morte:false};
+  TRILHA.toca(null);fase="luta";$("tChv").hidden=true;luta={m,a:m.a,b:m.b,hp:{[m.a]:100,[m.b]:100},t:TEMPO,sub:"contagem",st:3.4,morte:false};
   [A,B].forEach(x=>{x.seq=0;x.ult=0});montaLutadores(A,B);desenhaHud();$("tHud").hidden=false;$("tBts").hidden=false;manda()}
  function golpe(id){if(fase!="luta"||!luta||(luta.sub!="ativa"&&luta.sub!="morte"))return;if(id!=luta.a&&id!=luta.b)return;const a=alunos.get(id);a.visto=performance.now();
   a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=luta.tt||0;const alvo=id==luta.a?luta.b:luta.a;
   let d=Math.round(GOLPE*FORCA(a.seq));if(luta.sub=="morte")d=luta.hp[alvo];else a.golpeMax=Math.max(a.golpeMax,d);/* o golpe da morte súbita não conta como "mais forte" */
-  luta.hp[alvo]=Math.max(0,luta.hp[alvo]-d);ataca(id,alvo,d);desenhaHud();
+  luta.hp[alvo]=Math.max(0,luta.hp[alvo]-d);ataca(id,alvo,d);TRILHA.efeito("pow",d);desenhaHud();
   if(luta.hp[alvo]<=0)acaba(id,true);manda()}
  function tropeca(id){if(fase!="luta"||!luta||(id!=luta.a&&id!=luta.b))return;const a=alunos.get(id);a.erros++;a.seq=0;const F=lut[id];if(F)F.ops=1.1}
- function acaba(v,ko){if(luta.sub=="fim")return;const m=luta.m;m.v=v;m.ko=ko;luta.sub="fim";luta.st=4;luta.v=v;if(ko)alunos.get(v).kos++;
+ function acaba(v,ko){if(luta.sub=="fim")return;const m=luta.m;m.v=v;m.ko=ko;luta.sub="fim";luta.st=4;luta.v=v;TRILHA.efeito(ko?"ko":"apito");TRILHA.vinheta("vitoria");if(ko)alunos.get(v).kos++;
   const p=v==luta.a?luta.b:luta.a;if(lut[p])lut[p].ko=ko?1:0;if(lut[v])lut[v].vence=1;
   grito(ko?"K.O.!":"TEMPO!",`${esc(nome(v))} vence!`);$("tBts").hidden=true;sobe();manda()}
  $("tEnc").onclick=()=>{if(luta&&luta.sub!="fim"){const ha=luta.hp[luta.a],hb=luta.hp[luta.b];acaba(ha>=hb?luta.a:luta.b,false)}};
@@ -231,7 +231,7 @@ function telao(){$("telao").hidden=false;
   const A=alunos.get(luta.a),B=alunos.get(luta.b);$("hSa").textContent=A.seq>=2?`🔥 ${A.seq} seguidas`:"";$("hSb").textContent=B.seq>=2?`🔥 ${B.seq} seguidas`:"";
   $("hRod").textContent=NOMEFASE(rod[rA].length);$("hT").textContent=luta.sub=="morte"?"⚡":Math.ceil(Math.max(0,luta.t))}
  let gritoT=0;function grito(t,s){$("tGrito").innerHTML=esc(t)+(s?`<small>${s}</small>`:"");$("tGrito").hidden=false;gritoT=1.6}
- function fim(){fase="fim";const fin=rod[rod.length-1][0];campeao=fin.v;vice=fin.a==fin.v?fin.b:fin.a;const semi=rod.length>1?rod[rod.length-2].map(m=>m.a==m.v?m.b:m.a).filter(Boolean):[];
+ function fim(){fase="fim";TRILHA.efeito("torcida");TRILHA.toca("lobby");const fin=rod[rod.length-1][0];campeao=fin.v;vice=fin.a==fin.v?fin.b:fin.a;const semi=rod.length>1?rod[rod.length-2].map(m=>m.a==m.v?m.b:m.a).filter(Boolean):[];
   $("tPodT").textContent=`🏆 ${nome(campeao)} é o campeão da Bip Arena!`;
   $("tTop").innerHTML=`<div class="c"><i>🥇</i><b>${esc(nome(campeao))}</b><small>campeão</small></div><div class="v"><i>🥈</i><b>${esc(nome(vice))}</b><small>vice</small></div>`+(semi.length?`<div class="t"><i>🥉</i><b>${semi.map(x=>esc(nome(x))).join(" e ")}</b><small>semifinal</small></div>`:"");
   const js=[...alunos.values()].filter(a=>rod[0].some(m=>m.a==a.id||m.b==a.id)),top=[...js].sort((x,y)=>y.acertos-x.acertos)[0],sq=[...js].sort((x,y)=>y.melhor-x.melhor)[0],fo=[...js].sort((x,y)=>y.golpeMax-x.golpeMax)[0],tot=js.reduce((s,a)=>s+a.acertos,0);
@@ -331,7 +331,7 @@ function telao(){$("telao").hidden=false;
   if(gritoT>0){gritoT-=real;if(gritoT<=0)$("tGrito").hidden=true}
   if(fase=="chaves"&&!pausa){cd-=real;$("tCd").textContent=`(${Math.max(0,Math.ceil(cd))})`;if(cd<=0)comecaLuta()}else if(fase=="chaves")$("tCd").textContent="";
   if(fase=="luta"&&luta){luta.tt=(luta.tt||0)+real;
-   if(luta.sub=="contagem"){luta.st-=real;$("tGrito").hidden=false;$("tGrito").innerHTML=luta.st>.6?String(Math.ceil(luta.st-.6)):"LUTA!";if(luta.st<=0){luta.sub="ativa";$("tGrito").hidden=true;luta.tt=0;manda()}}
+   if(luta.sub=="contagem"){luta.st-=real;$("tGrito").hidden=false;$("tGrito").innerHTML=TRILHA.contagem(luta.st>.6?String(Math.ceil(luta.st-.6)):"LUTA!");if(luta.st<=0){TRILHA.toca("arena");luta.sub="ativa";$("tGrito").hidden=true;luta.tt=0;manda()}}
    else if(luta.sub=="ativa"){luta.t-=real;if(luta.t<=0){luta.t=0;decideTempo()}}
    else if(luta.sub=="fim"){luta.st-=real;if(luta.st<=0){luta=null;vaiChaves()}}
    desenhaHud()}

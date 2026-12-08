@@ -138,7 +138,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EVENTOS=["oi","acerto","erro","estado","tchau"];
 const JOGO="fortaleza";
-/*OLIMP*/
+/*OLIMP*//*TRILHA*/
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -165,7 +165,7 @@ const ORCAMENTO=[4,6,8,10,11];/* vida total de cada onda, por aluno */
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;
+function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada";
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marca=()=>document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));marca();
@@ -238,7 +238,7 @@ function telao(){$("telao").hidden=false;
  function montaOnda(w){const n=Math.max(1,def().length);let orc=Math.round(n*ORCAMENTO[w]);const opc=w==0?["gosma"]:w==1?["gosma","gosma","rapido"]:["gosma","rapido","blindado","blindado"];const lista=[];
   while(orc>0){const t=pick(opc);lista.push(t);orc-=TIPOS[t].hp}const dur=20+w*3;fila=lista.map(t=>({t,em:rnd(0,dur)})).sort((a,b)=>a.em-b.em);if(w==ONDAS-1)fila.push({t:"chefe",em:dur*.4});fila.sort((a,b)=>a.em-b.em);subT=0}
  /* tiro: vai no monstro mais perto da muralha que ainda não está "condenado" pelos tiros a caminho */
- function atira(id){const a=alunos.get(id);if(!a||fase!="jogo")return;a.visto=performance.now();a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=tJ;a.tiro=.35;a.ops=0;
+ function atira(id){const a=alunos.get(id);if(!a||fase!="jogo")return;a.visto=performance.now();a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=tJ;a.tiro=.35;a.ops=0;TRILHA.efeito("laser");
   const vivos=mons.filter(m=>m.hp-m.pend>0).sort((x,y)=>y.z-x.z);const alvo=vivos[0];if(!alvo||!a.G)return;const d=DANO(a.seq);alvo.pend+=d;
   const p=a.G.position.clone().add(new THREE.Vector3(.35,1.1,-.6)),bola=new THREE.Mesh(new THREE.SphereGeometry(.16+d*.06,10,8),new THREE.MeshBasicMaterial({color:new THREE.Color(a.cor)}));bola.position.copy(p);cena.add(bola);
   tiros.push({a,alvo,d,bola,t:0,p0:p})}
@@ -247,13 +247,13 @@ function telao(){$("telao").hidden=false;
  const pTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),r=g.createRadialGradient(32,32,4,32,32,30);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
  const fx=[];for(let i=0;i<160;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:pTex,transparent:true,depthWrite:false}));s.visible=false;cena.add(s);fx.push({s,t:0,v:new THREE.Vector3()})}let iF=0;
  const puf=(p,cor,n,f=1)=>{for(let k=0;k<n;k++){const q=fx[iF++%fx.length];q.t=q.t0=rnd(.3,.7);q.s.visible=true;q.s.position.copy(p);q.s.material.color.set(cor);q.v.set(rnd(-3,3),rnd(1,5),rnd(-3,3)).multiplyScalar(f);q.s.scale.setScalar(rnd(.3,.6)*f)}};
- function morre(m,a){m.hp=0;cena.remove(m.G);derrotados++;if(a)a.kills++;puf(m.G.position.clone().setY(m.T.r),m.T.c,m.tipo=="chefe"?40:14,m.tipo=="chefe"?2:1)}
+ function morre(m,a){TRILHA.efeito(m.tipo=="chefe"?"ko":"explode");m.hp=0;cena.remove(m.G);derrotados++;if(a)a.kills++;puf(m.G.position.clone().setY(m.T.r),m.T.c,m.tipo=="chefe"?40:14,m.tipo=="chefe"?2:1)}
  /* ---- jogo ---- */
  let avT=0;function aviso(t,s,d=1.8){$("tAv").innerHTML=esc(t)+(s?`<small>${s}</small>`:"");$("tAv").hidden=false;avT=d}
  function comeca(){for(const a of alunos.values())zera(a);mons.forEach(m=>cena.remove(m.G));mons=[];tiros.forEach(t=>cena.remove(t.bola));tiros=[];base=100;onda=0;derrotados=0;venceu=false;tJ=0;
-  fase="contagem";contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;muralha();manda()}
- function anuncia(){sub="anuncio";subT=2.6;aviso(onda==ONDAS-1?`Onda ${onda+1}: o chefão!`:`Onda ${onda+1}`,onda==0?"Acertem as contas para atirar!":"Preparem os lasers!");manda()}
- function termina(ok){if(fase=="fim")return;fase="fim";venceu=ok;sub="";
+  TRILHA.toca(null);fase="contagem";contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;muralha();manda()}
+ function anuncia(){TRILHA.toca(onda==ONDAS-1?"chefe":"fortaleza");TRILHA.efeito("buzina");sub="anuncio";subT=2.6;aviso(onda==ONDAS-1?`Onda ${onda+1}: o chefão!`:`Onda ${onda+1}`,onda==0?"Acertem as contas para atirar!":"Preparem os lasers!");manda()}
+ function termina(ok){if(fase=="fim")return;fase="fim";TRILHA.vinheta(ok===false?"derrota":"vitoria");if(ok)TRILHA.efeito("torcida");TRILHA.toca("lobby");venceu=ok;sub="";
   $("tPodT").textContent=ok?"🏆 A fortaleza resistiu às 5 ondas!":ok===null?`🛑 Defesa encerrada na onda ${onda+1}`:`💥 A base caiu na onda ${onda+1}`;$("tPodP").textContent=ok?`Vitória da turma! A base terminou com ${Math.round(base)}% de energia.`:ok===null?`A base estava com ${Math.round(base)}% de energia.`:"Quase lá! Acertando mais rápido, a turma segura mais monstros. Vamos de novo?";
   const ls=[...alunos.values()].filter(a=>a.acertos||vivo(a)),k1=[...ls].sort((x,y)=>y.kills-x.kills)[0],ac=[...ls].sort((x,y)=>y.acertos-x.acertos)[0],sq=[...ls].sort((x,y)=>y.melhor-x.melhor)[0];
   $("tDest").innerHTML=`<div><small>👾 Monstros derrotados</small><b>${derrotados}</b></div>`+(k1&&k1.kills?`<div><small>🎯 Mais monstros derrubados</small><b>${esc(k1.nome)}</b> · ${k1.kills}</div>`:"")+(ac&&ac.acertos?`<div><small>⚡ Mais contas certas</small><b>${esc(ac.nome)}</b> · ${ac.acertos}</div>`:"")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor}</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${totAc()}</b> contas</div>`;
@@ -263,7 +263,7 @@ function telao(){$("telao").hidden=false;
  function passo(dt){tJ+=dt;
   if(sub=="anuncio"){subT-=dt;if(subT<=0){sub="onda";montaOnda(onda);manda()}}
   else if(sub=="onda"){subT+=dt;while(fila.length&&fila[0].em<=subT){mons.push(novoMonstro(fila.shift().t))}
-   for(const m of mons){if(m.hp<=0)continue;m.z+=m.T.v*dt;m.dor-=dt;if(m.z>=-1.2){/* chegou na muralha: bate na base e some */base-=m.T.d;m.hp=0;cena.remove(m.G);puf(new THREE.Vector3(m.x,1.4,-.8),0xffffff,m.tipo=="chefe"?30:10);tremor=m.tipo=="chefe"?.6:.18;if(base<=0){base=0;termina(false);return}}}
+   for(const m of mons){if(m.hp<=0)continue;m.z+=m.T.v*dt;m.dor-=dt;if(m.z>=-1.2){/* chegou na muralha: bate na base e some */base-=m.T.d;TRILHA.efeito("impacto");m.hp=0;cena.remove(m.G);puf(new THREE.Vector3(m.x,1.4,-.8),0xffffff,m.tipo=="chefe"?30:10);tremor=m.tipo=="chefe"?.6:.18;if(base<=0){base=0;termina(false);return}}}
    mons=mons.filter(m=>m.hp>0);if(!fila.length&&!mons.length&&!tiros.length){onda++;if(onda>=ONDAS){termina(true);return}anuncia()}}
   for(let i=tiros.length-1;i>=0;i--){const t=tiros[i];t.t+=dt/.28;const alvo=t.alvo,dest=new THREE.Vector3(alvo.x,alvo.T.r*.9,alvo.z);t.bola.position.lerpVectors(t.p0,dest,Math.min(1,t.t));t.bola.position.y+=Math.sin(Math.min(1,t.t)*Math.PI)*1.2;
    if(t.t>=1){cena.remove(t.bola);tiros.splice(i,1);alvo.pend-=t.d;if(alvo.hp>0){alvo.hp-=t.d;alvo.dor=.25;puf(dest,t.a.cor,5,.6);if(alvo.hp<=0)morre(alvo,t.a);else if(alvo.bar)pintaBarra(alvo)}}}}
@@ -285,7 +285,7 @@ function telao(){$("telao").hidden=false;
  $("tSair").onclick=sair;$("tSair2").onclick=sair;
  let last=performance.now();function loop(now){requestAnimationFrame(loop);const real=Math.min(.25,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;
   if(avT>0){avT-=real;if(avT<=0)$("tAv").hidden=true}
-  if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=contT>.5?Math.ceil(contT-.5):"JÁ!";if(contT<=0){fase="jogo";$("tCont").hidden=true;anuncia();manda()}}
+  if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=TRILHA.contagem(contT>.5?Math.ceil(contT-.5):"JÁ!");if(contT<=0){TRILHA.toca(JOGO);fase="jogo";$("tCont").hidden=true;anuncia();manda()}}
   if(fase=="jogo"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="jogo";i++)passo(real/n)}
   desenha(now/1000,dt,real)}
  window.__telao=()=>({spawn:tp=>{const m=novoMonstro(tp);mons.push(m);return m},alunos,get fase(){return fase},get sub(){return sub},get onda(){return onda},set onda(v){onda=v},get base(){return base},set base(v){base=v},get mons(){return mons},get fila(){return fila},get tiros(){return tiros},atira,erra,passo,comeca,termina,cam,get derrotados(){return derrotados},get venceu(){return venceu},anuncia});

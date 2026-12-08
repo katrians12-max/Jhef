@@ -64,6 +64,14 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
 - Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
 
+## Trilha sonora dos jogos de telão
+
+- `fonte/comum/trilha.js` (inserido no lugar de `/*TRILHA*/` pelo `build.py`): músicas compostas em código e tocadas pelo navegador (Web Audio), sem arquivos de áudio.
+- Cada jogo tem o seu tema (`lobby`, `corrida`, `correnteza`, `arena`, `cabo`, `fortaleza`, `chefe` na última onda, `olimpiada`); a contagem regressiva fica em silêncio, com bipes em cada número e "JÁ!"/gongo.
+- Efeitos acompanham o jogo: passos, remadas, respingo na queda, socos e K.O., puxões, lasers, explosões, impacto na muralha, torcida e vinheta de vitória/derrota (com limite, para muitos acertos ao mesmo tempo não virarem barulho).
+- Só o telão toca som (o celular do aluno fica em silêncio). O navegador libera o som no primeiro clique na página; o botão **🔊 Som** no canto liga e desliga (fica guardado no navegador).
+- Teste: `/home/claude/trabalho/som/som.py` (não versionado) confere cada tema, os efeitos, o botão e o silêncio no celular.
+
 ## Bip Olimpíada (provas de telão em sequência)
 
 - Banco: `fonte/banco/014_olimpiada.sql` (libera o jogo `olimpiada`).

@@ -130,7 +130,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 /* ---------- tempo real: Supabase Realtime (broadcast) ou BroadcastChannel nos testes ---------- */
 const EVENTOS=["oi","acerto","erro","estado","tchau"];
 const JOGO="corrida";
-/*OLIMP*/
+/*OLIMP*//*TRILHA*/
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -156,7 +156,7 @@ const FORCA=s=>1+.12*Math.min(5,s);/* acertando seguido, o impulso fica mais for
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;
+function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada";
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marcaModo=()=>document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));marcaModo();
@@ -176,7 +176,7 @@ function telao(){$("telao").hidden=false;
   const lk=p.look&&typeof p.look=="object"?JSON.stringify(p.look).slice(0,600):"";if(lk!=a.lk||!a.G){a.lk=lk;try{a.look=lk?JSON.parse(lk):null}catch(e){a.look=null}if(a.raia>=0||fase=="espera")veste(a)}
   if(novo){if(fase=="espera")raiasNovas();else{/* chegou com a corrida andando: ganha uma raia nova e larga do zero */a.raia=Math.max(-1,...[...alunos.values()].map(x=>x.raia))+1;a.cor=COR(a.raia);if(a.raia>=NR){NR=a.raia+1;montaPista();lista().forEach(poeNaRaia)}veste(a);poeNaRaia(a)}manda()}});
  RT.on("tchau",p=>{if(p&&alunos.has(p.id)){alunos.get(p.id).visto=-1e9;if(fase=="espera")raiasNovas();manda()}});
- RT.on("acerto",p=>{if(p&&p.id)acerto(p.id)});
+ RT.on("acerto",p=>{if(p&&p.id){acerto(p.id);if(fase=="corrida")TRILHA.efeito("passo",Math.random()*6)}});
  RT.on("erro",p=>{if(p&&p.id)erro(p.id)});
  /* conta certa: impulso (mais forte com sequência); conta errada: zera a sequência */
  function acerto(id){const a=alunos.get(id);if(!a||fase!="corrida"||a.fim||a.raia<0)return;a.visto=performance.now();
@@ -249,7 +249,7 @@ function telao(){$("telao").hidden=false;
   for(const a of lista()){if(!vivo(a)&&!a.s)continue;
    if(a.fim){a.v*=Math.exp(-1.6*dt)}else a.v=Math.max(0,a.v-ATR*a.v*dt-.04*dt);
    a.s+=a.v*dt;a.ph+=a.v*dt*2.6;a.festa-=dt;a.ops-=dt;
-   if(!a.fim&&a.s>=DIST){/* fração exata do tempo em que cruzou a linha */a.fim=tCorr-(a.s-DIST)/Math.max(.01,a.v);chegada.push(a);a.festa=3;poeira(a,10)}
+   if(!a.fim&&a.s>=DIST){/* fração exata do tempo em que cruzou a linha */a.fim=tCorr-(a.s-DIST)/Math.max(.01,a.v);chegada.push(a);a.festa=3;TRILHA.efeito(chegada.length==1?"torcida":"bip");poeira(a,10)}
    if(a.v>2&&Math.random()<dt*a.v*1.2)poeira(a,1)}
   const ls=lista().filter(a=>vivo(a)||a.s>0);
   if(chegada.length&&(chegada.length>=ls.length||tCorr-chegada[0].fim>60))termina()}
@@ -286,7 +286,7 @@ function telao(){$("telao").hidden=false;
   relogio();R3.render(cena,cam);
   $("tBar").innerHTML=ls.map(a=>`<i style="left:${(cl(a.s/DIST,0,1)*100).toFixed(2)}%;background:${a.cor}"></i>`).join("")}
  const seg=s=>s<60?s.toFixed(1)+" s":`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,"0")}`;
- function termina(){if(fase=="fim")return;fase="fim";const rk=ranking().filter(a=>a.s>0||vivo(a));
+ function termina(){if(fase=="fim")return;fase="fim";TRILHA.vinheta("vitoria");TRILHA.toca("lobby");const rk=ranking().filter(a=>a.s>0||vivo(a));
   $("tPodT").textContent=rk[0]?`🏆 ${rk[0].nome} venceu os 100 metros!`:"Fim da corrida";
   const md=["🥇","🥈","🥉"];$("tTop").innerHTML=rk.slice(0,3).map((a,k)=>`<div style="--c:${a.cor}"><i>${md[k]}</i><b>${esc(a.nome)}</b><small>${a.fim?seg(a.fim):Math.ceil(DIST-a.s)+" m faltando"} · ${a.acertos} contas</small></div>`).join("");
   $("tPodL").innerHTML=rk.map((a,k)=>`<li style="--c:${a.cor}"><b>${k+1}º</b><span>${esc(a.nome)}</span><small>${a.fim?seg(a.fim):Math.ceil(DIST-a.s)+" m"} · ${a.acertos}✓</small></li>`).join("");
@@ -294,13 +294,13 @@ function telao(){$("telao").hidden=false;
   $("tDest").innerHTML=(top&&top.acertos?`<div><small>⚡ Mais contas certas</small><b>${esc(top.nome)}</b> · ${top.acertos}</div>`:"")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor} seguidas</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${tot}</b> contas</div>`;
   OLIMP.registra(SALA,rk.map((a,k)=>({id:a.id,nome:a.nome,pts:a.acertos+([15,10,6][k]||0)+(a.fim?3:0),m:["o","p","b"][k]})));OLIMP.botoes($("tPod").querySelector(".acts"),RT,SALA,COD,modo);
   $("tPod").hidden=false;manda()}
- function comeca(){raiasNovas();if(!lista().length)return;prepara();fase="contagem";contT=3.5;contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;manda()}
+ function comeca(){raiasNovas();if(!lista().length)return;prepara();TRILHA.toca(null);fase="contagem";contT=3.5;contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;manda()}
  $("tGo").onclick=comeca;$("tFim").onclick=termina;
- $("tDeNovo").onclick=()=>{fase="espera";$("tPod").hidden=true;$("tLob").hidden=false;prepara();raiasNovas();manda()};
+ $("tDeNovo").onclick=()=>{TRILHA.toca("lobby");fase="espera";$("tPod").hidden=true;$("tLob").hidden=false;prepara();raiasNovas();manda()};
  const sair=async()=>{RT.envia("estado",{fase:"fechada",c:[]});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA})}catch(e){}location.href="professor.html"};
  $("tSair").onclick=sair;$("tSair2").onclick=sair;
  let last=performance.now();function loop(now){requestAnimationFrame(loop);const real=Math.min(.25,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;
-  if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=contT>.5?Math.ceil(contT-.5):"JÁ!";if(contT<=0){fase="corrida";$("tCont").hidden=true;manda()}}
+  if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=TRILHA.contagem(contT>.5?Math.ceil(contT-.5):"JÁ!");if(contT<=0){TRILHA.toca(JOGO);fase="corrida";$("tCont").hidden=true;manda()}}
   if(fase=="corrida"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="corrida";i++)passo(real/n)}
   $("tT").textContent=seg(tCorr);desenha(now/1000,dt,real)}
  window.__telao=()=>({alunos,lista,get fase(){return fase},comeca,passo,acerto,erro,termina,cam,camReset(){camOk=false},get tCorr(){return tCorr},DIST});

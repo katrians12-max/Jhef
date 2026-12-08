@@ -144,7 +144,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EVENTOS=["oi","acerto","erro","estado","tchau"];
 const JOGO="cabo";
-/*OLIMP*/
+/*OLIMP*//*TRILHA*/
 const RT={hs:{},ch:null,bc:null,
  on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
  _rec(ev,p){(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
@@ -168,7 +168,7 @@ const WIN=4,PUX=.58,KD=1.2,FORCA=s=>1+.12*Math.min(5,s);/* linha de vitória a 4
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;
+function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada",TEMPO=90;
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marca=()=>{document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));document.querySelectorAll("#tTempo button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t==TEMPO))};marca();
@@ -186,7 +186,7 @@ function telao(){$("telao").hidden=false;
  RT.on("tchau",p=>{if(p&&alunos.has(p.id)){const a=alunos.get(p.id);a.visto=-1e9;if(fase=="espera"&&a.G){a.G.visible=false}lobby();manda()}});
  RT.on("acerto",p=>{if(p&&p.id)puxa(p.id)});RT.on("erro",p=>{if(p&&p.id)erra(p.id)});
  /* puxão: muda a velocidade da corda; dividido pelo número de alunos do time, para ser justo entre times de tamanhos diferentes */
- function puxa(id){const a=alunos.get(id);if(!a||fase!="jogo"||a.time==null)return;a.visto=performance.now();a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=tJ;a.puxa=.45;a.ops=0;
+ function puxa(id){const a=alunos.get(id);if(!a||fase!="jogo"||a.time==null)return;a.visto=performance.now();a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=tJ;a.puxa=.45;a.ops=0;TRILHA.efeito("puxa");
   const n=Math.max(1,time(a.time).length);V+=TIMES[a.time].lado*PUX*FORCA(a.seq)/n*KD;puxao[a.time]=.35}
  function erra(id){const a=alunos.get(id);if(!a||fase!="jogo")return;a.erros++;a.seq=0;a.ult=tJ;a.ops=1}
  function lobby(){const vs=[...alunos.values()].filter(a=>vivo(a)&&a.time!=null);$("tNin").hidden=vs.length>0;$("tGo").disabled=time(0).filter(vivo).length<1||time(1).filter(vivo).length<1;
@@ -244,8 +244,8 @@ function telao(){$("telao").hidden=false;
   R3.render(cena,cam);$("tMk").style.left=(50+cl(X/WIN,-1.15,1.15)*38)+"%"}
  /* ---- partida ---- */
  function placar(){$("pV").textContent=`${time(0).length} alunos · ${soma(0)} acertos`;$("pA").textContent=`${time(1).length} alunos · ${soma(1)} acertos`;const s=Math.ceil(Math.max(0,tRest));$("tT").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
- function comeca(){for(const a of alunos.values()){zera(a);if(!vivo(a)&&a.G)a.G.visible=false}X=0;V=0;tRest=TEMPO;tJ=0;vencedor=null;fase="contagem";contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;$("tPlac").hidden=false;$("tMed").hidden=false;posiciona();manda()}
- function termina(v){if(fase=="fim")return;fase="fim";vencedor=v;$("tFim").hidden=true;
+ function comeca(){for(const a of alunos.values()){zera(a);if(!vivo(a)&&a.G)a.G.visible=false}X=0;V=0;tRest=TEMPO;tJ=0;vencedor=null;TRILHA.toca(null);fase="contagem";contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;$("tPlac").hidden=false;$("tMed").hidden=false;posiciona();manda()}
+ function termina(v){if(fase=="fim")return;fase="fim";TRILHA.vinheta("vitoria");TRILHA.efeito("torcida");TRILHA.toca("lobby");vencedor=v;$("tFim").hidden=true;
   $("tPodT").textContent=v==null?"Empate! 🤝":`🏆 Time ${TIMES[v].n} venceu!`;
   const todos=[...alunos.values()].filter(a=>a.time!=null&&(vivo(a)||a.acertos)),top=t=>[...time(t)].sort((x,y)=>y.acertos-x.acertos)[0],sq=[...todos].sort((x,y)=>y.melhor-x.melhor)[0];
   $("tDest").innerHTML=[0,1].map(t=>{const a=top(t);return a&&a.acertos?`<div><small>💪 Mais puxões do Time ${TIMES[t].n}</small><b>${esc(a.nome)}</b> · ${a.acertos}</div>`:""}).join("")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor} seguidas</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${soma(0)+soma(1)}</b> contas</div>`;
@@ -260,7 +260,7 @@ function telao(){$("telao").hidden=false;
  function passo(dt){tJ+=dt;tRest-=dt;V-=V*KD*dt;X+=V*dt;
   if(X<=-WIN)termina(0);else if(X>=WIN)termina(1);else if(tRest<=0)termina(Math.abs(X)<.2?null:X<0?0:1)}
  let last=performance.now();function loop(now){requestAnimationFrame(loop);const real=Math.min(.25,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;
-  if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=contT>.5?Math.ceil(contT-.5):"JÁ!";if(contT<=0){fase="jogo";$("tCont").hidden=true;$("tFim").hidden=false;manda()}}
+  if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=TRILHA.contagem(contT>.5?Math.ceil(contT-.5):"JÁ!");if(contT<=0){TRILHA.toca(JOGO);fase="jogo";$("tCont").hidden=true;$("tFim").hidden=false;manda()}}
   if(fase=="jogo"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="jogo";i++)passo(real/n)}
   if(fase!="espera")placar();desenha(now/1000,dt,real)}
  window.__telao=()=>({alunos,get fase(){return fase},get X(){return X},set X(v){X=v},get V(){return V},set V(v){V=v},puxa,erra,passo,comeca,termina,time,set TEMPO(v){TEMPO=v},cam,get vencedor(){return vencedor}});
