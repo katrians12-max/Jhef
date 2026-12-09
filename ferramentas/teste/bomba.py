@@ -35,15 +35,15 @@ async def main():
     r=await T.evaluate(f"(()=>{{const t=window.__telao(),a=t.alunos.get('{h}'),c=t.cam;c.updateMatrixWorld();const v=a.G.position.clone().setY(1.5).project(c);return {{x:v.x,y:v.y}}}})()")
     check('a câmera segue a bomba (quem está com ela fica no meio da tela)',abs(r['x'])<.45 and abs(r['y'])<.6,r)
     await T.screenshot(path=OUT+'bo-jogo.png');await mh.screenshot(path=OUT+'bo-cel-bomba.png')
-    prox=await T.evaluate(f"window.__telao().proximo(window.__telao().alunos.get('{h}')).id")
-    t2=await cel[prox].inner_text('#cMT');check('o próximo da roda recebe o aviso: a bomba está chegando','chegando' in t2,t2)
+    r=await T.evaluate(f"(()=>{{const t=window.__telao(),a=t.alunos.get('{h}'),s=new Set();for(let i=0;i<60;i++)s.add(t.proximo(a).id);return [...s]}})()")
+    check('o destino da bomba é sorteado (nunca quem está com ela)',len(r)>=3 and h not in r,r)
     errado=await mh.evaluate("(()=>{const c=window.__ctl().conta;return c.ops.find(v=>v!=c.r)})()");await mh.click(f'#cOps button[data-v="{errado}"]');await T.wait_for_timeout(300)
     r=await T.evaluate(f"window.__telao().bombas[0].h.id");check('conta errada: a bomba continua na mão',r==h,r)
     await mh.wait_for_timeout(1400);cr=await mh.evaluate("window.__ctl().conta.r");await mh.click(f'#cOps button[data-v="{cr}"]')
-    try:await T.wait_for_function(f"window.__telao().bombas[0].h.id=='{prox}'&&!window.__telao().bombas[0].voo",timeout=4000)
+    try:await T.wait_for_function(f"window.__telao().bombas[0].h.id!='{h}'&&!window.__telao().bombas[0].voo",timeout=4000)
     except Exception:pass
-    r=await T.evaluate("(()=>{const b=window.__telao().bombas[0];return {h:b.h.id,voo:!!b.voo}})()")
-    check('conta certa: a bomba voa para o próximo da roda',r['h']==prox and not r['voo'],(r,prox))
+    r=await T.evaluate("(()=>{const b=window.__telao().bombas[0];return {h:b.h.id,voo:!!b.voo}})()");prox=r['h']
+    check('conta certa: a bomba voa para outro aluno da roda',r['h']!=h and r['h'] in cel and not r['voo'],(r,h))
     await T.wait_for_timeout(500);com=await T.inner_text('#tComN');nome_p=await T.evaluate(f"window.__telao().alunos.get('{prox}').nome")
     check('o nome na TV troca para o novo dono da bomba',com==nome_p,(com,nome_p))
     # explosão

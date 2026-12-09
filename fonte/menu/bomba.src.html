@@ -4,7 +4,7 @@
 <style>
 /* Bomba-Relógio: os Bips formam uma roda e bombas com pavio aceso passam de mão em mão.
    #telao  = o professor projeta a roda (este computador comanda o jogo)
-   #p-…&ao = o celular do aluno: quando a bomba está com ele, aparece uma conta; acertou, a bomba vai para o próximo da roda.
+   #p-…&ao = o celular do aluno: quando a bomba está com ele, aparece uma conta; acertou, a bomba vai para alguém sorteado na roda.
    Se o pavio acaba na mão de alguém, ele perde uma vida; sem vidas, vira torcida. Uma bomba a cada 8 alunos; o pavio encurta a cada explosão.
    Tempo real: canal "bip-bomba-<sala>" (Supabase Realtime); com ?local usa BroadcastChannel (testes). */
 :root{color-scheme:dark;--bg:#0b1030;--ink:#f3f6ff;--muted:#b9c3ea;--glass:rgba(10,14,40,.82);--line:rgba(255,255,255,.18);--bip:#f2c230;--ok:#55ffad;--no:#ff5a64;--ceu:#3f8fd8}
@@ -112,7 +112,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
    <div class="brandrow"><!--LOGO--></div>
    <h1>Bomba-<span>Relógio</span></h1>
    <div class="cod"><div><p>No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p></div><div class="num" id="tCod2">—</div></div>
-   <p>Os Bips formam uma <b>roda</b> e uma bomba com o pavio aceso passa de mão em mão. Quem está com a bomba recebe uma conta no celular: <b>acertou, a bomba vai para o próximo da roda</b>. Se o pavio acabar na sua mão, <b>BUM!</b> Você perde uma vida. Quem perde todas as vidas sai da roda e vira torcida. A cada explosão o pavio fica mais curto. Ganha o último Bip de pé.</p>
+   <p>Os Bips formam uma <b>roda</b> e uma bomba com o pavio aceso passa de mão em mão. Quem está com a bomba recebe uma conta no celular: <b>acertou, a bomba vai para alguém sorteado na roda</b>. Se o pavio acabar na sua mão, <b>BUM!</b> Você perde uma vida. Quem perde todas as vidas sai da roda e vira torcida. A cada explosão o pavio fica mais curto. Ganha o último Bip de pé.</p>
    <div class="acts"><span>Contas:</span><div class="opc" id="tModo" role="group" aria-label="Tipo de conta"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misto</button></div>
     <span>Vidas:</span><div class="opc" id="tVidas" role="group" aria-label="Vidas de cada aluno"><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
    <p id="tNin">Ninguém entrou ainda. Os Bips aparecem aqui conforme os alunos entram.</p>
@@ -146,7 +146,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
    <div class="vidas" id="cVidas" hidden></div>
   </div>
   <div id="cJogo" hidden>
-   <div class="bombaCel"><b>💣 A bomba está com você!</b><small>Acerte a conta para passar para <span id="cProx">o próximo</span></small><div class="pavio"><i id="cPavio"></i></div></div>
+   <div class="bombaCel"><b>💣 A bomba está com você!</b><small>Acerte a conta para passar: vai para alguém sorteado na roda!</small><div class="pavio"><i id="cPavio"></i></div></div>
    <div class="calc" id="cCalc"><div class="q" id="cQ">7 × 8</div><div class="ops" id="cOps"></div></div>
   </div>
  </div>
@@ -220,16 +220,17 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
   const fs=roda.filter(a=>a.fora>0);const Rf=R+3.4;fs.forEach((a,i)=>{const an=Math.PI/2+(i-(fs.length-1)/2)*.24;a.alvo=new THREE.Vector3(Math.cos(an)*Rf,0,Math.sin(an)*Rf);a.ang=an;if(!a.pos)a.pos=a.alvo.clone()});
   montaPraca()}
  /* ---- a bomba ---- */
- function proximo(a){const ls=naRoda(),i=ls.indexOf(a);if(i<0)return ls[0];for(let k=1;k<ls.length;k++){const b=ls[(i+k)%ls.length];if(!bombas.some(x=>x.h===b||x.para===b))return b}return ls[(i+1)%ls.length]}
+ /* para onde a bomba vai: sorteio entre quem está na roda (nunca volta para quem acabou de passar, se der; pula quem já está com outra bomba) */
+ function proximo(a,ant){const ls=naRoda().filter(x=>x!==a);if(!ls.length)return null;let c=ls.filter(x=>x!==ant&&!bombas.some(b=>b.h===x||b.para===x));if(!c.length)c=ls.filter(x=>!bombas.some(b=>b.h===x||b.para===x));if(!c.length)c=ls;return c[Math.floor(Math.random()*c.length)]}
  function pavioNovo(){return Math.max(PAVIO_MIN,PAVIO-ENCURTA*explosoes)*rnd(.8,1.2)}
  function criaBomba(a){const b={id:++bid,h:a,k:1,dur:pavioNovo(),voo:null,para:null};b.rest=b.dur;b.G=modeloBomba();cena.add(b.G);bombas.push(b);a.pegou++;TRILHA.efeito("acende");return b}
- function passa(b){const de=b.h,para=proximo(de);if(!para||para===de)return;b.voo={de,para,t:0};b.para=para;TRILHA.efeito("passa")}
+ function passa(b){const de=b.h,para=proximo(de,b.ant);if(!para||para===de)return;b.ant=de;b.voo={de,para,t:0};b.para=para;TRILHA.efeito("passa")}
  function chega(b){b.h=b.voo.para;b.para=null;b.voo=null;b.k++;b.h.pegou++;manda()}
  function explode(b){const a=b.h;if(foco===b){foco=null;segura=2;pontoBum=a.pos.clone().setY(2.3)}cena.remove(b.G);bombas.splice(bombas.indexOf(b),1);explosoes++;a.exp++;a.vidas--;a.fuli=1;a.ops=2.5;boom(a.pos.clone().setY(2.3));TRILHA.efeito("bum");
   if(a.vidas<=0){a.fora=++saiu;grito("BUM!",`${esc(a.nome)} saiu da roda`);setTimeout(()=>TRILHA.efeito("saiu"),700);arruma()}else grito("BUM!",`${esc(a.nome)} perdeu uma vida`);
   const ls=naRoda();if(ls.length<=1){setTimeout(()=>termina(),1600);return}
   nb=Math.max(1,Math.min(ls.length-1,Math.round(ls.length/POR_BOMBA)));
-  if(bombas.length+novas.length<nb)novas.push({t:ESPERA_NOVA,de:a});manda()}
+  if(bombas.length+novas.length<nb)novas.push({t:ESPERA_NOVA,de:a});/* a bomba nova cai em alguém sorteado */manda()}
  function grito(t,s){$("tGritoT").innerHTML=`${t}<small>${s||""}</small>`;$("tGrito").hidden=false;$("tGritoT").style.animation="none";void $("tGritoT").offsetWidth;$("tGritoT").style.animation="";gritoT=2}
  let gritoT=0;
  function passo(dt){if(pausa)return;tJogo+=dt;
@@ -249,7 +250,7 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const coracoes=(v,max)=>"♥".repeat(Math.max(0,v))+"♡".repeat(Math.max(0,max-v));
  function manda(){const rk=ranking();
   RT.envia("estado",{jogo:JOGO,fase,modo,cont:fase=="contagem"?Math.ceil((contFim-performance.now())/1000):0,V:VIDAS,vivos:naRoda().length,n:rk.length,pausa,
-   b:bombas.map(b=>({id:b.id,h:b.h.id,k:b.k,f:+(b.rest/b.dur).toFixed(3),voo:!!b.voo,prox:proximo(b.voo?b.voo.para:b.h)?.id})),
+   b:bombas.map(b=>({id:b.id,h:(b.voo?b.voo.para:b.h).id,k:b.k,f:+(b.rest/b.dur).toFixed(3),voo:!!b.voo})),
    c:rk.map((a,k)=>({id:a.id,nome:a.nome,cor:a.cor,pos:k+1,vidas:a.vidas,fora:a.fora,ac:a.acertos,exp:a.exp}))});
   const jogo=fase=="jogo"||fase=="fim";
   if(jogo){$("tRank").innerHTML=rk.slice(0,10).map((a,k)=>`<div style="--c:${a.cor}" class="${a.fora?"fora":""}"><b>${k+1}º</b><span>${esc(a.nome)}</span><small class="cor">${a.fora?"fora":coracoes(a.vidas,VIDAS)}</small></div>`).join("")+(rk.length>10?`<p>+ ${rk.length-10} Bips</p>`:"");
@@ -401,11 +402,10 @@ function controle(){$("ctl").hidden=false;
   if(me.fora){minha=null;msg("💥 Você saiu da roda","Agora você é torcida! Olhe a TV e veja quem vai ser o último Bip de pé.",0);return}
   const b=(e.b||[]).find(x=>x.h==ID&&!x.voo);
   if(b){if(!minha||minha.id!=b.id||minha.k!=b.k){minha={id:b.id,k:b.k};trava=0;$("cMsg").hidden=true;$("cJogo").hidden=false;nova();vibra([60,40,60])}
-   const prox=(e.c||[]).find(x=>x.id==b.prox);$("cProx").textContent=prox?prox.nome:"o próximo";$("cPavio").style.width=(b.f*100).toFixed(0)+"%";return}
-  minha=null;const vem=(e.b||[]).find(x=>x.prox==ID);
+   $("cPavio").style.width=(b.f*100).toFixed(0)+"%";return}
+  minha=null;
   if(e.pausa)msg("⏸ Pausado","O professor pausou o pavio.",me.vidas);
-  else if(vem)msg("⚠ A bomba está chegando!",`Ela está com <b>${esc((e.c||[]).find(x=>x.id==vem.h)?.nome||"seu vizinho")}</b>. Prepare-se para a conta!`,me.vidas);
-  else msg("Fique de olho na TV 👀","Quando a bomba chegar em você, a conta aparece aqui.",me.vidas)});
+  else msg("Fique de olho na TV 👀","A bomba pode cair em você a qualquer momento! Quando chegar, a conta aparece aqui.",me.vidas)});
  msg("Conectando…","Ligando o seu celular ao telão.");
  RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}
   msg("Procurando o telão…","Se demorar, confira se o professor está com o jogo aberto.");
