@@ -82,7 +82,7 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 
 ## Bomba-Relógio (telão)
 
-- `fonte/menu/bomba.src.html` → `bomba.html`. Os Bips formam uma roda; bombas com pavio aceso passam de mão em mão. Quem está com a bomba recebe uma conta no celular; acertou, a bomba voa para alguém sorteado na roda (nunca volta direto para quem acabou de passar e pula quem já está com outra bomba). Errou, trava 1,3 s e ganha outra conta.
+- `fonte/menu/bomba.src.html` → `bomba.html`. Os Bips formam uma roda; bombas com pavio aceso passam de mão em mão. Quem está com a bomba recebe uma conta no celular; acertou, a bomba voa para alguém sorteado na roda. O sorteio é justo, como um saquinho de nomes: quem já recebeu só recebe de novo depois que todos da roda receberam (e pula quem está com outra bomba). Errou, trava 1,3 s e ganha outra conta.
 - Pavio: 24 s (±20%), 1,5 s mais curto a cada explosão, no mínimo 8 s. Explodiu na mão: perde uma vida (2, 3 ou 5, escolhidas no lobby); sem vidas, vai para a arquibancada (torcida, Bip acinzentado). Uma bomba a cada 8 alunos na roda; depois de uma explosão, uma bomba nova é acesa em 1,8 s. Ganha o último Bip de pé.
 - A câmera segue a bomba mais perto de explodir, de frente para quem está com ela, e o nome dessa pessoa aparece grande no alto da tela (com as outras bombas listadas embaixo). Explosão com fogo, fumaça, faíscas, tremor de câmera e fuligem no Bip.
 - No celular: a conta com a barra do pavio e as vidas (sem aviso de quem é o próximo: é surpresa). Quem chega no meio entra na próxima rodada. O professor pode pausar o pavio.

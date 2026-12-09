@@ -46,6 +46,15 @@ async def main():
     check('conta certa: a bomba voa para outro aluno da roda',r['h']!=h and r['h'] in cel and not r['voo'],(r,h))
     await T.wait_for_timeout(500);com=await T.inner_text('#tComN');nome_p=await T.evaluate(f"window.__telao().alunos.get('{prox}').nome")
     check('o nome na TV troca para o novo dono da bomba',com==nome_p,(com,nome_p))
+    r=await T.evaluate("(()=>{const t=window.__telao();return {seq:t.simula(60),ini:t.bombas[0].h.id,n:t.naRoda().length}})()")
+    seq=r['seq'];n=r['n'];pior=99
+    for i,x in enumerate(seq):
+      for j in range(i+1,len(seq)):
+        if seq[j]==x:pior=min(pior,len(set(seq[i+1:j])));break
+    from collections import Counter
+    cont=Counter(seq)
+    check('sorteio justo: ninguém recebe de novo logo em seguida e todos recebem quase o mesmo tanto',pior>=(n-1)//2 and max(cont.values())-min(cont.values())<=2 and len(cont)==n,(pior,dict(cont),seq[:16]))
+    await T.evaluate(f"(()=>{{const t=window.__telao();t.bombas[0].h=t.alunos.get('{prox}');t.bombas[0].ant=null}})()")
     # explosão
     await T.evaluate("window.__telao().acelera(.05)");await T.wait_for_timeout(700)
     r=await T.evaluate(f"(()=>{{const a=window.__telao().alunos.get('{prox}');return {{v:a.vidas,exp:a.exp,nb:window.__telao().bombas.length}}}})()")

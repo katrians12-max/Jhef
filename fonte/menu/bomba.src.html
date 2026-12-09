@@ -220,11 +220,20 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
   const fs=roda.filter(a=>a.fora>0);const Rf=R+3.4;fs.forEach((a,i)=>{const an=Math.PI/2+(i-(fs.length-1)/2)*.24;a.alvo=new THREE.Vector3(Math.cos(an)*Rf,0,Math.sin(an)*Rf);a.ang=an;if(!a.pos)a.pos=a.alvo.clone()});
   montaPraca()}
  /* ---- a bomba ---- */
- /* para onde a bomba vai: sorteio entre quem está na roda (nunca volta para quem acabou de passar, se der; pula quem já está com outra bomba) */
- function proximo(a,ant){const ls=naRoda().filter(x=>x!==a);if(!ls.length)return null;let c=ls.filter(x=>x!==ant&&!bombas.some(b=>b.h===x||b.para===x));if(!c.length)c=ls.filter(x=>!bombas.some(b=>b.h===x||b.para===x));if(!c.length)c=ls;return c[Math.floor(Math.random()*c.length)]}
+ /* para onde a bomba vai: sorteio justo, como tirar nomes de um saquinho. Quem já recebeu uma bomba nesta volta só recebe de novo
+    depois que todos da roda receberam; aí o saquinho enche de novo. Quem recebeu por último (metade da roda) ainda espera um pouco
+    na volta nova, para ninguém pegar duas vezes seguidas na virada. Pula quem está com outra bomba. */
+ let recebeu=new Set(),hist=[];
+ const livre=x=>!bombas.some(b=>b.h===x||b.para===x);
+ function candidatos(a){const ls=naRoda().filter(x=>x!==a);if(!ls.length)return {c:[],nova:false};const K=Math.max(0,Math.min(Math.floor((ls.length)/2),ls.length-1)),recentes=new Set(hist.slice(-K));
+  let c=ls.filter(x=>!recebeu.has(x)&&livre(x)&&!recentes.has(x));if(c.length)return {c,nova:false};
+  c=ls.filter(x=>!recebeu.has(x)&&livre(x));if(c.length)return {c,nova:false};
+  c=ls.filter(x=>livre(x)&&!recentes.has(x));if(!c.length)c=ls.filter(livre);if(!c.length)c=ls;return {c,nova:true}}
+ function proximo(a){const {c}=candidatos(a);return c.length?c[Math.floor(Math.random()*c.length)]:null}
+ function sorteia(a){const {c,nova}=candidatos(a);if(!c.length)return null;if(nova)recebeu=new Set();const x=c[Math.floor(Math.random()*c.length)];recebeu.add(x);hist.push(x);if(hist.length>200)hist.splice(0,100);return x}
  function pavioNovo(){return Math.max(PAVIO_MIN,PAVIO-ENCURTA*explosoes)*rnd(.8,1.2)}
- function criaBomba(a){const b={id:++bid,h:a,k:1,dur:pavioNovo(),voo:null,para:null};b.rest=b.dur;b.G=modeloBomba();cena.add(b.G);bombas.push(b);a.pegou++;TRILHA.efeito("acende");return b}
- function passa(b){const de=b.h,para=proximo(de,b.ant);if(!para||para===de)return;b.ant=de;b.voo={de,para,t:0};b.para=para;TRILHA.efeito("passa")}
+ function criaBomba(a){if(!recebeu.has(a)){recebeu.add(a);hist.push(a)}const b={id:++bid,h:a,k:1,dur:pavioNovo(),voo:null,para:null};b.rest=b.dur;b.G=modeloBomba();cena.add(b.G);bombas.push(b);a.pegou++;TRILHA.efeito("acende");return b}
+ function passa(b){const de=b.h,para=sorteia(de,b.ant);if(!para||para===de)return;b.ant=de;b.voo={de,para,t:0};b.para=para;TRILHA.efeito("passa")}
  function chega(b){b.h=b.voo.para;b.para=null;b.voo=null;b.k++;b.h.pegou++;manda()}
  function explode(b){const a=b.h;if(foco===b){foco=null;segura=2;pontoBum=a.pos.clone().setY(2.3)}cena.remove(b.G);bombas.splice(bombas.indexOf(b),1);explosoes++;a.exp++;a.vidas--;a.fuli=1;a.ops=2.5;boom(a.pos.clone().setY(2.3));TRILHA.efeito("bum");
   if(a.vidas<=0){a.fora=++saiu;grito("BUM!",`${esc(a.nome)} saiu da roda`);setTimeout(()=>TRILHA.efeito("saiu"),700);arruma()}else grito("BUM!",`${esc(a.nome)} perdeu uma vida`);
@@ -237,11 +246,11 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
   for(const b of [...bombas]){b.rest-=dt;if(b.voo){b.voo.t+=dt;if(b.voo.t>=VOO_B)chega(b)}
    if(b.rest<=0&&!b.voo)explode(b);
    else if(b.rest<6){b.tq=(b.tq||0)-dt;if(b.tq<=0){b.tq=b.rest<2?.18:b.rest<4?.3:.5;TRILHA.efeito("tique")}}}
-  for(const n of [...novas]){n.t-=dt;if(n.t<=0){novas.splice(novas.indexOf(n),1);const ls=naRoda();if(ls.length<2||bombas.length>=nb)continue;let a=n.de&&!n.de.fora?proximo(n.de):proximo(ls[Math.floor(Math.random()*ls.length)]);if(a)criaBomba(a);manda()}}
+  for(const n of [...novas]){n.t-=dt;if(n.t<=0){novas.splice(novas.indexOf(n),1);const ls=naRoda();if(ls.length<2||bombas.length>=nb)continue;const a=sorteia(n.de&&!n.de.fora?n.de:null,null);if(a)criaBomba(a);manda()}}
   /* quem saiu da sala sem querer: depois de 12 s sem sinal, sai da roda (se estiver com a bomba, ela passa) */
   for(const a of naRoda())if(!vivo(a)){const b=bombas.find(x=>x.h===a&&!x.voo);if(b)passa(b);a.vidas=0;a.fora=++saiu;arruma();if(naRoda().length<=1){termina();return}}}
  function comeca(){const js=conectados();if(js.length<2)return;roda=js.sort(()=>Math.random()-.5);for(const a of alunos.values()){zera(a);a.fora=roda.includes(a)?0:-1;a.pos=null}
-  for(const b of bombas)cena.remove(b.G);bombas=[];novas=[];explosoes=0;saiu=0;tJogo=0;pausa=false;$("tPausa").textContent="⏸ Pausar";arruma();
+  for(const b of bombas)cena.remove(b.G);bombas=[];novas=[];recebeu=new Set();hist=[];explosoes=0;saiu=0;tJogo=0;pausa=false;$("tPausa").textContent="⏸ Pausar";arruma();
   fase="contagem";contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;TRILHA.toca(null);manda()}
  function largada(){fase="jogo";TRILHA.toca(JOGO);const ls=naRoda();nb=Math.max(1,Math.min(ls.length-1,Math.round(ls.length/POR_BOMBA)));
   for(let i=0;i<nb;i++){const b=criaBomba(ls[Math.floor(i*ls.length/nb)]);b.dur=b.rest=pavioNovo()*(1+i*.18)}manda()}
@@ -369,7 +378,7 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
   if(fase=="contagem"){const c=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=TRILHA.contagem(c>.5?Math.ceil(c-.5):"JÁ!");if(c<=0){$("tCont").hidden=true;largada()}}
   if(fase=="jogo"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="jogo";i++)passo(real/n)}
   desenha(now/1000,dt,real)}
- window.__telao=()=>({alunos,get fase(){return fase},get roda(){return roda},get bombas(){return bombas},naRoda,comeca,termina,passo,ranking,proximo,get explosoes(){return explosoes},get pausa(){return pausa},cam,set VIDAS(v){VIDAS=v},get VIDAS(){return VIDAS},acelera(s){for(const b of bombas)b.rest=Math.min(b.rest,s)}});
+ window.__telao=()=>({alunos,get fase(){return fase},get roda(){return roda},get bombas(){return bombas},naRoda,comeca,termina,passo,ranking,proximo,simula(n){const b=bombas[0],seq=[];for(let i=0;i<n;i++){const x=sorteia(b.h,b.ant);b.ant=b.h;b.h=x;seq.push(x.id)}return seq},get explosoes(){return explosoes},get pausa(){return pausa},cam,set VIDAS(v){VIDAS=v},get VIDAS(){return VIDAS},acelera(s){for(const b of bombas)b.rest=Math.min(b.rest,s)}});
  OLIMP.selo($("tLob").querySelector(".card"),SALA,JOGO);
  RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
  arruma();marca();requestAnimationFrame(loop)}
