@@ -85,6 +85,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 <style>
 .hudf{position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(900px,92vw);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;pointer-events:none}
+.cacbox{position:fixed;top:128px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:rgba(60,8,20,.9);border:2px solid #ff5a64;border-radius:18px;padding:8px 18px;pointer-events:none;width:min(760px,80vw);animation:urgT .5s ease-in-out infinite alternate}
+.cacbox b{font:800 clamp(1.2rem,2.5vw,1.8rem)/1.05 "Baloo 2",sans-serif;display:block;margin-bottom:4px}
+.cacbox small{color:#ffd0d4;font-weight:700;white-space:nowrap}
+@keyframes urgT{to{box-shadow:0 0 28px #ff5a64}}
 .hudf .base{display:grid;gap:4px}.hudf .base b{font:800 1.3rem/1 "Baloo 2",sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .hpb{height:22px;border-radius:11px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.7);overflow:hidden}.hpb i{display:block;height:100%;background:linear-gradient(90deg,#ff5a64,#ffd84a 40%,#55e08a 70%);transition:width .25s}
 .rank{top:118px}
@@ -94,6 +98,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="telao" hidden>
  <canvas id="cv" aria-label="A muralha em 3D com os Bips da turma defendendo a base dos monstros"></canvas>
  <div class="hudf" id="tHud" hidden><div class="pl"><small>onda</small><b id="hOnda">1/5</b></div><div class="base"><b>🏰 Base</b><div class="hpb"><i id="hBase" style="width:100%"></i></div></div><div class="pl"><small>monstros</small><b id="hMon">0</b></div></div>
+ <div class="cacbox" id="tCac" hidden><span style="font-size:2rem">🎯</span><div><b id="tCacN">—</b><div class="hpb" style="height:12px"><i id="tCacHp" style="width:100%"></i></div></div><small id="tCacI"></small></div>
  <div class="rank" id="tRank" hidden></div>
  <div class="tt"><div class="pl"><small>código</small><b id="tCod">—</b></div><div class="pl"><small>acertos</small><b id="tAc">0</b></div><span class="esp"></span><button class="pl bt" id="tFim" hidden>🏁 Encerrar</button><div class="pl"><small>conexão</small><b id="tRedeTx">…</b></div></div>
  <div class="lob" id="tLob">
@@ -101,7 +106,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
    <div class="brandrow"><!--LOGO--></div>
    <h1>Bip <span>Fortaleza</span></h1>
    <div class="cod"><div><p>No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p></div><div class="num" id="tCod2">—</div></div>
-   <p>A turma inteira em cima da muralha, <b>todos juntos</b>. Ondas de monstros vêm pelo campo; no celular, <b>cada conta certa é um tiro de laser</b> do seu Bip no monstro mais perto. Acertando seguido, o tiro fica mais forte. Se os monstros chegarem na muralha, a base perde energia. Aguentem as <b>5 ondas</b> (a última tem um chefão) e a fortaleza está salva!</p>
+   <p>A turma inteira em cima da muralha, <b>todos juntos</b>. Ondas de monstros vêm pelo campo; no celular, <b>cada conta certa é um tiro de laser</b> do seu Bip no monstro mais perto. Acertando seguido, o tiro fica mais forte. Se os monstros chegarem na muralha, a base perde energia. Aguentem as <b>5 ondas</b> (a última tem um chefão) e a fortaleza está salva! A partir da 2ª onda aparece o <b>Caçador</b>: ele persegue um aluno sorteado, e cada um escolhe no celular se <b>ajuda o colega</b> ou <b>defende o castelo</b>. Cada aluno tem <b>3 corações</b>; quem perde todos vira <b>fantasma</b> e passa a congelar os monstros.</p>
    <div class="acts"><span>Contas:</span><div class="opc" id="tModo" role="group" aria-label="Tipo de conta"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misto</button></div></div>
    <p id="tNin">Ninguém entrou ainda. Os defensores aparecem aqui conforme os alunos entram.</p>
    <div class="raias" id="tRaias"></div>
@@ -114,6 +119,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <div class="pod" id="tPod" hidden><div class="card"><h2 id="tPodT">Fim!</h2><p id="tPodP"></p><div class="dest" id="tDest"></div><ol id="tPodL"></ol><div class="acts"><button class="btn go" id="tDeNovo">Jogar de novo</button><span class="esp"></span><button class="btn" id="tSair2">Fechar sala</button></div></div></div>
 </div>
 <!-- ================= CONTROLE ================= -->
+<style>
+.cacel{display:grid;gap:8px;background:linear-gradient(180deg,#a3122a,#5e0a1a);border:2px solid #ff5a64;border-radius:18px;padding:12px;color:#fff;text-align:center}
+.cacel b{font:800 clamp(1.2rem,6vw,1.6rem)/1.1 "Baloo 2",sans-serif}
+.cacel small{font-weight:700;opacity:.9}
+.cacel .escolha{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cacel .escolha button{min-height:58px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:800 1rem/1.15 "Baloo 2",sans-serif;touch-action:manipulation}
+.cacel .escolha button[aria-pressed="true"]{background:#fff;color:#a3122a;border-color:#fff}
+.cacel.eu{background:linear-gradient(180deg,#ff3d4f,#8a0f22);animation:urgC .5s ease-in-out infinite alternate}@keyframes urgC{to{filter:brightness(1.18)}}
+</style>
 <div id="ctl" hidden>
  <div class="ch"><button class="sair" id="cSair">← Sair</button><span class="tm" id="cTm">Bip Fortaleza</span><span class="st" id="cSt"></span></div>
  <div class="cm">
@@ -122,7 +136,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
    <h2 id="cMT">Conectando…</h2><p id="cMP">Ligando o seu celular ao telão.</p>
   </div>
   <div id="cJogo" hidden style="display:grid;gap:12px">
-   <div class="vel" style="grid-template-columns:auto 1fr"><b>🏰</b><div class="hpb" style="height:16px"><i id="cBase" style="width:100%"></i></div></div>
+   <div class="vel" style="grid-template-columns:auto 1fr auto"><b>🏰</b><div class="hpb" style="height:16px"><i id="cBase" style="width:100%"></i></div><span id="cVidas" style="font-size:1.2rem;letter-spacing:1px">❤️❤️❤️</span></div>
+   <div class="cacel" id="cCac" hidden><b id="cCacT">—</b><small id="cCacI"></small><div class="hpb" style="height:12px"><i id="cCacHp" style="width:100%"></i></div><div class="escolha" id="cEsc"><button data-mira="1" id="cAjuda">⚔ Atacar o monstro</button><button data-mira="0" id="cCastelo" aria-pressed="true">🏰 Defender o castelo</button></div></div>
    <div class="calc" id="cCalc"><div class="q" id="cQ">7 × 8</div><div class="ops" id="cOps"></div></div>
    <div class="vel" id="cVel" aria-live="polite"><div class="fogo" id="cSeq">⚡ 0</div><div class="niv" id="cNiv"><i></i><i></i><i></i><i></i><i></i></div><small id="cDica">Cada conta certa = um tiro. Acerte seguido para atirar mais forte!</small></div>
   </div>
@@ -136,7 +151,7 @@ const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),H
 const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const EVENTOS=["oi","acerto","erro","estado","tchau"];
+const EVENTOS=["oi","acerto","erro","estado","tchau","mira"];
 const JOGO="fortaleza";
 /*OLIMP*//*TRILHA*/
 const RT={hs:{},ch:null,bc:null,
@@ -160,8 +175,11 @@ function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):m
 const COR=k=>`hsl(${(k*47)%360}, 85%, 62%)`;/* com vírgulas: o three.js r128 só entende esse formato */
 const ONDAS=5,DANO=s=>1+(s>=3?1:0)+(s>=6?1:0);/* tiro: 1; com 3 seguidas, 2; com 6 seguidas, 3 */
 /* monstros: vida, velocidade (m/s), raio, cor, dano na base */
-const TIPOS={gosma:{hp:1,v:1.3,r:.78,c:0x55e08a,d:6},rapido:{hp:1,v:2.3,r:.6,c:0xffd84a,d:4},blindado:{hp:3,v:.9,r:.98,c:0x8a93b3,d:10},chefe:{hp:0,v:.6,r:2.3,c:0xb98cff,d:40}};
-const ORCAMENTO=[4,6,8,10,11];/* vida total de cada onda, por aluno */
+const TIPOS={gosma:{hp:1,v:2,r:.78,c:0x55e08a,d:4},rapido:{hp:1,v:3.2,r:.6,c:0xffd84a,d:3},blindado:{hp:4,v:1.4,r:.98,c:0x8a93b3,d:7},chefe:{hp:0,v:.8,r:2.3,c:0xb98cff,d:40}};
+const ORCAMENTO=[5,6,10,12,14];/* vida total de cada onda, por aluno (mais difícil desde dez/2026) */
+/* Caçador: a partir da 2ª onda, persegue um aluno sorteado; chega nele em CAC_T s. Cada aluno tem VIDAS corações; sem corações, vira fantasma */
+const VIDAS=3,CAC_T=15;
+TIPOS.cacador={hp:0,v:0,r:1.05,c:0x7a1630,d:0};
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
@@ -171,22 +189,26 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const marca=()=>document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));marca();
  document.querySelectorAll("#tModo button").forEach(b=>b.onclick=()=>{modo=b.dataset.m;marca();manda()});
  const alunos=new Map();const vivo=a=>a&&performance.now()-a.visto<12000;
- const zera=a=>{a.acertos=0;a.erros=0;a.seq=0;a.melhor=0;a.ult=0;a.kills=0;a.tiro=0;a.ops=0};
+ const zera=a=>{a.acertos=0;a.erros=0;a.seq=0;a.melhor=0;a.ult=0;a.kills=0;a.tiro=0;a.ops=0;a.vidas=VIDAS;a.fant=false;a.mira=null;a.salvou=0;a.cacado=0};
+ let cac=null,cacT=0,cacN=0,recebeuC=new Set(),ultAlvo=null,salvos=0,perdidos=0;
  let fase="espera",onda=0,sub="",subT=0,base=100,mons=[],fila=[],tiros=[],tJ=0,contFim=0,contT=0,venceu=false,derrotados=0,ordem=0;
  const def=()=>[...alunos.values()].filter(a=>a.G&&(vivo(a)||fase!="espera")).sort((x,y)=>x.ord-y.ord);
  RT.on("oi",p=>{if(!p||!p.id)return;let a=alunos.get(p.id);const novo=!a;if(!a){a={id:p.id,nome:"Bip",ord:ordem++};zera(a);a.cor=COR(a.ord);alunos.set(p.id,a)}a.visto=performance.now();a.nome=String(p.nome||a.nome).slice(0,16);
   const lk=p.look&&typeof p.look=="object"?JSON.stringify(p.look).slice(0,600):"";if(lk!=a.lk||!a.G){a.lk=lk;try{a.look=lk?JSON.parse(lk):null}catch(e){a.look=null}veste(a)}
   if(novo){lobby();manda()}});
  RT.on("tchau",p=>{if(p&&alunos.has(p.id)){alunos.get(p.id).visto=-1e9;lobby();manda()}});
- RT.on("acerto",p=>{if(p&&p.id)atira(p.id)});RT.on("erro",p=>{if(p&&p.id)erra(p.id)});
+ RT.on("acerto",p=>{if(p&&p.id){const a=alunos.get(p.id);if(a&&p.m!==undefined)a.mira=p.m||null;atira(p.id)}});
+ RT.on("mira",p=>{if(!p||!p.id)return;const a=alunos.get(p.id);if(!a)return;a.visto=performance.now();a.mira=p.c||null;manda()});RT.on("erro",p=>{if(p&&p.id)erra(p.id)});
  function lobby(){const ls=def().filter(vivo);$("tNin").hidden=ls.length>0;$("tGo").disabled=!ls.length;$("tRaias").innerHTML=ls.map(a=>`<span style="--c:${a.cor}"><b>🛡</b>${esc(a.nome)}</span>`).join("");muralha()}
  const totAc=()=>[...alunos.values()].reduce((s,a)=>s+a.acertos,0);
  const restam=()=>mons.filter(m=>m.hp>0).length+fila.length;
  function manda(){RT.envia("estado",{jogo:JOGO,fase,modo,sub,onda:onda+1,ONDAS,base:Math.max(0,Math.round(base)),restam:restam(),cont:fase=="contagem"?Math.ceil(contT):0,venceu,
-   jog:Object.fromEntries([...alunos.values()].map(a=>[a.id,{ac:a.acertos,k:a.kills,melhor:a.melhor,cor:a.cor}]))});
+   jog:Object.fromEntries([...alunos.values()].map(a=>[a.id,{ac:a.acertos,k:a.kills,melhor:a.melhor,cor:a.cor,v:a.vidas,f:a.fant,s:a.salvou}])),
+   cac:cac?{id:cac.id,alvo:cac.alvo.id,nome:cac.alvo.nome,t:Math.max(0,Math.ceil(falta())),hp:+(Math.max(0,cac.m.hp)/cac.m.hp0).toFixed(2),aj:ajudando().length}:null});
+  if(cac&&fase=="jogo"){$("tCac").hidden=false;$("tCacN").textContent=`O Caçador está atrás de ${cac.alvo.nome}!`;$("tCacHp").style.width=Math.max(0,cac.m.hp/cac.m.hp0*100)+"%";const n=ajudando().length;$("tCacI").textContent=`⏱ ${Math.max(0,Math.ceil(falta()))} s · 🛡 ${n} ${n==1?"ajudando":"ajudando"}`}else $("tCac").hidden=true;
   if(fase=="jogo"){$("hOnda").textContent=`${onda+1}/${ONDAS}`;$("hBase").style.width=Math.max(0,base)+"%";$("hMon").textContent=restam();$("tAc").textContent=totAc();
    const top=[...alunos.values()].filter(a=>a.acertos).sort((x,y)=>y.kills-x.kills||y.acertos-x.acertos).slice(0,6);
-   $("tRank").innerHTML=top.map((a,k)=>`<div style="--c:${a.cor}"><b>${k+1}º</b><span>${esc(a.nome)}</span><small>👾 ${a.kills} · ${a.acertos}✓</small></div>`).join("")}
+   $("tRank").innerHTML=top.map((a,k)=>`<div style="--c:${a.cor}"><b>${k+1}º</b><span>${esc(a.nome)}</span><small>${a.fant?"👻":`<span style="color:#ff5a64">${"♥".repeat(a.vidas)}</span>`} · 👾 ${a.kills}</small></div>`).join("")}
   $("tRank").hidden=fase!="jogo";$("tHud").hidden=fase!="jogo";$("tFim").hidden=fase!="jogo"}
  setInterval(()=>{manda();if(fase=="espera")lobby()},250);
 
@@ -220,7 +242,13 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  function veste(a){if(a.G)cena.remove(a.G);const G=new THREE.Group(),P=BIPV.buildBody();try{BIPV.dress(P,a.look||BIPV.DEFAULT)}catch(e){}P.glow.visible=false;P.g.scale.setScalar(.55);P.g.rotation.y=Math.PI;/* olha para o campo (−z) */
   const arma=new THREE.Group(),c1=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.6),mat(0x2b2f45)),c2=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,8),mat(a.cor||"#5ef0e0",{emissive:0x5ef0e0,emissiveIntensity:.4}));
   c2.rotation.x=Math.PI/2;c2.position.z=.42;arma.add(c1,c2);arma.position.set(0,-.7,.2);P.arms[1].add(arma);
-  P.g.traverse(o=>{if(o.isMesh)o.castShadow=true});G.add(P.g);const et=etiqueta(a.nome,a.cor||"#fff",.75);et.position.y=1.95;G.add(et);cena.add(G);a.G=G;a.P=P;a.humor="";a.pisca=rnd(1,4);a.ph=Math.random()*6;muralha()}
+  P.g.traverse(o=>{if(o.isMesh)o.castShadow=true});G.add(P.g);a.G=G;a.P=P;a.et=null;rotulo(a);cena.add(G);a.humor="";a.pisca=rnd(1,4);a.ph=Math.random()*6;muralha()}
+ /* nome e corações em cima de cada Bip; fantasma ganha 👻 */
+ function rotulo(a){const v=Math.max(0,a.vidas??VIDAS),tx=a.fant?`👻 ${a.nome}`:a.nome,co=a.fant?"":"♥".repeat(v),k=tx+"|"+co;if(a.et&&a.et.userData.k===k)return;if(a.et){a.G.remove(a.et);a.et.material.map.dispose()}
+  /* nome na cor do aluno e corações em vermelho */const c=document.createElement("canvas");c.width=320;c.height=64;const g=c.getContext("2d");g.font='800 38px "Baloo 2",system-ui,sans-serif';const w1=g.measureText(tx+(co?" ":"")).width,w2=g.measureText(co).width,w=Math.min(314,w1+w2+28);
+  g.fillStyle="rgba(10,14,40,.82)";g.beginPath();g.roundRect((320-w)/2,6,w,52,26);g.fill();g.textBaseline="middle";g.textAlign="left";let x=(320-w1-w2)/2;g.fillStyle=a.fant?"#bfe6ff":a.cor||"#fff";g.fillText(tx,x,34);g.fillStyle="#ff4d5e";g.fillText(co,x+w1,34);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const et=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));et.scale.set(2,.4,1);et.renderOrder=5;et.userData.k=k;et.position.y=1.95;a.G.add(et);a.et=et}
+ function viraFantasma(a){a.fant=true;a.mira=null;if(a.P)a.P.g.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.38;o.material.depthWrite=false;if(o.material.color)o.material.color.lerp(new THREE.Color(0xbfe6ff),.6)}});rotulo(a)}
  function posiciona(){const ls=def();const n=ls.length;ls.forEach((a,k)=>{const x=n>1?-W/2+2.2+k*(W-4.4)/(n-1):0;a.G.position.set(x,WH,.2);a.G.visible=fase!="espera"||vivo(a);a.x=x})}
  /* ---- monstros ---- */
  const olhoB=mat(0xffffff),olhoP=mat(0x111428);
@@ -229,17 +257,25 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
   if(tipo=="blindado"){const cap=new THREE.Mesh(new THREE.SphereGeometry(r*1.04,18,10,0,Math.PI*2,0,Math.PI/2.2),mat(0x5d6480,{metalness:.5,roughness:.3}));cap.position.y=r*.9;G.add(cap)}
   if(tipo=="chefe"){for(let i=0;i<5;i++){const cn=new THREE.Mesh(new THREE.ConeGeometry(r*.16,r*.5,6),mat(0xffd84a,{metalness:.4}));const a=-.8+i*.4;cn.position.set(Math.sin(a)*r*.6,r*1.75,Math.cos(a)*r*.2-r*.1);G.add(cn)}
    [-1,1].forEach(s=>{const sb=new THREE.Mesh(new THREE.BoxGeometry(r*.4,r*.08,r*.1),olhoP);sb.position.set(s*r*.36,r*1.32,r*.85);sb.rotation.z=s*.35;G.add(sb)})}
+  if(tipo=="cacador"){/* caçador: vinho, com chifres, garras e olhos vermelhos */for(const s of[-1,1]){const ch=new THREE.Mesh(new THREE.ConeGeometry(r*.18,r*.7,6),mat(0x2b2f45));ch.position.set(s*r*.45,r*1.65,0);ch.rotation.z=-s*.45;G.add(ch);
+    const ga=new THREE.Mesh(new THREE.ConeGeometry(r*.12,r*.45,5),mat(0xfff1dd));ga.position.set(s*r*.85,r*.5,r*.55);ga.rotation.x=1.2;G.add(ga)}
+   G.children.filter(o=>o.geometry&&o.geometry.type=="SphereGeometry"&&o!==corpo).forEach(o=>{if(o.children[0])o.children[0].material=mat(0xff2a3a,{emissive:0xff2a3a,emissiveIntensity:.8})})}
   if(tipo=="rapido"){const ra=new THREE.Mesh(new THREE.ConeGeometry(r*.4,r*.9,6),mat(0xff9a3c));ra.position.set(0,r*.9,-r*.9);ra.rotation.x=-1.2;G.add(ra)}
-  cena.add(G);const hp=tipo=="chefe"?Math.round(8+def().length*1.6):T.hp;
+  cena.add(G);const hp=tipo=="chefe"?Math.round(10+def().length*2.2):tipo=="cacador"?Math.round(4+def().filter(a=>!a.fant).length*1.4):T.hp;
   const m={tipo,T,G,corpo,hp,hp0:hp,pend:0,x:rnd(-W/2+1.5,W/2-1.5),z:ZL+rnd(-2,2),ph:Math.random()*6,dor:0};if(tipo=="chefe")m.x=0;if(hp>1){m.bar=barra();m.bar.position.y=r*2.3+.3;G.add(m.bar);pintaBarra(m)}return m}
  function barra(){const c=document.createElement("canvas");c.width=128;c.height=20;const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(1.6,.25,1);s.userData.c=c;s.renderOrder=4;return s}
  function pintaBarra(m){const c=m.bar.userData.c,g=c.getContext("2d");g.clearRect(0,0,128,20);g.fillStyle="rgba(10,14,40,.85)";g.fillRect(0,0,128,20);g.fillStyle="#ff5a64";g.fillRect(3,3,122*m.hp/m.hp0,14);m.bar.material.map.needsUpdate=true;if(m.tipo=="chefe")m.bar.scale.set(3.6,.45,1)}
  /* onda: a vida total dos monstros cresce com o número de alunos; a última tem o chefão */
  function montaOnda(w){const n=Math.max(1,def().length);let orc=Math.round(n*ORCAMENTO[w]);const opc=w==0?["gosma"]:w==1?["gosma","gosma","rapido"]:["gosma","rapido","blindado","blindado"];const lista=[];
-  while(orc>0){const t=pick(opc);lista.push(t);orc-=TIPOS[t].hp}const dur=20+w*3;fila=lista.map(t=>({t,em:rnd(0,dur)})).sort((a,b)=>a.em-b.em);if(w==ONDAS-1)fila.push({t:"chefe",em:dur*.4});fila.sort((a,b)=>a.em-b.em);subT=0}
+  while(orc>0){const t=pick(opc);lista.push(t);orc-=TIPOS[t].hp}const dur=15+w*2;fila=lista.map(t=>({t,em:rnd(0,dur)})).sort((a,b)=>a.em-b.em);if(w==ONDAS-1)fila.push({t:"chefe",em:dur*.4});fila.sort((a,b)=>a.em-b.em);subT=0}
  /* tiro: vai no monstro mais perto da muralha que ainda não está "condenado" pelos tiros a caminho */
  function atira(id){const a=alunos.get(id);if(!a||fase!="jogo")return;a.visto=performance.now();a.acertos++;a.seq++;a.melhor=Math.max(a.melhor,a.seq);a.ult=tJ;a.tiro=.35;a.ops=0;TRILHA.efeito("laser");
-  const vivos=mons.filter(m=>m.hp-m.pend>0).sort((x,y)=>y.z-x.z);const alvo=vivos[0];if(!alvo||!a.G)return;const d=DANO(a.seq);alvo.pend+=d;
+  const vivos=mons.filter(m=>m.tipo!="cacador"&&m.hp-m.pend>0).sort((x,y)=>y.z-x.z);let alvo=vivos[0];
+  /* quem é perseguido sempre atira no Caçador; quem escolheu ajudar também */
+  if(!a.fant&&cac&&(cac.alvo===a||a.mira===cac.id)&&cac.m.hp>0)alvo=cac.m;
+  if(!alvo||!a.G)return;
+  if(a.fant){/* fantasma: o tiro congela o monstro (fica mais lento), sem dano */const p=a.G.position.clone().add(new THREE.Vector3(0,1.1,-.6)),bola=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:0xbfe6ff,transparent:true,opacity:.8}));bola.position.copy(p);cena.add(bola);tiros.push({a,alvo,d:0,gelo:true,bola,t:0,p0:p});return}
+  const d=DANO(a.seq);alvo.pend+=d;
   const p=a.G.position.clone().add(new THREE.Vector3(.35,1.1,-.6)),bola=new THREE.Mesh(new THREE.SphereGeometry(.16+d*.06,10,8),new THREE.MeshBasicMaterial({color:new THREE.Color(a.cor)}));bola.position.copy(p);cena.add(bola);
   tiros.push({a,alvo,d,bola,t:0,p0:p})}
  function erra(id){const a=alunos.get(id);if(!a||fase!="jogo")return;a.erros++;a.seq=0;a.ult=tJ;a.ops=1}
@@ -247,32 +283,52 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const pTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),r=g.createRadialGradient(32,32,4,32,32,30);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
  const fx=[];for(let i=0;i<160;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:pTex,transparent:true,depthWrite:false}));s.visible=false;cena.add(s);fx.push({s,t:0,v:new THREE.Vector3()})}let iF=0;
  const puf=(p,cor,n,f=1)=>{for(let k=0;k<n;k++){const q=fx[iF++%fx.length];q.t=q.t0=rnd(.3,.7);q.s.visible=true;q.s.position.copy(p);q.s.material.color.set(cor);q.v.set(rnd(-3,3),rnd(1,5),rnd(-3,3)).multiplyScalar(f);q.s.scale.setScalar(rnd(.3,.6)*f)}};
- function morre(m,a){TRILHA.efeito(m.tipo=="chefe"?"ko":"explode");m.hp=0;cena.remove(m.G);derrotados++;if(a)a.kills++;puf(m.G.position.clone().setY(m.T.r),m.T.c,m.tipo=="chefe"?40:14,m.tipo=="chefe"?2:1)}
+ function morre(m,a){if(m.tipo=="cacador"&&cac&&cac.m===m){salvou()}TRILHA.efeito(m.tipo=="chefe"?"ko":"explode");m.hp=0;cena.remove(m.G);derrotados++;if(a)a.kills++;puf(m.G.position.clone().setY(m.T.r),m.T.c,m.tipo=="chefe"?40:14,m.tipo=="chefe"?2:1)}
+ /* ---- o Caçador ---- */
+ const ajudando=()=>cac?def().filter(a=>!a.fant&&a!==cac.alvo&&a.mira===cac.id&&vivo(a)):[];
+ const falta=()=>cac?(-1.2-cac.m.z)/cac.m.vC:0;
+ function sorteiaAlvo(){/* sorteio justo (saquinho): ninguém é perseguido de novo antes de todos */const ls=def().filter(a=>!a.fant&&vivo(a)&&a.x!=null);if(ls.length<2)return null;
+  let c=ls.filter(a=>!recebeuC.has(a));if(!c.length){recebeuC=new Set();c=ls.filter(a=>a!==ultAlvo)}const x=c[Math.floor(Math.random()*c.length)];recebeuC.add(x);ultAlvo=x;return x}
+ function criaCacador(alvo){alvo=alvo||sorteiaAlvo();if(!alvo){cacT=5;return null}const m=novoMonstro("cacador");m.x=alvo.x;m.z=-31;m.vC=(31-1.2)/CAC_T;
+  const pl=etiqueta(`🎯 ${alvo.nome}`,"#ff5a64",1.3);pl.position.y=m.T.r*2.3+1;m.G.add(pl);mons.push(m);
+  const anel=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,28),new THREE.MeshBasicMaterial({color:0xff2a3a}));anel.rotation.x=Math.PI/2;anel.position.y=1.55;alvo.G.add(anel);
+  cac={id:++cacN,m,alvo,anel};alvo.cacado++;for(const a of alunos.values())a.mira=null;
+  aviso(`🎯 O Caçador está atrás de ${alvo.nome}!`,"Ajudem o colega ou defendam o castelo!",2.6);TRILHA.efeito("alerta");manda();return m}
+ function tiraCac(){if(!cac)return;cac.alvo.G&&cac.alvo.G.remove(cac.anel);for(const a of alunos.values())a.mira=null;cac=null;cacT=16+rnd(0,6);manda()}
+ function salvou(){const hs=ajudando();hs.forEach(a=>a.salvou++);salvos++;const n=hs.length;aviso(`🛡 A turma salvou ${cac.alvo.nome}!`,n?`${n} ${n==1?"herói ajudou":"heróis ajudaram"}`:`${cac.alvo.nome} se defendeu sozinho!`,2.4);TRILHA.efeito("marco");tiraCac()}
+ function pega(m){const a=cac.alvo;m.hp=0;cena.remove(m.G);perdidos++;a.vidas=Math.max(0,a.vidas-1);a.ops=2;puf(new THREE.Vector3(a.x,WH+1,.2),0xff2a3a,22,1.2);tremor=.45;TRILHA.efeito("pow",20);
+  if(a.vidas<=0){viraFantasma(a);aviso(`💥 O Caçador pegou ${a.nome}!`,`${a.nome} virou fantasma: agora congela os monstros`,2.8);setTimeout(()=>TRILHA.efeito("saiu"),500)}
+  else{rotulo(a);aviso(`💥 O Caçador pegou ${a.nome}!`,`${a.nome} perdeu um coração`,2.4)}tiraCac()}
  /* ---- jogo ---- */
  let avT=0;function aviso(t,s,d=1.8){$("tAv").innerHTML=esc(t)+(s?`<small>${s}</small>`:"");$("tAv").hidden=false;avT=d}
- function comeca(){for(const a of alunos.values())zera(a);mons.forEach(m=>cena.remove(m.G));mons=[];tiros.forEach(t=>cena.remove(t.bola));tiros=[];base=100;onda=0;derrotados=0;venceu=false;tJ=0;
+ function comeca(){for(const a of alunos.values()){const era=a.fant;zera(a);if(era)veste(a);else if(a.G){if(a.anelC)a.G.remove(a.anelC);rotulo(a)}}mons.forEach(m=>cena.remove(m.G));mons=[];tiros.forEach(t=>cena.remove(t.bola));tiros=[];base=100;onda=0;derrotados=0;venceu=false;tJ=0;cac=null;cacT=6;recebeuC=new Set();ultAlvo=null;salvos=0;perdidos=0;
   TRILHA.toca(null);fase="contagem";contFim=performance.now()+3500;$("tLob").hidden=true;$("tPod").hidden=true;muralha();manda()}
  function anuncia(){TRILHA.toca(onda==ONDAS-1?"chefe":"fortaleza");TRILHA.efeito("buzina");sub="anuncio";subT=2.6;aviso(onda==ONDAS-1?`Onda ${onda+1}: o chefão!`:`Onda ${onda+1}`,onda==0?"Acertem as contas para atirar!":"Preparem os lasers!");manda()}
- function termina(ok){if(fase=="fim")return;fase="fim";TRILHA.vinheta(ok===false?"derrota":"vitoria");if(ok)TRILHA.efeito("torcida");TRILHA.toca("lobby");venceu=ok;sub="";
+ function termina(ok){if(fase=="fim")return;if(cac){cena.remove(cac.m.G);tiraCac()}fase="fim";TRILHA.vinheta(ok===false?"derrota":"vitoria");if(ok)TRILHA.efeito("torcida");TRILHA.toca("lobby");venceu=ok;sub="";
   $("tPodT").textContent=ok?"🏆 A fortaleza resistiu às 5 ondas!":ok===null?`🛑 Defesa encerrada na onda ${onda+1}`:`💥 A base caiu na onda ${onda+1}`;$("tPodP").textContent=ok?`Vitória da turma! A base terminou com ${Math.round(base)}% de energia.`:ok===null?`A base estava com ${Math.round(base)}% de energia.`:"Quase lá! Acertando mais rápido, a turma segura mais monstros. Vamos de novo?";
   const ls=[...alunos.values()].filter(a=>a.acertos||vivo(a)),k1=[...ls].sort((x,y)=>y.kills-x.kills)[0],ac=[...ls].sort((x,y)=>y.acertos-x.acertos)[0],sq=[...ls].sort((x,y)=>y.melhor-x.melhor)[0];
-  $("tDest").innerHTML=`<div><small>👾 Monstros derrotados</small><b>${derrotados}</b></div>`+(k1&&k1.kills?`<div><small>🎯 Mais monstros derrubados</small><b>${esc(k1.nome)}</b> · ${k1.kills}</div>`:"")+(ac&&ac.acertos?`<div><small>⚡ Mais contas certas</small><b>${esc(ac.nome)}</b> · ${ac.acertos}</div>`:"")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor}</div>`:"")+`<div><small>🧮 A turma acertou</small><b>${totAc()}</b> contas</div>`;
+  $("tDest").innerHTML=`<div><small>👾 Monstros derrotados</small><b>${derrotados}</b></div>`+(k1&&k1.kills?`<div><small>🎯 Mais monstros derrubados</small><b>${esc(k1.nome)}</b> · ${k1.kills}</div>`:"")+(ac&&ac.acertos?`<div><small>⚡ Mais contas certas</small><b>${esc(ac.nome)}</b> · ${ac.acertos}</div>`:"")+(sq&&sq.melhor?`<div><small>🔥 Maior sequência</small><b>${esc(sq.nome)}</b> · ${sq.melhor}</div>`:"")+(salvos+perdidos?`<div><small>🎯 Caçadores</small><b>${salvos}</b> ${salvos==1?"colega salvo":"colegas salvos"} · ${perdidos} ${perdidos==1?"pego":"pegos"}</div>`:"")+(()=>{const h=[...ls].sort((x,y)=>y.salvou-x.salvou)[0];return h&&h.salvou?`<div><small>🛡 Mais salvou colegas</small><b>${esc(h.nome)}</b> · ${h.salvou}</div>`:""})()+`<div><small>🧮 A turma acertou</small><b>${totAc()}</b> contas</div>`;
   $("tPodL").innerHTML=[...ls].sort((x,y)=>y.acertos-x.acertos).map((a,k)=>`<li style="--c:${a.cor}"><b>${k+1}º</b><span>${esc(a.nome)}</span><small>${a.acertos}✓ · 👾 ${a.kills}</small></li>`).join("");
-  OLIMP.registra(SALA,ls.map(a=>({id:a.id,nome:a.nome,pts:a.acertos+(ok?10:0)+(k1&&a.id==k1.id?5:0),m:null})));OLIMP.botoes($("tPod").querySelector(".acts"),RT,SALA,COD,modo);
+  OLIMP.registra(SALA,ls.map(a=>({id:a.id,nome:a.nome,pts:a.acertos+(ok?10:0)+(k1&&a.id==k1.id?5:0)+a.salvou*3,m:null})));OLIMP.botoes($("tPod").querySelector(".acts"),RT,SALA,COD,modo);
   aviso(ok?"VITÓRIA!":ok===null?"FIM!":"A BASE CAIU!","",2.4);setTimeout(()=>{if(fase=="fim")$("tPod").hidden=false},2600);manda()}
  function passo(dt){tJ+=dt;
   if(sub=="anuncio"){subT-=dt;if(subT<=0){sub="onda";montaOnda(onda);manda()}}
   else if(sub=="onda"){subT+=dt;while(fila.length&&fila[0].em<=subT){mons.push(novoMonstro(fila.shift().t))}
-   for(const m of mons){if(m.hp<=0)continue;m.z+=m.T.v*dt;m.dor-=dt;if(m.z>=-1.2){/* chegou na muralha: bate na base e some */base-=m.T.d;TRILHA.efeito("impacto");m.hp=0;cena.remove(m.G);puf(new THREE.Vector3(m.x,1.4,-.8),0xffffff,m.tipo=="chefe"?30:10);tremor=m.tipo=="chefe"?.6:.18;if(base<=0){base=0;termina(false);return}}}
+   if(onda>=1&&!cac&&fila.length){cacT-=dt;if(cacT<=0)criaCacador()}
+   for(const m of mons){if(m.hp<=0)continue;
+    if(m.tipo=="cacador"){if(!cac||cac.m!==m){m.hp=0;cena.remove(m.G);continue}const a=cac.alvo;if(a.fant||!vivo(a)){m.hp=0;cena.remove(m.G);puf(m.G.position.clone(),0x7a1630,10);tiraCac();continue}
+     m.x+=(a.x-m.x)*Math.min(1,dt*2);m.z+=m.vC*dt;m.dor-=dt;if(m.z>=-1.2)pega(m);continue}
+    m.lento=(m.lento||0)-dt;m.z+=m.T.v*(m.lento>0?.45:1)*dt;m.dor-=dt;if(m.z>=-1.2){/* chegou na muralha: bate na base e some */base-=m.T.d;TRILHA.efeito("impacto");m.hp=0;cena.remove(m.G);puf(new THREE.Vector3(m.x,1.4,-.8),0xffffff,m.tipo=="chefe"?30:10);tremor=m.tipo=="chefe"?.6:.18;if(base<=0){base=0;termina(false);return}}}
    mons=mons.filter(m=>m.hp>0);if(!fila.length&&!mons.length&&!tiros.length){onda++;if(onda>=ONDAS){termina(true);return}anuncia()}}
   for(let i=tiros.length-1;i>=0;i--){const t=tiros[i];t.t+=dt/.28;const alvo=t.alvo,dest=new THREE.Vector3(alvo.x,alvo.T.r*.9,alvo.z);t.bola.position.lerpVectors(t.p0,dest,Math.min(1,t.t));t.bola.position.y+=Math.sin(Math.min(1,t.t)*Math.PI)*1.2;
-   if(t.t>=1){cena.remove(t.bola);tiros.splice(i,1);alvo.pend-=t.d;if(alvo.hp>0){alvo.hp-=t.d;alvo.dor=.25;puf(dest,t.a.cor,5,.6);if(alvo.hp<=0)morre(alvo,t.a);else if(alvo.bar)pintaBarra(alvo)}}}}
+   if(t.t>=1){cena.remove(t.bola);tiros.splice(i,1);if(t.gelo){if(alvo.hp>0){alvo.lento=3;puf(dest,0xbfe6ff,6,.6)}continue}alvo.pend-=t.d;if(alvo.hp>0){alvo.hp-=t.d;alvo.dor=.25;puf(dest,t.a.cor,5,.6);if(alvo.hp<=0)morre(alvo,t.a);else if(alvo.bar)pintaBarra(alvo)}}}}
  let tremor=0;
  function anima(a,t,dt){const P=a.P;if(!P)return;a.tiro-=dt;a.ops-=dt;a.pisca-=dt;
   let humor="normal";if(fase=="fim")humor=venceu?"festa":"ops";else if(a.ops>0)humor="ops";else if(a.tiro>0)humor="festa";else if(a.pisca<0){humor="pisca";if(a.pisca<-.14)a.pisca=rnd(2,5)}else if(fase=="jogo"&&tJ-a.ult>5)humor="pensa";
   if(humor!==a.humor){try{BIPV.setMood(P,humor)}catch(e){}a.humor=humor}
   const A=P.arms;if(fase=="fim"&&venceu){const w=Math.sin(t*7+a.ph);a.G.position.y=WH+Math.abs(Math.sin(t*6+a.ph))*.3;A.forEach(x=>{x.rotation.x=-2.9+w*.2;x.rotation.z=0});return}
-  a.G.position.y=WH+Math.abs(Math.sin(t*2.4+a.ph))*.03;const k=a.tiro>0?a.tiro/.35:0;A[1].rotation.x=-1.5+k*.35;A[1].rotation.z=-.1;A[0].rotation.x=-.25+Math.sin(t*2+a.ph)*.05;A[0].rotation.z=.12;P.inner.rotation.x=-k*.12;
+  a.G.position.y=a.fant?WH+.45+Math.sin(t*2+a.ph)*.15:WH+Math.abs(Math.sin(t*2.4+a.ph))*.03;
+  if(cac&&cac.alvo===a){const k2=1+Math.sin(t*10)*.15;cac.anel.scale.set(k2,k2,k2);if(a.humor!=="ops"){try{BIPV.setMood(P,"ops")}catch(e){}a.humor="ops"}}const k=a.tiro>0?a.tiro/.35:0;A[1].rotation.x=-1.5+k*.35;A[1].rotation.z=-.1;A[0].rotation.x=-.25+Math.sin(t*2+a.ph)*.05;A[0].rotation.z=.12;P.inner.rotation.x=-k*.12;
   try{BIPV.tick(P,t,dt)}catch(e){}}
  function desenha(t,dt,real){const ls=def().filter(a=>a.G.visible);for(const a of ls)anima(a,t,dt);
   for(const m of mons){if(m.hp<=0)continue;const pulo=Math.abs(Math.sin(t*m.T.v*3.2+m.ph));m.G.position.set(m.x+(m.dor>0?rnd(-.08,.08):0),pulo*m.T.r*.25,m.z);m.corpo.scale.set(1+(m.dor>0?.12:0),.85-pulo*.08,1);m.G.rotation.y=Math.sin(t*2+m.ph)*.15}
@@ -288,7 +344,7 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
   if(fase=="contagem"){contT=(contFim-now)/1000;$("tCont").hidden=false;$("tCont").textContent=TRILHA.contagem(contT>.5?Math.ceil(contT-.5):"JÁ!");if(contT<=0){TRILHA.toca(JOGO);fase="jogo";$("tCont").hidden=true;anuncia();manda()}}
   if(fase=="jogo"){const n=Math.max(1,Math.ceil(real/.034));for(let i=0;i<n&&fase=="jogo";i++)passo(real/n)}
   desenha(now/1000,dt,real)}
- window.__telao=()=>({spawn:tp=>{const m=novoMonstro(tp);mons.push(m);return m},alunos,get fase(){return fase},get sub(){return sub},get onda(){return onda},set onda(v){onda=v},get base(){return base},set base(v){base=v},get mons(){return mons},get fila(){return fila},get tiros(){return tiros},atira,erra,passo,comeca,termina,cam,get derrotados(){return derrotados},get venceu(){return venceu},anuncia});
+ window.__telao=()=>({spawn:tp=>{const m=novoMonstro(tp);mons.push(m);return m},alunos,get fase(){return fase},get sub(){return sub},get onda(){return onda},set onda(v){onda=v},get base(){return base},set base(v){base=v},get mons(){return mons},get fila(){return fila},get tiros(){return tiros},atira,erra,passo,comeca,termina,cam,get derrotados(){return derrotados},get cac(){return cac},criaCacador,sorteiaAlvo,get salvos(){return salvos},get perdidos(){return perdidos},get venceu(){return venceu},anuncia});
  OLIMP.selo($("tLob").querySelector(".card"),SALA,JOGO);
  RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{$("tRedeTx").textContent=ok?"ok":"falhou";if(!ok){$("tAviso").hidden=false;$("tAviso").textContent="Não consegui ligar o tempo real. Confira a internet e recarregue a página."}});
  muralha();lobby();requestAnimationFrame(loop)}
@@ -300,25 +356,35 @@ function controle(){$("ctl").hidden=false;
  let nome="Bip";try{const ps=JSON.parse(localStorage.getItem("bipsite-profiles")||"[]");const p=ps.find(x=>x.id==pid);if(p)nome=p.name||p.nome||nome}catch(e){}
  if(Q.get("nome"))nome=Q.get("nome");
  const ID=(info.token?String(info.token).slice(0,8):"")+pid,SALA=Q.get("sala")||info.sala||"local";
- let est=null,conta=null,trava=0,niv=0,certas=0,seq=0;
+ let est=null,conta=null,trava=0,niv=0,certas=0,seq=0,cacId=0,ajudo=false,ultV=null;
  const msg=(t,p)=>{$("cMsg").hidden=false;$("cJogo").hidden=true;$("cMT").textContent=t;$("cMP").innerHTML=p||""};
  const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
  $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
  function nova(){conta=novaConta(est?est.modo:"tabuada",niv);$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
- function desenhaF(){const k=Math.min(5,seq);$("cSeq").textContent=(seq>=3?"🔥 ":"⚡ ")+seq;document.querySelectorAll("#cNiv i").forEach((i,j)=>i.classList.toggle("on",j<k));
+ function desenhaF(){const k=Math.min(5,seq);const eu=est&&(est.jog||{})[ID];if(eu&&eu.f)return;$("cSeq").textContent=(seq>=3?"🔥 ":"⚡ ")+seq;document.querySelectorAll("#cNiv i").forEach((i,j)=>i.classList.toggle("on",j<k));
   $("cDica").textContent=seq<3?"Cada conta certa = um tiro. Com 3 seguidas, o tiro vale 2!":seq<6?"🔥 Tiro duplo! Com 6 seguidas, vale 3!":"🔥🔥 Tiro triplo! Continue acertando!"}
  $("cOps").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b||performance.now()<trava||!est||est.fase!="jogo")return;
-  if(+b.dataset.v==conta.r){certas++;seq++;niv=Math.min(3,Math.floor(certas/8));RT.envia("acerto",{id:ID});
+  if(+b.dataset.v==conta.r){certas++;seq++;niv=Math.min(3,Math.floor(certas/8));RT.envia("acerto",{id:ID,m:est.cac&&ajudo?est.cac.id:0});
    $("cQ").textContent=`${conta.t} = ${conta.r} ✓`;$("cQ").className="q ok";vibra(20);desenhaF();$("cVel").classList.remove("puxa");void $("cVel").offsetWidth;$("cVel").classList.add("puxa");trava=performance.now()+300;setTimeout(nova,300)}
   else{seq=0;RT.envia("erro",{id:ID});desenhaF();$("cQ").textContent=`${conta.t} = ${conta.r}`;$("cQ").className="q no";$("cCalc").classList.remove("treme");void $("cCalc").offsetWidth;$("cCalc").classList.add("treme");vibra([40,40,40]);
    document.querySelectorAll("#cOps button").forEach(x=>x.disabled=true);trava=performance.now()+1300;setTimeout(nova,1300)}});
+ /* escolha: atacar o monstro que está no colega ou defender o castelo */
+ $("cEsc").addEventListener("click",e=>{const b=e.target.closest("button[data-mira]");if(!b||!est||!est.cac)return;ajudo=b.dataset.mira=="1";marcaEsc();RT.envia("mira",{id:ID,c:ajudo?est.cac.id:null});vibra(15)});
+ function marcaEsc(){$("cAjuda").setAttribute("aria-pressed",ajudo);$("cCastelo").setAttribute("aria-pressed",!ajudo)}
+ function cacador(e,eu){const c=e.cac;if(!c||e.fase!="jogo"||(eu&&eu.f)){$("cCac").hidden=true;ajudo=false;return}
+  if(c.id!==cacId){cacId=c.id;ajudo=false;marcaEsc();vibra(c.alvo==ID?[200,80,200,80,200]:[60,40,60])}
+  $("cCac").hidden=false;$("cCacHp").style.width=(c.hp*100)+"%";const sou=c.alvo==ID;$("cCac").classList.toggle("eu",sou);$("cEsc").hidden=sou;
+  $("cCacT").textContent=sou?"🎯 O Caçador está atrás de VOCÊ!":`⚠ ${c.nome} está sob ataque!`;
+  $("cCacI").textContent=sou?`Seus tiros vão nele. ${c.aj} ${c.aj==1?"colega está":"colegas estão"} ajudando · ⏱ ${c.t} s`:`⏱ ${c.t} s · 🛡 ${c.aj} ajudando`;
+  $("cAjuda").textContent=`⚔ Atacar o monstro de ${c.nome}`}
  let ult="";
  RT.on("estado",e=>{if(OLIMP.troca(e,JOGO,pid))return;est=e;if(e.fase=="fechada"){msg("A sala fechou","O professor encerrou o jogo.");return}
   const eu=(e.jog||{})[ID];document.getElementById("ctl").style.setProperty("--c",eu?eu.cor:"#5ef0e0");
-  if(e.fase=="espera"){seq=0;certas=0;niv=0;msg("Você entrou! 🛡","Seu Bip está em cima da muralha. Espere o professor começar a defesa.");$("cSt").textContent=""}
+  if(e.fase=="espera"){seq=0;certas=0;niv=0;ultV=null;cacId=0;ajudo=false;msg("Você entrou! 🛡","Seu Bip está em cima da muralha. Espere o professor começar a defesa.");$("cSt").textContent=""}
   else if(e.fase=="contagem"){seq=0;certas=0;niv=0;msg(String(e.cont||"…"),"Os monstros estão chegando! Cada conta certa é um tiro.")}
-  else if(e.fase=="jogo"){$("cMsg").hidden=true;$("cJogo").hidden=false;if(ult!="jogo"||!conta){nova();desenhaF()}$("cBase").style.width=e.base+"%";$("cSt").textContent=`Onda ${e.onda}/${e.ONDAS} · 👾 ${e.restam}${eu?` · você: ${eu.k}`:""}`}
-  else if(e.fase=="fim"){msg(e.venceu?"🏆 A fortaleza resistiu!":"💥 A base caiu!",eu?`Você acertou <b>${eu.ac}</b> contas e derrubou <b>${eu.k}</b> monstros (melhor sequência: ${eu.melhor}).`:"Olhe o telão.")}
+  else if(e.fase=="jogo"){$("cMsg").hidden=true;$("cJogo").hidden=false;if(ult!="jogo"||!conta){nova();desenhaF()}$("cBase").style.width=e.base+"%";cacador(e,eu);
+   if(eu){$("cVidas").textContent=eu.f?"👻":"❤️".repeat(eu.v)+"🤍".repeat(Math.max(0,VIDAS-eu.v));if(ultV!=null&&eu.v<ultV)vibra([300,100,300]);ultV=eu.v;if(eu.f)$("cDica").textContent="👻 Você é fantasma: cada conta certa congela um monstro (ele fica mais lento)."}$("cSt").textContent=`Onda ${e.onda}/${e.ONDAS} · 👾 ${e.restam}${eu?` · você: ${eu.k}`:""}`}
+  else if(e.fase=="fim"){msg(e.venceu?"🏆 A fortaleza resistiu!":"💥 A base caiu!",eu?`Você acertou <b>${eu.ac}</b> contas e derrubou <b>${eu.k}</b> monstros (melhor sequência: ${eu.melhor})${eu.s?` e salvou colegas do Caçador <b>${eu.s}</b> ${eu.s==1?"vez":"vezes"}`:""}.`:"Olhe o telão.")}
   ult=e.fase});
  msg("Conectando…","Ligando o seu celular ao telão.");
  RT.liga(OLIMP.canal(JOGO,SALA)).then(ok=>{if(!ok){msg("Sem conexão","Não deu para ligar ao telão. Confira a internet e tente de novo.");return}

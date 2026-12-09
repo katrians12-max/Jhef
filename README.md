@@ -117,10 +117,11 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 ## Bip Fortaleza (defesa coletiva)
 
 - Professor: **⚡ Desafio ao vivo** → **🏰 Bip Fortaleza** → `fortaleza.html#telao&…`.
-- A turma inteira em cima da muralha contra 5 ondas de monstros (gosma, rápido, blindado com 3 de vida; a 5ª onda tem um chefão com vida que cresce com a turma). A vida total de cada onda é 4, 6, 8, 10 e 11 por aluno.
-- Cada conta certa = tiro de laser do Bip do aluno no monstro mais perto da muralha (vale 1; 2 com 3 seguidas; 3 com 6 seguidas). Monstro que chega na muralha tira energia da base (gosma 6, rápido 4, blindado 10, chefão 40).
-- Vitória se a base aguenta as 5 ondas; derrota se a energia zera. Placar ao vivo de monstros derrubados; no fim, destaques (mais monstros, mais contas, maior sequência) e lista da turma.
-- Teste: `python3 ferramentas/teste/fortaleza.py` (16 verificações).
+- A turma inteira em cima da muralha contra 5 ondas de monstros (gosma, rápido, blindado com 4 de vida; a 5ª onda tem um chefão com vida 10 + 2,2 por aluno). A vida total de cada onda é 5, 6, 10, 12 e 14 por aluno, e cada onda dura 15 + 2×onda segundos (mais difícil desde dez/2026: numa simulação com 20 alunos, uma conta certa a cada 3–4 s vence; turma misturada vence no sufoco; 5 s por conta perde).
+- Cada conta certa = tiro de laser do Bip do aluno no monstro mais perto da muralha (vale 1; 2 com 3 seguidas; 3 com 6 seguidas). Monstro que chega na muralha tira energia da base (gosma 4, rápido 3, blindado 7, chefão 40); eles andam mais rápido (gosma 2 m/s, rápido 3,2, blindado 1,4).
+- **Caçador** (a partir da 2ª onda, um por vez, a cada ~16–22 s): persegue um aluno sorteado com justiça (saquinho: ninguém é perseguido de novo antes de todos) e chega nele em 15 s. A TV mostra "O Caçador está atrás de Fulano", a vida dele e quantos estão ajudando (nunca quem não ajudou). No celular dos outros aparece "Fulano está sob ataque" com **⚔ Atacar o monstro de Fulano** ou **🏰 Defender o castelo** (evento `mira`); o perseguido atira sempre no Caçador. Vida do Caçador: 4 + 1,4 por aluno. Derrubado a tempo: quem ajudou ganha "salvou" (+3 pontos na Olimpíada); se chega: o aluno perde 1 de 3 corações. Sem corações vira **fantasma** (transparente, flutuando): as contas dele passam a congelar os monstros (ficam mais lentos por 3 s), sem dano.
+- Vitória se a base aguenta as 5 ondas; derrota se a energia zera. Placar ao vivo com corações; no fim, destaques (mais monstros, mais contas, maior sequência, colegas salvos e quem mais salvou) e lista da turma.
+- Teste: `python3 ferramentas/teste/fortaleza.py` (30 verificações).
 
 ## Bip Arena (torneio de luta em chaves)
 
