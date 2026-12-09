@@ -6,7 +6,7 @@ def check(n,c,i=''):(ok if c else bad).append(n);print(('  ✓ ' if c else '  �
 NOMES=['Ana','Bia','Caio','Duda','Enzo','Fê','Gui']
 ENQ="""(()=>{const t=window.__telao(),c=t.cam;c.updateMatrixWorld();return t.lista().map(a=>{const v=a.G.position.clone().setY(a.y+1).project(c);return Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&v.z<1})})()"""
 # simula um aluno que acerta a cada T segundos durante S segundos e devolve a altura final
-SIM="""((T,S)=>{const t=window.__telao(),a=t.lista()[0];a.y=200;a.vy=0;a.tb=0;let c=0;for(let i=0;i<S*120;i++){c+=1/120;if(c>=T){c=0;t.bate(a.id)}t.passo(1/120)}return a.y-200})"""
+SIM="""((T,S)=>{const t=window.__telao(),a=t.lista()[0];a.y=20;a.vy=0;a.tb=0;let c=0;for(let i=0;i<S*120;i++){c+=1/120;if(c>=T){c=0;t.bate(a.id)}t.passo(1/120)}return a.y-20})"""
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader']);ctx=await b.new_context(viewport={'width':1366,'height':768})
@@ -52,7 +52,9 @@ async def main():
     plana=max(abs(x) for x in r[1:3]);cai=-r[-1]
     check('depois da batida plana devagar e, se demorar, cai cada vez mais rápido',plana<1.3 and cai>4.5 and r[-1]<r[5]<r[3],r)
     r=await T.evaluate("(()=>{const f="+SIM+";return [1.5,2.5,4,6].map(T=>+f(T,30).toFixed(1))})()")
-    check('quem acerta mais rápido sobe; quem demora desce',r[0]>35 and r[1]>8 and r[2]<-8 and r[3]<r[2],r)
+    check('quem acerta mais rápido sobe; quem demora desce',r[0]>25 and r[1]>8 and r[2]<-8 and r[3]<r[2],r)
+    r=await T.evaluate("""(()=>{const t=window.__telao(),a=t.lista()[0];return [5,100,200].map(y0=>{a.y=y0;a.vy=0;a.tb=0;let c=0;for(let i=0;i<20*120;i++){c+=1/120;if(c>=1.5){c=0;t.bate(a.id)}t.passo(1/120)}return +(a.y-y0).toFixed(1)})})()""")
+    check('a gravidade pesa com a altura: o mesmo ritmo sobe menos lá em cima',r[0]>r[1]>r[2] and r[2]<5,r)
     r=await T.evaluate("(()=>{const t=window.__telao(),a=t.lista()[0];a.y=30;a.vy=-6;a.tb=99;for(let i=0;i<120*12;i++)t.passo(1/120);return {y:a.y,vy:a.vy,chao:a.chao}})()")
     check('o Bip cai até o chão e fica em pé lá',r['y']==0 and r['vy']==0 and r['chao'],r)
     # voo com a turma: alturas diferentes e câmera

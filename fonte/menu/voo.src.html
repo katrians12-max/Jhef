@@ -96,13 +96,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <div class="rank" id="tRank" hidden></div>
  <div class="marco" id="tMarco" hidden></div>
  <div class="baixo" id="tBaixo" hidden></div>
- <div class="tt"><div class="pl"><small>código</small><b id="tCod">—</b></div><div class="pl"><small>tempo</small><b id="tT">2:00</b></div><div class="pl" id="tTopo" hidden><small>mais alto</small><b id="tTopoV">0 m</b></div><span class="esp"></span><button class="pl bt" id="tFim" hidden>🏁 Encerrar voo</button><div class="pl" id="tRede"><small>conexão</small><b id="tRedeTx">…</b></div></div>
+ <div class="tt"><div class="pl"><small>código</small><b id="tCod">—</b></div><div class="pl"><small>tempo</small><b id="tT">2:00</b></div><div class="pl" id="tTopo" hidden><small>mais alto</small><b id="tTopoV">0 m</b><small id="tPeso"></small></div><span class="esp"></span><button class="pl bt" id="tFim" hidden>🏁 Encerrar voo</button><div class="pl" id="tRede"><small>conexão</small><b id="tRedeTx">…</b></div></div>
  <div class="lob" id="tLob">
   <div class="card">
    <div class="brandrow"><!--LOGO--></div>
    <h1>Bip <span>Voo</span></h1>
    <div class="cod"><div><p>No Mundo do Bip, toque em <b>⚡ Desafio ao vivo</b> e digite:</p></div><div class="num" id="tCod2">—</div></div>
-   <p>Cada aluno é um Bip com asas, todos lado a lado no chão. No celular, <b>cada conta certa é uma batida de asa</b>. Depois da batida o Bip plana um pouco, mas se o aluno demorar, as asas cansam e ele <b>começa a cair</b>, cada vez mais rápido. Ganha quem estiver <b>mais alto</b> quando o tempo acabar.</p>
+   <p>Cada aluno é um Bip com asas, todos lado a lado no chão. No celular, <b>cada conta certa é uma batida de asa</b>. Depois da batida o Bip plana um pouco, mas se o aluno demorar, as asas cansam e ele <b>começa a cair</b>, cada vez mais rápido. Quanto mais alto, <b>mais pesada fica a gravidade</b>: lá em cima é preciso acertar mais rápido só para não cair. Ganha quem estiver <b>mais alto</b> quando o tempo acabar.</p>
    <div class="acts"><span>Contas:</span><div class="opc" id="tModo" role="group" aria-label="Tipo de conta"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misto</button></div>
     <span>Tempo:</span><div class="opc" id="tTempo" role="group" aria-label="Tempo do voo"><button data-t="60">1 min</button><button data-t="120">2 min</button><button data-t="180">3 min</button></div></div>
    <p id="tNin">Ninguém entrou ainda. Os Bips aparecem aqui conforme os alunos entram.</p>
@@ -179,6 +179,9 @@ const COR=k=>`hsl(${(k*47)%360} 85% 62%)`,COR3=k=>new THREE.Color(`hsl(${(k*47)%
    Depois de PLANA s sem bater, as asas cansam e fecham aos poucos (CANSA s): o arrasto cai até CCAI e a queda chega a ~6 m/s.
    Acertando a cada ~3,4 s o Bip fica mais ou menos na mesma altura; mais rápido, sobe; mais devagar, desce. */
 const G=9.8,EMP=45,BAT=.3,CSOBE=.3,CPLANA=18,CCAI=.25,PLANA=2,CANSA=2;
+/* gravidade que pesa com a altura: a cada 120 m ela soma mais um "g" (100 m: 1,8×; 240 m: 3×). Lá em cima é preciso acertar mais rápido só para não cair,
+   e quem está na frente não dispara sozinho. */
+const ALT_G=120,GRAV=y=>G*(1+Math.max(0,y)/ALT_G),PESO=y=>1+Math.max(0,y)/ALT_G;
 const cansaco=tb=>tb<PLANA?0:Math.min(1,(tb-PLANA)/CANSA);/* 0 = asas abertas, 1 = asas fechadas */
 const arrasto=a=>a.vy>0?CSOBE:CPLANA*Math.pow(CCAI/CPLANA,cansaco(a.tb));
 const COLW=2.2;/* os Bips ficam lado a lado, 2,2 m um do outro */
@@ -225,7 +228,7 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
    c:rk.map((a,k)=>({id:a.id,nome:a.nome,cor:a.cor,pos:k+1,alt:Math.floor(Math.max(0,a.y)),rec:Math.floor(a.rec),vy:+a.vy.toFixed(1),ac:a.acertos,seq:a.seq,melhor:a.melhor}))});
   const jogo=fase=="voo"||fase=="fim";
   if(jogo){const top=rk.slice(0,8);$("tRank").innerHTML=top.map((a,k)=>`<div style="--c:${a.cor}"><b>${k+1}º</b><span>${esc(a.nome)}</span><small>${mt(a.y)} <span class="${a.vy>.4?"sb":a.vy<-1.5?"dc":""}">${a.vy>.4?"▲":a.vy<-1.5?"▼":"•"}</span></small></div>`).join("")+(rk.length>8?`<p>+ ${rk.length-8} Bips</p>`:"");
-   $("tTopoV").textContent=rk[0]?mt(rk[0].y):"0 m"}
+   $("tTopoV").textContent=rk[0]?mt(rk[0].y):"0 m";$("tPeso").textContent=rk[0]&&rk[0].y>=10?`· gravidade ×${PESO(rk[0].y).toFixed(1).replace(".",",")}`:""}
   $("tRank").hidden=!jogo;$("tTopo").hidden=!jogo;$("tFim").hidden=fase!="voo"}
  setInterval(()=>{manda();if(fase=="espera"){const n=lista().filter(vivo).length,m=[...alunos.values()].filter(vivo).length;if(n!=m||lista().some(a=>!vivo(a)))colunasNovas()}},250);
  let marcoT=0;function aviso(tx){$("tMarco").textContent=tx;$("tMarco").hidden=false;$("tMarco").style.animation="none";void $("tMarco").offsetWidth;$("tMarco").style.animation="";marcoT=3.2}
@@ -308,7 +311,7 @@ function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  function passo(dt){tVoo+=dt;
   for(const a of lista()){
    const emp=a.tb<BAT?EMP:0;
-   a.vy+=(emp-G-arrasto(a)*a.vy*Math.abs(a.vy))*dt;a.y+=a.vy*dt;a.tb+=dt;a.ops-=dt;
+   a.vy+=(emp-GRAV(a.y)-arrasto(a)*a.vy*Math.abs(a.vy))*dt;a.y+=a.vy*dt;a.tb+=dt;a.ops-=dt;
    if(a.y<=0){if(a.vy<-3.5){poeira(a,Math.min(14,Math.round(-a.vy*2)));TRILHA.efeito("pouso");a.ops=1}a.y=0;a.vy=Math.max(0,a.vy);a.chao=true}else if(a.y>.08)a.chao=false;
    a.rec=Math.max(a.rec,a.y);
    const m=Math.floor(a.y/50)*50;if(m>a.marco){a.marco=m;if(m>marcoTop){marcoTop=m;aviso(`🪽 ${a.nome} passou dos ${m} m!`);TRILHA.efeito("marco")}}
@@ -421,7 +424,7 @@ function controle(){$("ctl").hidden=false;
   else if(e.fase=="contagem"){seq=0;certas=0;niv=0;ultBat=-1e9;msg(String(e.cont||"…"),"Prepare as asas! Cada conta certa é uma batida. Se demorar, o seu Bip cai.")}
   else if(e.fase=="voo"){if(!eu){msg("Voo em andamento","Espere um instante: o seu Bip já vai aparecer no chão.");return}
    $("cMsg").hidden=true;$("cJogo").hidden=false;if(ultFase!="voo"||!conta)nova();
-   $("cAlt").textContent=`🪽 ${eu.alt} m`;$("cPos").textContent=`${eu.pos}º de ${e.n}`;$("cSt").textContent=`⏱ ${Math.floor(e.t/60)}:${String(e.t%60).padStart(2,"0")}`}
+   $("cAlt").textContent=`🪽 ${eu.alt} m`;$("cPos").textContent=`${eu.pos}º de ${e.n}`+(eu.alt>=10?` · gravidade ×${PESO(eu.alt).toFixed(1).replace(".",",")}`:"");$("cSt").textContent=`⏱ ${Math.floor(e.t/60)}:${String(e.t%60).padStart(2,"0")}`}
   else if(e.fase=="fim"){const md=["🥇","🥈","🥉"][eu?eu.pos-1:9]||"";
    msg(eu?`${md} ${eu.pos}º lugar!`:"Fim do voo",eu?`Seu Bip terminou a <b>${eu.alt} m</b> de altura (o mais alto que chegou: ${eu.rec} m). Você acertou <b>${eu.ac}</b> contas.`:"Olhe o telão para ver o resultado.")}
   ultFase=e.fase});
