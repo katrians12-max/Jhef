@@ -110,6 +110,7 @@ page('arena.src.html','arena.html','<meta name="robots" content="noindex">\n')
 page('cabo.src.html','cabo.html','<meta name="robots" content="noindex">\n')
 page('fortaleza.src.html','fortaleza.html','<meta name="robots" content="noindex">\n')
 page('olimpiada.src.html','olimpiada.html','<meta name="robots" content="noindex">\n')
+page('zombies.src.html','zombies.html','<meta name="robots" content="noindex">\n')
 
 # ---------- conferência ----------
 for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','puzzle.html','criador.html','correnteza.html','corrida.html','arena.html','cabo.html','fortaleza.html','olimpiada.html','voo.html','penalti.html','bomba.html']:
