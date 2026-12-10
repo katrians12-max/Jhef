@@ -58,19 +58,12 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Tempo: 10 min no desafio de um jogo; 3 min por jogo na maratona. Na maratona, em cada jogo o 1º ganha tantos pontos quantos alunos na sala e o último ganha 1.
 - Testes: `ferramentas/teste/aovivo.py` (professor + 3 alunos, Runner e Snake) e `ferramentas/teste/maratona.py` (os 5 jogos em sequência).
 
-## Bip Bomber (v3: chaves, portão e névoa)
+## Bip Bomber (clássico)
 
-- Uma regra de matemática: a bomba N só quebra números **múltiplos de N**. Bombas são infinitas (escolher a certa é o desafio; errar só custa tempo e a estrela).
-- Quem quebra uma caixa (ou derruba um robô) com a bomba N ganha a **chave N**. O portão mostra a fatoração com espaços: `30 = □ × □ × □`; cada chave preenche um espaço e, completo, ele abre sozinho.
-- Até a arena 3 o jogo mostra quais chaves faltam; da 4 em diante o aluno descobre os fatores.
-- **Névoa de vírus** (roxa) vem do começo da arena e não para: dentro dela o Bip perde vida e é jogado para a frente. Substitui o relógio.
-- **Movimento contínuo** (estilo Pac-Man): o Bip segue andando; a curva pedida fica guardada até dar. No celular: **deslizar o dedo** (sem joystick) e **tocar no número** solta a bomba.
-- Escudo grátis em cada arena (segura o 1º golpe). Estrelas: sair + sem dano + sem bomba errada.
-- Se não sobrar caixa útil para uma chave que falta, aparece uma caixa nova à frente da névoa (`garanteChaves`).
-- Primeira partida: treino guiado de 7 passos (`bmeta.tot.treino`).
-- **Monstros** (um tipo novo estreia por arena, `NOVO`): Gosminha (anda à toa e cai nas explosões), Caçador (arena 2, acha o caminho até o Bip por BFS e desvia das bombas), Fujão (3, foge do Bip), Saltador (4, pula caixas), Blindado (4, número dividido a cada bomba certa), Multiplicador (6, número dobra), Bombardeiro (7, solta bombas vermelhas que só machucam o Bip). IA em `atualizaIA`/`escolhe`.
-- **Rei Vírus** a cada 5 arenas: o número dele é o do portão (arena 5: 210 = □ × □ × □ × □). Cada bomba certa divide o número dele e preenche um □; ele avança em linha reta quando vê o Bip e chama Gosminhas. Nessa arena não há névoa e as caixas não dão chave.
-- Testes: `ferramentas/teste/bomber.py` (59 verificações). O three.js local vem de `THREE_JS` (padrão `/home/claude/trabalho/lib/three.min.js`).
+- Voltou à versão clássica (a de antes da "corrida no labirinto"): arena de bombas com divisibilidade, munição de fatores primos, bombas compostas, cartas, missões e conquistas.
+- O Bip **só anda enquanto o aluno segura** a seta (ou WASD) ou o joystick, e para ao soltar. Também para se a aba perder o foco ou ficar escondida.
+- As versões do labirinto (portão com chaves, névoa de vírus, movimento contínuo, Rei Vírus) continuam no histórico do git (commits f27e994, 80b1071 e 2a670f0), se um dia quiser trazer algo de volta.
+- Testes: `ferramentas/teste/bomber.py`.
 
 ## Bip Voo (telão)
 
