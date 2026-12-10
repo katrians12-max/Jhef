@@ -176,9 +176,9 @@ const RT={hs:{},ch:null,bc:null,
   this.ch=cli.channel(nome,{config:{broadcast:{self:false,ack:false}}});
   for(const ev of EVENTOS)this.ch.on("broadcast",{event:ev},m=>this._rec(ev,m.payload));
   return await new Promise(ok=>{let feito=false;const fim=v=>{if(!feito){feito=true;ok(v)}};setTimeout(()=>fim(false),9000);this.ch.subscribe(st=>{if(st=="SUBSCRIBED")fim(true);else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED")fim(false)})})},
- envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
+ envia(ev,p){try{if(ev=="estado"&&p&&F1T)p.f1=1;if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
 /* ---------- contas rápidas ---------- */
-function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
+function novaConta(modo,niv,f1){if(f1)return BIPV.f1Conta(modo,niv);const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
  if(m=="tabuada"){const a=ri(2,Math.min(10,6+niv)),b=ri(2,9);t=`${a} × ${b}`;r=a*b}
  else{const a=ri(8,20+niv*8),b=ri(3,9+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
  const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,r+(m=="tabuada"?ri(2,9):ri(3,6)),r-(m=="tabuada"?ri(2,9):ri(3,6))].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
@@ -186,10 +186,11 @@ function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):m
 const COR=k=>`hsl(${(k*47)%360} 85% 62%)`;
 /* pavio: cada bomba nova dura PAVIO s (um pouco mais ou menos, por sorteio); a cada explosão o pavio das próximas fica mais curto, até PAVIO_MIN */
 const PAVIO=24,PAVIO_MIN=8,ENCURTA=1.5,POR_BOMBA=8,VOO_B=.45,ESPERA_NOVA=1.8;
+const F1T=/[#&]f1\b/.test(location.hash);/* telão aberto com contas do Fundamental 1 */
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
+function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada",VIDAS=3;
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marca=()=>{document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));document.querySelectorAll("#tVidas button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v==VIDAS));desenhaLobby()};
@@ -394,7 +395,7 @@ function controle(){$("ctl").hidden=false;
  const msg=(t,p,vidas)=>{$("cMsg").hidden=false;$("cJogo").hidden=true;$("cMT").textContent=t;$("cMP").innerHTML=p||"";$("cVidas").hidden=vidas==null;if(vidas!=null){const V=est&&est.V||3;$("cVidas").innerHTML=Array.from({length:V},(_,i)=>`<span class="${i<vidas?"":"x"}">❤️</span>`).join("")}};
  const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
  $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
- function nova(){conta=novaConta(est?est.modo:"tabuada",niv);$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
+ function nova(){conta=novaConta(est?est.modo:"tabuada",niv,!!(est&&est.f1)||BIPV.fund1De(pid));$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
  $("cOps").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b||performance.now()<trava||!minha)return;
   if(+b.dataset.v==conta.r){certas++;niv=Math.min(3,Math.floor(certas/6));RT.envia("acerto",{id:ID,b:minha.id,k:minha.k});vibra(30);$("cQ").textContent=`${conta.t} = ${conta.r} ✓`;$("cQ").className="q ok";
    trava=performance.now()+1e9;minha={...minha,passou:true};msg("✓ Passou!","A bomba foi para o próximo. Ufa!",eu()?eu().vidas:null)}

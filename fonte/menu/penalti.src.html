@@ -183,9 +183,9 @@ const RT={hs:{},ch:null,bc:null,
   this.ch=cli.channel(nome,{config:{broadcast:{self:false,ack:false}}});
   for(const ev of EVENTOS)this.ch.on("broadcast",{event:ev},m=>this._rec(ev,m.payload));
   return await new Promise(ok=>{let feito=false;const fim=v=>{if(!feito){feito=true;ok(v)}};setTimeout(()=>fim(false),9000);this.ch.subscribe(st=>{if(st=="SUBSCRIBED")fim(true);else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED")fim(false)})})},
- envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
+ envia(ev,p){try{if(ev=="estado"&&p&&F1T)p.f1=1;if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
 /* ---------- contas rápidas ---------- */
-function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
+function novaConta(modo,niv,f1){if(f1)return BIPV.f1Conta(modo,niv);const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
  if(m=="tabuada"){const a=ri(2,Math.min(10,6+niv)),b=ri(2,9);t=`${a} × ${b}`;r=a*b}
  else{const a=ri(8,20+niv*8),b=ri(3,9+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
  const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,r+(m=="tabuada"?ri(2,9):ri(3,6)),r-(m=="tabuada"?ri(2,9):ri(3,6))].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
@@ -196,10 +196,11 @@ const T_APRES=2.4,T_ESC=12,T_CHUTE=2.6,T_RES=3.4;
 const GW=6,GH=2.2,SPOT=11;/* gol (largura e altura, m) e marca do pênalti */
 const PTS={gol:1,def:2};
 const NOMECANTO={"-1":"esquerda","0":"meio","1":"direita"};
+const F1T=/[#&]f1\b/.test(location.hash);/* telão aberto com contas do Fundamental 1 */
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
+function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada",R=1;
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marca=()=>{document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));document.querySelectorAll("#tRods button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r==R));desenhaLobby()};
@@ -403,7 +404,7 @@ function controle(){$("ctl").hidden=false;
  const msg=(t,p,meu)=>{$("cMsg").hidden=false;$("cJogo").hidden=true;$("cMT").textContent=t;$("cMP").innerHTML=p||"";$("cMeu").hidden=!meu;if(meu)$("cMeu").innerHTML=meu};
  const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
  $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
- function nova(){conta=novaConta(est?est.modo:"tabuada",niv);$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
+ function nova(){conta=novaConta(est?est.modo:"tabuada",niv,!!(est&&est.f1)||BIPV.fund1De(pid));$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
  function telaEscolha(){$("cMsg").hidden=true;$("cJogo").hidden=false;$("cCantos").hidden=false;$("cCalc").hidden=true;
   $("cJT").textContent=papel=="b"?"⚽ Escolha o canto do chute":"🧤 Para onde você vai pular?";$("cJP").textContent="Esquerda e direita como aparecem na TV.";document.querySelectorAll("#cCantos button").forEach(b=>b.disabled=false)}
  $("cCantos").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b||!est||!est.cob||est.cob.sub!="escolha"||kidFeito==est.cob.kid)return;canto=+b.dataset.c;vibra(15);

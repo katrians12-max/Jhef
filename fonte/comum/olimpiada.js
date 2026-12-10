@@ -21,7 +21,7 @@ const OLIMP=(()=>{const H=new URLSearchParams(location.hash.slice(1)),ativo=H.ha
  const proxima=sala=>{const o=ler(sala);return o?(o.etapas[o.i+1]||null):null};
  function vai(RT,sala,cod,modo){const o=ler(sala);if(!o)return;o.i++;grava(sala,o);const nx=o.etapas[o.i]||"olimpiada";
   const envia=()=>RT.envia("estado",{jogo:nx,fase:"troca"});envia();setTimeout(envia,500);setTimeout(envia,1000);
-  setTimeout(()=>{location.href=`${nx}.html${location.search}#telao&sala=${encodeURIComponent(sala)}&cod=${encodeURIComponent(cod)}&modo=${encodeURIComponent(modo)}&olimp${nx=="olimpiada"?"&final":""}`},1400)}
+  setTimeout(()=>{location.href=`${nx}.html${location.search}#telao&sala=${encodeURIComponent(sala)}&cod=${encodeURIComponent(cod)}&modo=${encodeURIComponent(modo)}&olimp${nx=="olimpiada"?"&final":""}${/[#&]f1\b/.test(location.hash)?"&f1":""}`},1400)}
  /* fim da prova: no lugar de "jogar de novo", o botão da próxima prova */
  function botoes(acts,RT,sala,cod,modo){if(!ativo||!acts)return;[...acts.children].forEach(b=>{if(b.tagName=="BUTTON"&&!/Fechar|chaves/i.test(b.textContent)&&!b.classList.contains("olimpBt"))b.hidden=true});
   let bt=acts.querySelector(".olimpBt");if(!bt){bt=document.createElement("button");bt.className="btn go olimpBt";acts.prepend(bt)}

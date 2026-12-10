@@ -214,7 +214,7 @@ drawRec();
 
 /* ---------- contas da tabuada, com portais errados que são erros comuns ---------- */
 let recent=[];
-function pergunta(lv){return trilha=="somasub"?perguntaAS(lv):perguntaTab(lv)}
+function pergunta(lv){if(BIPV.fund1De(PID))lv=trilha=="somasub"?Math.min(lv,1):0;/* Fundamental 1: tabuadas do 2 ao 5 (×1 a ×10); somas e subtrações pequenas */return trilha=="somasub"?perguntaAS(lv):perguntaTab(lv)}
 /* ---------- adição e subtração: os portais errados são os erros clássicos do algoritmo ----------
    nível 1: até 20 · 2: dezena ± unidade · 3: dezena ± dezena sem "vai um" · 4: com "vai um"/empréstimo
    5: centena ± dezena · 6+: centena ± centena. A subtração nunca dá negativo (isso é a trilha de inteiros). */

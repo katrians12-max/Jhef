@@ -1098,7 +1098,7 @@ $("fAo").onsubmit=async e=>{e.preventDefault();const p=curP(),c=$("aoCod").value
  if(!/^\d{4}$/.test(c)){$("aoErr").textContent="O código tem 4 números.";return}
  $("aoOk").disabled=true;$("aoErr").textContent="";
  try{const r=await NUVEM.rpc("aluno_aovivo_entrar",{p_token:p.cloud.token,p_codigo:c});
-  ls.raw("bip-aovivo",JSON.stringify({sala:r.id,codigo:r.codigo,jogo:r.jogo,opcao:r.opcao,semente:r.semente,token:p.cloud.token,pid:p.id,t:Date.now()}));
+  ls.raw("bip-aovivo",JSON.stringify({sala:r.id,codigo:r.codigo,jogo:r.jogo,opcao:r.opcao,semente:r.semente,fund1:!!r.fund1,token:p.cloud.token,pid:p.id,t:Date.now()}));
   $("aoEnt").hidden=true;jogoAberto=r.jogo;usoAdd("n",r.jogo,1);ultimoToque=Date.now();LOBBY.pause(true);
   $("aoCod").blur();$("frame").addEventListener("load",focaJogo,{once:true});
   $("frame").src=r.jogo+".html#p-"+cur+"&ao";$("play").hidden=false;document.body.style.overflow="hidden";focaJogo()}

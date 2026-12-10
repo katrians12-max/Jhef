@@ -59,8 +59,10 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
 .aula .btn{font-size:1.05rem;padding:10px 22px}
 .aula .btn.abre{background:var(--good);color:#fff;border-color:transparent}
 .aula.foco{margin-top:10px}.aula.foco .luz{font-size:1.25rem;width:auto;height:auto;background:none;line-height:1}
+.aula.f1.on{border-color:#2f9e4f;background:color-mix(in srgb,#46c36a 14%,transparent)}
 .aula.foco.on{border-color:#d9a400;background:color-mix(in srgb,#f2c230 14%,transparent)}.aula.foco.on .luz{background:none;box-shadow:none}
 .aula .btn.liga{background:#f2c230;color:#2a1a00;border-color:transparent}
+.aula.f1 .btn.liga{background:#2f9e4f;color:#fff}
 .head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .head .tx{flex:1;min-width:240px}
 .head h2{font-size:1.8rem}
@@ -287,6 +289,7 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
   </div>
   <div class="aula" id="aula"></div>
   <div class="aula foco" id="foco"></div>
+  <div class="aula foco f1" id="fund1"></div>
   <button class="tvban" id="bTvBan"><span class="tvi" aria-hidden="true">📺</span><span><b>Jogos ao vivo na TV</b><small>🏅 Olimpíada · 🏃 100 metros · 🪢 Cabo de Guerra · 🚣 Correnteza · 🏰 Fortaleza · 🥊 Arena: a turma toda joga junta, cada um no seu celular</small></span><i>Abrir →</i></button>
   <div class="stats" id="stats"></div>
   <div class="tabbar">
@@ -396,7 +399,14 @@ function drawAula(){const t=turma,el=$("aula");
  el.className="aula"+(t.aberta?" on":"");
  el.innerHTML=t.aberta?`<span class="luz"></span><div class="tx"><b>Aula aberta${t.aberta_em?" desde "+hora(t.aberta_em):""}</b><span>Os alunos podem entrar na turma, e o progresso conta para o ranking.</span></div><button class="btn" id="bAula">■ Fechar aula</button>`
   :`<span class="luz"></span><div class="tx"><b>Turma fechada</b><span>Ninguém entra na turma. Em casa, os alunos podem jogar só no modo normal, que não conta para a turma.</span></div><button class="btn abre" id="bAula">▶ Abrir aula</button>`;
- $("bAula").onclick=()=>busy($("bAula"),async()=>{try{const r=await rpc("professor_aula",{p_turma:t.id,p_aberta:!t.aberta});t.aberta=r.aberta;t.aberta_em=r.aberta_em;drawAula()}catch(x){$("errRows").textContent=erroBip(x)}});drawFoco()}
+ $("bAula").onclick=()=>busy($("bAula"),async()=>{try{const r=await rpc("professor_aula",{p_turma:t.id,p_aberta:!t.aberta});t.aberta=r.aberta;t.aberta_em=r.aberta_em;drawAula()}catch(x){$("errRows").textContent=erroBip(x)}});drawFoco();drawFund1()}
+/* Fundamental 1: contas mais fáceis em todos os jogos de contas e nos desafios ao vivo desta turma */
+function drawFund1(){const t=turma,el=$("fund1");
+ if(t.fund1===undefined){el.className="aula foco f1";el.innerHTML='<span class="luz">🌱</span><div class="tx"><b>Fundamental 1</b><span>Para usar, falta rodar a atualização <b style="display:inline;font-size:inherit">018_fund1.sql</b> no Supabase.</span></div>';return}
+ el.className="aula foco f1"+(t.fund1?" on":"");
+ el.innerHTML=t.fund1?`<span class="luz">🌱</span><div class="tx"><b>Fundamental 1 ligado</b><span>Contas mais fáceis para esta turma em todos os jogos de contas e nos desafios ao vivo: tabuadas do 2, 3, 4, 5 e 10, e somas e subtrações pequenas.</span></div><button class="btn" id="bFund1">Desligar</button>`
+  :`<span class="luz">🌱</span><div class="tx"><b>Fundamental 1 desligado</b><span>Ligue para turmas menores (1º ao 5º ano): as contas de todos os jogos e dos desafios ao vivo ficam mais fáceis.</span></div><button class="btn liga" id="bFund1">🌱 Ligar Fundamental 1</button>`;
+ $("bFund1").onclick=()=>busy($("bFund1"),async()=>{try{const r=await rpc("professor_fund1",{p_turma:t.id,p_on:!t.fund1});t.fund1=r.fund1;drawFund1()}catch(x){$("errRows").textContent=erroBip(x)}})}
 /* Modo foco: aulas dão energia (⚡2), cada partida de jogo rápido gasta ⚡1 */
 function drawFoco(){const t=turma,el=$("foco");
  if(t.foco===undefined){el.className="aula foco";el.innerHTML='<span class="luz">⚡</span><div class="tx"><b>Modo foco</b><span>Para usar, falta rodar a atualização <b style="display:inline;font-size:inherit">006_foco.sql</b> no Supabase.</span></div>';return}
@@ -508,7 +518,7 @@ const aoUn=r=>AO&&AO.jogo=="snake"?(r.pontos==1?"vagão":"vagões"):AO&&AO.jogo=
 function aoAbrir(){AO=null;aoErro="";aoDesenhado="";aoDraw();$("aoTel").hidden=false;document.body.style.overflow="hidden";try{const t=$("aoTel");t.requestFullscreen&&t.requestFullscreen().catch(()=>{})}catch(e){}}
 function aoFechar(){clearTimeout(aoTimer);clearInterval(aoTick);$("aoTel").hidden=true;document.body.style.overflow="";try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$("bAoVivo").focus()}
 async function aoCriar(){const g=AO_JOGOS[aoSel];
- if(g.bote){aoErro="";try{const r=await rpc("professor_aovivo_criar",{p_turma:turma.id,p_jogo:g.j,p_opcao:g.o});location.href=`${g.j}.html#telao&sala=${encodeURIComponent(r.id)}&cod=${encodeURIComponent(r.codigo)}&modo=${g.o}`}catch(e){aoErro=erroBip(e);aoDraw()}return}
+ if(g.bote){aoErro="";try{const r=await rpc("professor_aovivo_criar",{p_turma:turma.id,p_jogo:g.j,p_opcao:g.o});location.href=`${g.j}.html#telao&sala=${encodeURIComponent(r.id)}&cod=${encodeURIComponent(r.codigo)}&modo=${g.o}${turma.fund1?"&f1":""}`}catch(e){aoErro=erroBip(e);aoDraw()}return}
  if(g.mara){aoErro="";try{aoRecebe(await rpc("professor_aovivo_criar",{p_turma:turma.id,p_jogo:"maratona",p_opcao:""}));aoLoop()}catch(e){aoErro=erroBip(e);aoDraw()}return}aoErro="";try{aoRecebe(await rpc("professor_aovivo_criar",{p_turma:turma.id,p_jogo:g.j,p_opcao:g.o}));aoLoop()}catch(e){aoErro=erroBip(e);aoDraw()}}
 async function aoComecar(){aoErro="";try{aoRecebe(await rpc("professor_aovivo_comecar",{p_sala:AO.id}))}catch(e){aoErro=erroBip(e);aoDraw()}}
 async function aoEncerrar(){try{aoRecebe(await rpc("professor_aovivo_encerrar",{p_sala:AO.id}))}catch(e){}}

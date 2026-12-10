@@ -39,6 +39,14 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Alunos não informam e-mail nem nome completo: só apelido + PIN de 4 números (guardado embaralhado).
 - Testes locais: `ferramentas/teste/` (Postgres local imitando o Supabase + teste completo no navegador).
 
+## Fundamental 1 (contas mais fáceis por turma)
+- No painel do professor, dentro da turma, o botão **🌱 Ligar Fundamental 1** deixa as contas mais fáceis para essa turma (banco: `fonte/banco/018_fund1.sql`).
+- Contas do Fundamental 1 (`BIPV.f1Conta` / `BIPV.f1Par` em `fonte/comum/bipvisual.js`): tabuadas do 2, 3, 5 e 10 no começo, depois também a do 4 (sempre ×1 a ×10); somas e subtrações pequenas que crescem devagar (até 10, 20, 30 e 50), sem resultado negativo.
+- Vale em todos os jogos de telão (o professor abre o telão com `&f1`; o telão avisa os celulares no `estado` e mostra o selo "🌱 Fundamental 1"), na Olimpíada (o `&f1` passa de prova em prova), no Bip Runner (tabuada só do 2 ao 5, sem divisão; adição e subtração só nos 2 primeiros níveis), no Bip Snake (contas fáceis; regras só de pares, ímpares e múltiplos de 5, 10 e 3) e no Bip Space.
+- O aluno fica sabendo pela turma (`turma.fund1`, ao entrar ou sincronizar) e pela sala ao vivo (`fund1` no placar).
+- Bip Defesa, Bip Bomber (primos e múltiplos), Robô, Academia e Bipuzzle têm conteúdo do 6º ao 9º ano e não mudam.
+- Teste: `ferramentas/teste/fund1.py` (44 conferências).
+
 ## Desafio ao vivo e Maratona
 
 - Banco: `fonte/banco/009_aovivo.sql` (rodar uma vez no SQL Editor; pode rodar de novo).

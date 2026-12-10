@@ -192,8 +192,9 @@ async function turmaRec(){if(recPend||typeof NUVEM=="undefined"||!NUVEM.on||!PID
 let state="prep",st=null,Q=null,qNext=0,trilha="tab",seq=0,best=REC().best;
 try{const t=localStorage.getItem("bipspace-trilha");if(t=="as"||t=="tab")trilha=t}catch(e){}
 
-function contaTab(){const a=ri(2,9),b=ri(2,9),c=a*b,er=[...new Set([a*(b+1),a*(b-1),c+1,c-1,(a+1)*b,c+10])].filter(x=>x>0&&x!=c);return {t:`${a} × ${b}`,c,o:shuffle([c,...shuffle(er).slice(0,2)])}}
-function contaAS(){let t,c;if(Math.random()<.5){const a=ri(11,59),b=ri(3,29);c=a+b;t=`${a} + ${b}`}else{const a=ri(21,89),b=ri(3,Math.min(39,a-6));c=a-b;t=`${a} − ${b}`}
+const contaF1=(m,n)=>{const q=BIPV.f1Conta(m,n);return {t:q.t,c:q.r,o:shuffle([q.r,...q.ops.filter(x=>x!=q.r).slice(0,2)])}};/* Fundamental 1: contas mais fáceis */
+function contaTab(){if(BIPV.fund1De(PID))return contaF1("tabuada",1);const a=ri(2,9),b=ri(2,9),c=a*b,er=[...new Set([a*(b+1),a*(b-1),c+1,c-1,(a+1)*b,c+10])].filter(x=>x>0&&x!=c);return {t:`${a} × ${b}`,c,o:shuffle([c,...shuffle(er).slice(0,2)])}}
+function contaAS(){if(BIPV.fund1De(PID))return contaF1("somasub",2);let t,c;if(Math.random()<.5){const a=ri(11,59),b=ri(3,29);c=a+b;t=`${a} + ${b}`}else{const a=ri(21,89),b=ri(3,Math.min(39,a-6));c=a-b;t=`${a} − ${b}`}
  const er=[...new Set([c+1,c-1,c+10,c-10,c+2,c-2])].filter(x=>x>0&&x!=c);return {t,c,o:shuffle([c,...shuffle(er).slice(0,2)])}}
 const conta=()=>trilha=="as"?contaAS():contaTab();
 

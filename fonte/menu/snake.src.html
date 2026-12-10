@@ -231,10 +231,12 @@ const RULES=[
  {t:"números primos",test:v=>PRIMOS.includes(v),bom:()=>cpick(PRIMOS.slice(0,15)),ruim:()=>cpick([1,9,15,21,25,27,33,35,39,45,49,51,4,6,8,12,14]),
   por:v=>v==1?"1 não é primo: um primo tem exatamente 2 divisores":`${v} não é primo: ${v} = ${menorFator(v)} × ${v/menorFator(v)}`},
  MULT(6),DIV(36),MULT(9),MULT(7),DIV(60),MULT(8)];
+/* Fundamental 1: só pares, ímpares e múltiplos de 5, 10 e 3 (sem primos nem divisores) */
+const RULES_F1=[RULES[0],MULT(5),RULES[3],MULT(10),MULT(3)];
 
 /* ---------- "coma a resposta": tabuada, com respostas erradas que são erros comuns ---------- */
 let recent=[];
-function pergunta(lv){if(AOVIVO.on&&S)CR=AOVIVO.rng("c",S.nc=(S.nc||0)+1);
+function pergunta(lv){if(BIPV.fund1De(PID))lv=0;/* Fundamental 1: tabuadas do 2 ao 5, sem divisão */if(AOVIVO.on&&S)CR=AOVIVO.rng("c",S.nc=(S.nc||0)+1);
  const div=lv>=2&&cr()<(lv>=4?.4:.28),hi=lv<1?5:lv<3?9:10;
  let a,b,key,tries=0;
  do{a=cri(2,hi);b=cri(lv<1?1:2,lv<1?10:hi);key=(div?"d":"m")+Math.min(a,b)+"x"+Math.max(a,b)}while(recent.includes(key)&&++tries<20);
@@ -351,7 +353,7 @@ function clearBoard(){wagons.forEach(dispose);wagons=[];tokens.forEach(t=>dispos
 /* fase: no misturado alterna "coma só os certos" e "coma a resposta" */
 function newPhase(first){S.inPhase=0;if(AOVIVO.on)CR=AOVIVO.rng("fase",S.phase);
  S.kind=modo=="regras"?"regra":modo=="contas"?"conta":(S.phase%2==0?"regra":"conta");
- if(S.kind=="regra"){const idx=modo=="misto"?Math.floor(S.phase/2):S.phase;S.rule=RULES[idx%RULES.length]}else S.q=pergunta(contaLv());
+ if(S.kind=="regra"){const idx=modo=="misto"?Math.floor(S.phase/2):S.phase;{const RR=BIPV.fund1De(PID)?RULES_F1:RULES;S.rule=RR[idx%RR.length]}}else S.q=pergunta(contaLv());
  drawQ();if(!first){tokens.forEach(t=>dispose(t.G));tokens=[];fillTokens();SFX.lv();
   toast(S.kind=="regra"?`Nova regra!<small style="display:block;font-size:.5em;color:#fff">coma só os ${S.rule.t}</small>`:`Hora das contas!<small style="display:block;font-size:.5em;color:#fff">coma a resposta certa</small>`,"lv",true)}}
 const contaLv=()=>Math.min(6,Math.floor(S.okConta/6));

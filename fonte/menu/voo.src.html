@@ -165,9 +165,9 @@ const RT={hs:{},ch:null,bc:null,
   this.ch=cli.channel(nome,{config:{broadcast:{self:false,ack:false}}});
   for(const ev of EVENTOS)this.ch.on("broadcast",{event:ev},m=>this._rec(ev,m.payload));
   return await new Promise(ok=>{let feito=false;const fim=v=>{if(!feito){feito=true;ok(v)}};setTimeout(()=>fim(false),9000);this.ch.subscribe(st=>{if(st=="SUBSCRIBED")fim(true);else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED")fim(false)})})},
- envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
+ envia(ev,p){try{if(ev=="estado"&&p&&F1T)p.f1=1;if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
 /* ---------- contas rápidas ---------- */
-function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
+function novaConta(modo,niv,f1){if(f1)return BIPV.f1Conta(modo,niv);const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
  if(m=="tabuada"){const a=ri(2,Math.min(10,6+niv)),b=ri(2,9);t=`${a} × ${b}`;r=a*b}
  else{const a=ri(8,20+niv*8),b=ri(3,9+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
  const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,r+(m=="tabuada"?ri(2,9):ri(3,6)),r-(m=="tabuada"?ri(2,9):ri(3,6))].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
@@ -185,10 +185,11 @@ const ALT_G=120,GRAV=y=>G*(1+Math.max(0,y)/ALT_G),PESO=y=>1+Math.max(0,y)/ALT_G;
 const cansaco=tb=>tb<PLANA?0:Math.min(1,(tb-PLANA)/CANSA);/* 0 = asas abertas, 1 = asas fechadas */
 const arrasto=a=>a.vy>0?CSOBE:CPLANA*Math.pow(CCAI/CPLANA,cansaco(a.tb));
 const COLW=2.2;/* os Bips ficam lado a lado, 2,2 m um do outro */
+const F1T=/[#&]f1\b/.test(location.hash);/* telão aberto com contas do Fundamental 1 */
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
+function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada",TEMPO=120;
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marcaModo=()=>{document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));document.querySelectorAll("#tTempo button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t==TEMPO))};marcaModo();
@@ -404,7 +405,7 @@ function controle(){$("ctl").hidden=false;
  const msg=(t,p)=>{$("cMsg").hidden=false;$("cJogo").hidden=true;$("cMT").textContent=t;$("cMP").innerHTML=p||""};
  const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
  $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
- function nova(){conta=novaConta(est?est.modo:"tabuada",niv);$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
+ function nova(){conta=novaConta(est?est.modo:"tabuada",niv,!!(est&&est.f1)||BIPV.fund1De(pid));$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
  /* fôlego: o celular sabe quando foi a última batida e mostra quanto falta para as asas cansarem */
  function folego(){requestAnimationFrame(folego);if($("cJogo").hidden)return;const tb=(performance.now()-ultBat)/1000,k=cansaco(tb),f=tb<PLANA?1-.15*tb/PLANA:.85*(1-k);
   $("cFol").style.width=(f*100).toFixed(1)+"%";$("cVoo").style.setProperty("--fc",k<.01?"#55ffad":k<.6?"#ffd84a":"#ff5a64");

@@ -163,18 +163,19 @@ const RT={hs:{},ch:null,bc:null,
   this.ch=cli.channel(nome,{config:{broadcast:{self:false,ack:false}}});
   for(const ev of EVENTOS)this.ch.on("broadcast",{event:ev},m=>this._rec(ev,m.payload));
   return await new Promise(ok=>{let feito=false;const fim=v=>{if(!feito){feito=true;ok(v)}};setTimeout(()=>fim(false),9000);this.ch.subscribe(st=>{if(st=="SUBSCRIBED")fim(true);else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED")fim(false)})})},
- envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
-function novaConta(modo,niv){const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
+ envia(ev,p){try{if(ev=="estado"&&p&&F1T)p.f1=1;if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
+function novaConta(modo,niv,f1){if(f1)return BIPV.f1Conta(modo,niv);const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
  if(m=="tabuada"){const a=ri(2,Math.min(10,6+niv)),b=ri(2,9);t=`${a} × ${b}`;r=a*b}
  else{const a=ri(8,20+niv*8),b=ri(3,9+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
  const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,r+(m=="tabuada"?ri(2,9):ri(3,6)),r-(m=="tabuada"?ri(2,9):ri(3,6))].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
  return {t,r,ops:[...ds].sort(()=>Math.random()-.5)}}
 const GOLPE=11,FORCA=s=>1+.12*Math.min(5,s);/* dano de um golpe; acertando seguido fica mais forte (até +60%) */
 const NOMEFASE=n=>({1:"Final",2:"Semifinal",4:"Quartas de final",8:"Oitavas de final"}[n]||`${n*2} avos de final`);
+const F1T=/[#&]f1\b/.test(location.hash);/* telão aberto com contas do Fundamental 1 */
 if(HASH.has("telao"))telao();else controle();
 
 /* =============================== TELÃO =============================== */
-function telao(){$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
+function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRILHA.toca("lobby");
  const SALA=HASH.get("sala")||"local",COD=HASH.get("cod")||"0000";let modo=HASH.get("modo")||"tabuada",TEMPO=30;
  $("tCod").textContent=COD;$("tCod2").textContent=COD;
  const marca=()=>{document.querySelectorAll("#tModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==modo));document.querySelectorAll("#tTempo button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t==TEMPO))};marca();
@@ -353,7 +354,7 @@ function controle(){$("ctl").hidden=false;
  const msg=(t,p,vs)=>{$("cMsg").hidden=false;$("cJogo").hidden=true;$("cMT").textContent=t;$("cMP").innerHTML=p||"";$("cVs").hidden=!vs;lutando=false};
  const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
  $("cSair").onclick=()=>{RT.envia("tchau",{id:ID});if(window.parent!==window)window.parent.postMessage({bip:"menu"},"*");else history.back()};
- function nova(){conta=novaConta(est?est.modo:"tabuada",niv);$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
+ function nova(){conta=novaConta(est?est.modo:"tabuada",niv,!!(est&&est.f1)||BIPV.fund1De(pid));$("cQ").textContent=conta.t;$("cQ").className="q";$("cOps").innerHTML=conta.ops.map(v=>`<button data-v="${v}">${v}</button>`).join("")}
  function desenhaForca(){const k=Math.min(5,seq);$("cSeq").textContent=(seq>=3?"🔥 ":"🥊 ")+seq;document.querySelectorAll("#cNiv i").forEach((i,j)=>i.classList.toggle("on",j<k));
   $("cDica").textContent=seq==0?"Cada conta certa = um golpe. Acerte seguido para bater mais forte!":seq<5?`Sequência de ${seq}! Golpe ${["","um pouco mais forte","mais forte","bem mais forte","muito mais forte"][k]}.`:"🔥 Golpe no máximo! Continue acertando!"}
  $("cOps").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b||performance.now()<trava||!lutando)return;
