@@ -58,6 +58,17 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Tempo: 10 min no desafio de um jogo; 3 min por jogo na maratona. Na maratona, em cada jogo o 1º ganha tantos pontos quantos alunos na sala e o último ganha 1.
 - Testes: `ferramentas/teste/aovivo.py` (professor + 3 alunos, Runner e Snake) e `ferramentas/teste/maratona.py` (os 5 jogos em sequência).
 
+## Bip Zombies (jogo rápido)
+
+- 3D visto de lado: o Bip defende a plataforma contra ondas de zumbis numa escadaria de cemitério. O aluno **controla o ângulo da arma** arrastando o dedo para cima e para baixo (ou ↑/↓, W/S, roda do mouse) e **só atira quando acerta a conta** (tabuada, mais e menos ou misturado; respeita o Fundamental 1). Conta errada trava a arma por 1,3 s.
+- Partes do zumbi: **cabeça** 100 de dano (derruba o comum na hora), **corpo** 50, **perna** 35 e deixa o zumbi lento por 3 s. A mira mostra a linha do tiro e o nome da parte.
+- Zumbis: comum (100), rápido de capuz (50), morcego voando alto (40, onda 3+) e Grandão de capacete (300, onda 5+). Comuns e rápidos **saem das covas**; morcego e Grandão chegam pela direita. Cada onda tem mais zumbis e mais rápidos (`composicao`, `VELOC`, `INTERVALO`).
+- **Tiro SUPER**: 5 acertos seguidos carregam um tiro que atravessa todos os zumbis da linha com 50% a mais de dano.
+- Câmera: entra de longe, acompanha um pouco a mira, treme no golpe e no tiro, dá zoom e câmera lenta no tiro na cabeça que derruba e no último zumbi da onda. O tiro sai sempre da boca da arma parada no ângulo pedido (`bocaEm`), então atirar rápido não desvia.
+- 3 vidas; a cada 2 ondas limpas volta 1. Recorde na chave do Runner (vai para a nuvem): `best.zombies` = onda × 100000 + pontos, `zruns`, `zcoins` (3 por onda vencida + 1 a cada 5 contas certas, até 60 por dia), `tot.zombies` {ok, bad, cab}. Ranking da turma por `aluno_recordes(…,'zombies')`.
+- Saguão: cartão nos Jogos rápidos (grade 2×3), Modo foco (gasta energia), Equilíbrio e Painel do professor (9ª área do placar geral, coluna, planilha, tempo de jogo). `fonte/banco/019_zombies.sql`: Bip Zombies, Bip Space e Bipuzzle no Painel do criador.
+- Testes: `ferramentas/teste/zombies.py` (49 verificações).
+
 ## Bip Bomber (clássico)
 
 - Voltou à versão clássica (a de antes da "corrida no labirinto"): arena de bombas com divisibilidade, munição de fatores primos, bombas compostas, cartas, missões e conquistas.

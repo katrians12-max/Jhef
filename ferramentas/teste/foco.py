@@ -37,7 +37,7 @@ async def main():
         await A.fill('#nCod',code);await A.fill('#nApe','Bia');await A.fill('#nPin','1234');await A.fill('#nPin2','1234');await A.click('#bNovaOk')
         await A.wait_for_selector('#scrMenu:not([hidden])',timeout=12000);await A.wait_for_timeout(400)
         check('saguão mostra a barra de energia com 0',await A.is_visible('#focoBar') and 'Modo foco: 0' in await A.inner_text('#focoBar'),await A.inner_text('#focoBar'))
-        check('sem energia: os 5 jogos rápidos ficam travados',await A.locator('.game .semE').count()==5 and all([await A.is_disabled('#'+g) for g in ['uGo','sGo','dGo','bGo','xGo']]))
+        check('sem energia: os 6 jogos rápidos ficam travados',await A.locator('.game .semE').count()==6 and all([await A.is_disabled('#'+g) for g in ['uGo','sGo','dGo','bGo','xGo','mGo']]))
         check('Robô e Academia continuam livres',not await A.is_disabled('#rGo') and not await A.is_disabled('#aGo'))
         await A.evaluate("localStorage.setItem('bipsite-ultimo:'+cur,'runner');drawMenu()")
         check('sem energia, o botão principal troca o último jogo rápido pela Academia',await A.get_attribute('#bPlay','data-open')=='academia',await A.get_attribute('#bPlay','data-open'))
@@ -65,7 +65,7 @@ async def main():
         await A.screenshot(path=OUT+'f-jogo-sem.png')
         await f.click('#bipSemVolta');await A.wait_for_timeout(1500)
         check('"Voltar e fazer uma aula" volta ao saguão',await A.is_hidden('#play'))
-        check('saguão de volta mostra 0 e trava de novo',await A.locator('.game .semE').count()==5)
+        check('saguão de volta mostra 0 e trava de novo',await A.locator('.game .semE').count()==6)
         await A.wait_for_timeout(800)
         r=json.loads(db("select dados->'tempo'->'foco' from progresso where jogo='runner'") or 'null')
         check('energia gasta salva na nuvem',r and r['gasto']==4 and r['base']==0,r)
@@ -78,8 +78,8 @@ async def main():
           const a='academia-bip-3d-v1:'+cur,o=JSON.parse(localStorage.getItem(a));o.done.push('a9');localStorage.setItem(a,JSON.stringify(o));drawMenu()})()""")
         e=await A.evaluate(EN)
         check('Runner (100% do tempo nos jogos rápidos) fica cansado: ⚡2',e['preco']['runner']==2 and e['vez']!='runner',e)
-        check('jogo da vez = um dos menos jogados, custa ⚡1',e['vez'] in ['snake','defesa','bomber','space'] and e['preco'][e['vez']]==1)
-        go={'runner':'uGo','snake':'sGo','defesa':'dGo','bomber':'bGo','space':'xGo'}
+        check('jogo da vez = um dos menos jogados, custa ⚡1',e['vez'] in ['snake','defesa','bomber','space','zombies'] and e['preco'][e['vez']]==1)
+        go={'runner':'uGo','snake':'sGo','defesa':'dGo','bomber':'bGo','space':'xGo','zombies':'mGo'}
         tr=await A.inner_text('#uGo >> xpath=ancestor::article');tv=await A.inner_text(f"#{go[e['vez']]} >> xpath=ancestor::article")
         check('cartões mostram o preço (⚡2 cansado / ★ da vez)','⚡2 cansado' in tr and '★ da vez' in tv,(tr[:80],tv[:80]))
         await A.screenshot(path=OUT+'f-precos.png')
@@ -111,7 +111,7 @@ async def main():
         print('OUTROS JOGOS')
         await A.evaluate("""(()=>{const k='academia-bip-3d-v1:'+cur,a=JSON.parse(localStorage.getItem(k));a.done.push('a2');localStorage.setItem(k,JSON.stringify(a));drawMenu()})()""")
         pid=await A.evaluate("cur")
-        for g,fn in [('snake','start()'),('defesa','novoJogo()'),('bomber','novoJogo()'),('space','prepara();decolar()')]:
+        for g,fn in [('snake','start()'),('defesa','novoJogo()'),('bomber','novoJogo()'),('space','prepara();decolar()'),('zombies','novoJogo()')]:
             c2,G,eg=await ctx(b)
             await G.goto(B+'/');await G.evaluate("([p,t,a,r])=>{localStorage.setItem('bipsite-profiles',p);localStorage.setItem(BIPV.tempoKey(JSON.parse(p)[0].id),t);localStorage.setItem('academia-bip-3d-v1:'+JSON.parse(p)[0].id,a);localStorage.setItem('robo4:'+JSON.parse(p)[0].id,r)}",
                [await A.evaluate("localStorage.getItem('bipsite-profiles')"),await A.evaluate("localStorage.getItem(BIPV.tempoKey(cur))"),await A.evaluate("localStorage.getItem('academia-bip-3d-v1:'+cur)"),await A.evaluate("localStorage.getItem('robo4:'+cur)")])

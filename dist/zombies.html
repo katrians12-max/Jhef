@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* BIP ZOMBIES (protótipo): o Bip segura a linha contra ondas de zumbis.
+/* BIP ZOMBIES (jogo rápido): o Bip segura a linha contra ondas de zumbis.
    O aluno controla o ângulo da arma (arrastando) e cada conta certa é um tiro.
    Cabeça derruba na hora, o corpo precisa de 2 tiros, a perna deixa o zumbi lento. */
 :root{--display:"Baloo 2",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;
@@ -75,6 +75,9 @@ kbd{font-family:var(--body);font-size:.7em;padding:1px 6px;border-radius:6px;bor
 .conta .lab{display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .conta b{display:block;font-family:var(--display);font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .conta.certo b{animation:pq .3s ease}
+.painel.super{border-top-color:var(--head);box-shadow:0 -8px 30px rgba(255,210,74,.25)}
+.painel.super .conta .lab{color:var(--head)}
+.painel.super .op{background:linear-gradient(180deg,#fff1b0,#ffc93a);box-shadow:0 5px 0 #b07a00,0 0 18px rgba(255,210,74,.55)}
 @keyframes pq{50%{transform:scale(1.15);color:var(--good)}}
 .ops{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative}
 .op{min-height:64px;border-radius:16px;border:none;font-family:var(--display);font-weight:800;font-size:1.9rem;color:#2a1600;background:linear-gradient(180deg,#ffe27a,#f2b51c);box-shadow:0 5px 0 #9a6a00;font-variant-numeric:tabular-nums;touch-action:manipulation}
@@ -94,7 +97,7 @@ kbd{font-family:var(--body);font-size:.7em;padding:1px 6px;border-radius:6px;bor
 .card p{margin:0;line-height:1.45;color:#ece8fb}
 .lbl{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--zumbi);text-shadow:0 3px 0 #1b3a10}
-.proto{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:#ff4fd8;color:#fff;vertical-align:middle;margin-left:6px;text-shadow:none}
+.proto{display:none;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:#ff4fd8;color:#fff;vertical-align:middle;margin-left:6px;text-shadow:none}
 .partes{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-size:.95rem}
 .partes b{font-family:var(--display);font-size:1.05rem;padding:1px 10px;border-radius:9px;color:#1a1000;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -109,6 +112,12 @@ h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--zumbi);text-shadow:0 3px 0 #1b
 .brandrow svg{height:40px;width:auto;display:block}
 .giro{display:none;font-weight:700;color:var(--head)}
 @media (orientation:portrait) and (max-width:760px){.giro{display:block}}
+.coinl{margin:0;font-size:.85rem;color:var(--muted)}.coinl b{color:var(--head)}
+.trec{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.trec li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:700;font-size:.86rem;font-variant-numeric:tabular-nums}
+.trec li.eu{background:rgba(139,227,107,.16);outline:1px solid rgba(139,227,107,.55)}
+.trec li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:620px){#turmaRec{display:none}}
 .f1{font-size:.85rem;font-weight:700;color:#bff5c8}
 @media (max-height:520px){.card{gap:10px;padding:16px}.partes{font-size:.85rem}h1{font-size:2.2rem}}
 </style>
@@ -133,7 +142,7 @@ h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--zumbi);text-shadow:0 3px 0 #1b
 <div class="dica off" id="dica">↕ Arraste para cima ou para baixo para mirar</div>
 
 <div class="painel" id="painel" hidden>
- <div class="conta" id="conta"><span class="lab">Acerte para atirar</span><b id="qT">—</b></div>
+ <div class="conta" id="conta"><span class="lab" id="qLab">Acerte para atirar</span><b id="qT">—</b></div>
  <div class="ops" id="ops">
   <button class="op" data-i="0"><span>0</span><kbd>1</kbd></button><button class="op" data-i="1"><span>0</span><kbd>2</kbd></button>
   <button class="op" data-i="2"><span>0</span><kbd>3</kbd></button><button class="op" data-i="3"><span>0</span><kbd>4</kbd></button>
@@ -146,8 +155,8 @@ h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--zumbi);text-shadow:0 3px 0 #1b
   <div class="brandrow"><svg aria-hidden="true" focusable="false" viewBox="0 0 250 96" role="img" aria-label="Mundo do Bip"><g transform="translate(4 6)"><line x1="42" y1="16" x2="42" y2="4" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="5" r="6.5" fill="#ee5f2b"/>
 <rect x="4" y="15" width="76" height="66" rx="20" fill="#f2c230" stroke="#b98d10" stroke-width="3.5"/><rect x="14" y="26" width="56" height="42" rx="12" fill="#172536"/>
 <path d="M24 49q7-10 14 0M46 49q7-10 14 0" stroke="#5ef0e0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M33 57q9 7 18 0" stroke="#5ef0e0" stroke-width="4" fill="none" stroke-linecap="round"/></g><path d="M101.171875 44.0H107.1484375V35.5625C107.1484375 34.15625 107.03125 31.3583984375 106.9580078125 28.6630859375C107.6611328125 31.3291015625 108.3935546875 34.0830078125 108.84765625 35.5625L111.42578125 44.0H116.34765625L118.8818359375 35.5625C119.3359375 34.0244140625 120.09765625 31.138671875 120.7861328125 28.3994140625C120.7275390625 31.16796875 120.595703125 34.09765625 120.595703125 35.5625V44.0H126.572265625V22.173828125H117.4462890625L115.5126953125 29.0C115.087890625 30.4794921875 114.443359375 33.013671875 113.88671875 35.2548828125C113.330078125 33.013671875 112.6708984375 30.4794921875 112.24609375 29.0L110.283203125 22.173828125H101.171875ZM134.21875 44.3515625C136.650390625 44.3515625 138.2177734375 43.1943359375 139.2431640625 41.421875V44.0H145.029296875V28.53125H139.169921875V36.734375C139.169921875 38.521484375 138.3935546875 39.400390625 137.0166015625 39.400390625C135.6396484375 39.400390625 134.86328125 38.521484375 134.86328125 36.96875V28.53125H129.00390625V38.287109375C129.00390625 42.0078125 130.7763671875 44.3515625 134.21875 44.3515625ZM153.408203125 35.796875C153.408203125 34.009765625 154.1845703125 33.130859375 155.5615234375 33.130859375C156.9384765625 33.130859375 157.71484375 34.009765625 157.71484375 35.5625V44.0H163.57421875V34.244140625C163.57421875 30.5234375 161.8017578125 28.1796875 158.359375 28.1796875C155.927734375 28.1796875 154.3603515625 29.3369140625 153.3349609375 31.109375V28.53125H147.548828125V44.0H153.408203125ZM172.1875 44.3515625C174.23828125 44.3515625 175.8056640625 43.4140625 176.5087890625 41.59765625H176.5234375V44.0H182.32421875V22.173828125H176.46484375V30.552734375H176.4501953125C175.46875 28.9267578125 174.1357421875 28.1796875 172.12890625 28.1796875C168.2470703125 28.1796875 165.5078125 31.5048828125 165.5078125 36.236328125C165.5078125 41.158203125 168.1298828125 44.3515625 172.1875 44.3515625ZM173.9306640625 39.751953125C172.333984375 39.751953125 171.42578125 38.375 171.42578125 36.236328125C171.42578125 34.1123046875 172.333984375 32.75 173.9306640625 32.75C175.52734375 32.75 176.669921875 34.1123046875 176.669921875 36.236328125C176.669921875 38.375 175.52734375 39.751953125 173.9306640625 39.751953125ZM192.6953125 44.3515625C197.734375 44.3515625 201.1328125 41.216796875 201.1328125 36.265625C201.1328125 31.3291015625 197.734375 28.1796875 192.6953125 28.1796875C187.6708984375 28.1796875 184.2578125 31.3291015625 184.2578125 36.265625C184.2578125 41.2314453125 187.6708984375 44.3515625 192.6953125 44.3515625ZM192.6953125 39.78125C191.3037109375 39.78125 190.17578125 38.5947265625 190.17578125 36.265625C190.17578125 33.9365234375 191.3037109375 32.75 192.6953125 32.75C194.0869140625 32.75 195.21484375 33.9365234375 195.21484375 36.265625C195.21484375 38.5947265625 194.0869140625 39.78125 192.6953125 39.78125ZM214.66796875 44.3515625C216.71875 44.3515625 218.2861328125 43.4140625 218.9892578125 41.59765625H219.00390625V44.0H224.8046875V22.173828125H218.9453125V30.552734375H218.9306640625C217.94921875 28.9267578125 216.6162109375 28.1796875 214.609375 28.1796875C210.7275390625 28.1796875 207.98828125 31.5048828125 207.98828125 36.236328125C207.98828125 41.158203125 210.6103515625 44.3515625 214.66796875 44.3515625ZM216.4111328125 39.751953125C214.814453125 39.751953125 213.90625 38.375 213.90625 36.236328125C213.90625 34.1123046875 214.814453125 32.75 216.4111328125 32.75C218.0078125 32.75 219.150390625 34.1123046875 219.150390625 36.236328125C219.150390625 38.375 218.0078125 39.751953125 216.4111328125 39.751953125ZM235.17578125 44.3515625C240.21484375 44.3515625 243.61328125 41.216796875 243.61328125 36.265625C243.61328125 31.3291015625 240.21484375 28.1796875 235.17578125 28.1796875C230.1513671875 28.1796875 226.73828125 31.3291015625 226.73828125 36.265625C226.73828125 41.2314453125 230.1513671875 44.3515625 235.17578125 44.3515625ZM235.17578125 39.78125C233.7841796875 39.78125 232.65625 38.5947265625 232.65625 36.265625C232.65625 33.9365234375 233.7841796875 32.75 235.17578125 32.75C236.5673828125 32.75 237.6953125 33.9365234375 237.6953125 36.265625C237.6953125 38.5947265625 236.5673828125 39.78125 235.17578125 39.78125Z" fill="currentColor"/><path d="M100.640625 84.0H115.037109375C121.6611328125 84.0 125.578125 80.349609375 125.578125 75.345703125C125.578125 71.0390625 122.583984375 68.0859375 118.646484375 67.9423828125V67.9013671875C122.1943359375 67.224609375 124.552734375 64.6201171875 124.552734375 61.072265625C124.552734375 56.6220703125 120.861328125 53.443359375 113.888671875 53.443359375H100.640625ZM108.92578125 77.6015625V71.572265625H113.4375C115.5087890625 71.572265625 116.841796875 72.76171875 116.841796875 74.5869140625C116.841796875 76.412109375 115.5087890625 77.6015625 113.4375 77.6015625ZM108.92578125 65.54296875V59.841796875H112.9248046875C114.8115234375 59.841796875 116.021484375 60.9697265625 116.021484375 62.6923828125C116.021484375 64.4150390625 114.8115234375 65.54296875 112.9248046875 65.54296875ZM127.0595703125 84.0H135.2626953125V62.34375H127.0595703125ZM131.140625 60.908203125C133.7041015625 60.908203125 135.5087890625 59.267578125 135.5087890625 56.9501953125C135.5087890625 54.6533203125 133.7041015625 53.033203125 131.140625 53.033203125C128.5771484375 53.033203125 126.7724609375 54.6533203125 126.7724609375 56.9501953125C126.7724609375 59.267578125 128.5771484375 60.908203125 131.140625 60.908203125ZM137.7900390625 92.572265625H145.9931640625V80.80078125H146.0751953125C147.0595703125 83.1796875 149.1103515625 84.4921875 151.9814453125 84.4921875C157.662109375 84.4921875 161.3330078125 80.021484375 161.3330078125 73.130859375C161.3330078125 66.5068359375 157.498046875 61.8515625 152.0634765625 61.8515625C149.25390625 61.8515625 147.28515625 62.9384765625 146.013671875 65.05078125H145.9111328125V62.34375H137.7900390625ZM149.541015625 78.052734375C147.3056640625 78.052734375 145.7060546875 76.125 145.7060546875 73.130859375C145.7060546875 70.1572265625 147.3056640625 68.25 149.541015625 68.25C151.7763671875 68.25 153.0478515625 70.1572265625 153.0478515625 73.130859375C153.0478515625 76.125 151.7763671875 78.052734375 149.541015625 78.052734375Z" fill="#ee5f2b"/></svg></div>
-  <div><h1>Bip Zombies <span class="proto">protótipo</span></h1>
-   <p>Os zumbis estão chegando! <b>Mire</b> a arma do Bip arrastando o dedo para cima e para baixo e <b>acerte a conta para atirar</b>. Conta errada trava a arma por um instante.</p></div>
+  <div><h1>Bip Zombies</h1>
+   <p>Os zumbis estão saindo das covas! <b>Mire</b> a arma do Bip arrastando o dedo para cima e para baixo e <b>acerte a conta para atirar</b>. Conta errada trava a arma por um instante. 5 acertos seguidos carregam o <b>tiro SUPER</b>, que atravessa todos os zumbis da linha.</p></div>
   <div class="partes">
    <b style="background:var(--head)">Cabeça</b><span>100 de dano: derruba o zumbi na hora</span>
    <b style="background:var(--corpo)">Corpo</b><span>50 de dano: o zumbi comum aguenta 2 tiros</span>
@@ -157,7 +166,9 @@ h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--zumbi);text-shadow:0 3px 0 #1b
    <button class="chip" data-m="tabuada" aria-pressed="true">Tabuada</button><button class="chip" data-m="somasub" aria-pressed="false">Mais e menos</button><button class="chip" data-m="misto" aria-pressed="false">Misturado</button></div></div>
   <p class="giro">📱 Fica melhor com o celular deitado.</p>
   <p class="f1" id="f1info" hidden>🌱 Fundamental 1: contas mais fáceis</p>
-  <div class="rec"><div><b id="rOnda">—</b><span>sua melhor onda</span></div><div><b id="rPts">—</b><span>seu recorde</span></div></div>
+  <div class="rec"><div><b id="rOnda">—</b><span>sua melhor onda</span></div><div><b id="rPts">—</b><span>pontos no recorde</span></div></div>
+  <p class="coinl">Bipcoins hoje: <b id="rCoins">0/60</b> · 3 por onda vencida e +1 a cada 5 contas certas</p>
+  <div id="turmaRec" hidden><div class="lbl">🏆 Quem foi mais longe na turma</div><ol class="trec" id="trec"></ol></div>
   <div class="row"><button class="btn go" id="bGo">▶ Jogar</button><a class="back" href="./" id="bBack">← Voltar ao Mundo do Bip</a></div>
  </div>
 </section>
@@ -173,6 +184,7 @@ h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--zumbi);text-shadow:0 3px 0 #1b
   <div class="rec"><div><b id="ePts">0</b><span>pontos</span></div><div><b id="eZ">0</b><span>zumbis</span></div><div><b id="eCab">0</b><span>na cabeça</span></div></div>
   <div class="rec"><div><b id="eContas">0</b><span>contas certas</span></div><div><b id="eMira">—</b><span>tiros que acertaram</span></div></div>
   <p id="eRec" style="font-weight:800;color:var(--head)"></p>
+  <p id="eGanho" style="font-weight:700"></p>
   <div class="row"><button class="btn go" id="bNovo">▶ Jogar de novo <kbd>R</kbd></button><a class="back" href="./" id="bBack2">← Mundo do Bip</a></div>
  </div>
 </section>
@@ -188,7 +200,7 @@ const BONUS=100,POR_AULA=50,POR_FASE=10,POR_ESTRELA=5;
 const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 /* quanto o aluno já ganhou: sempre calculado a partir do progresso (não dá para duplicar) */
 function ganhos(robo,acad,run){let c=BONUS;const st=(robo&&robo.stars)||{};for(const k in st){const s=+st[k]||0;if(s>0)c+=POR_FASE+POR_ESTRELA*Math.min(3,s)}
- c+=((acad&&acad.done)||[]).length*POR_AULA;return c+ganhosPuzzle(run)+ganhosRunner(run)+ganhosSnake(run)+ganhosDefesa(run)+ganhosBomber(run)+ganhosSpace(run)+ganhosVez(run&&run.tempo)}
+ c+=((acad&&acad.done)||[]).length*POR_AULA;return c+ganhosPuzzle(run)+ganhosRunner(run)+ganhosSnake(run)+ganhosDefesa(run)+ganhosBomber(run)+ganhosSpace(run)+ganhosZombies(run)+ganhosVez(run&&run.tempo)}
 /* Bipuzzle (o terceiro pilar): o progresso fica na chave do Runner, em pz = {fase:{s:estrelas,m:melhor medida,d:data}}.
    Cada fase resolvida vale como uma fase do Robô: POR_FASE + POR_ESTRELA por estrela. */
 const pzDe=run=>(run&&run.pz&&typeof run.pz=="object")?run.pz:{};
@@ -226,13 +238,19 @@ function spaceKm(p){p=Math.max(0,+p||0);const R=SPACE_ROTA,U=R[R.length-1];if(p>
 function spaceFmt(p){const k=spaceKm(p),n=(x,d)=>x.toLocaleString("pt-BR",{maximumFractionDigits:d,minimumFractionDigits:0});
  if(k<1e3)return n(Math.round(k),0)+" km";if(k<1e6)return n(Math.round(k/1e3),0)+" mil km";if(k<1e9){const m=k/1e6;return n(m,m<10?1:0)+(m<2?" milhão":" milhões")+" de km"}
  const b=k/1e9;return n(b,b<10?1:0)+(b<2?" bilhão":" bilhões")+" de km"}
+/* Bip Zombies: também na chave do Runner. best.zombies = onda alcançada × 100000 + pontos; zruns = partidas;
+   zcoins = Bipcoins do dia (no máximo ZOMB_DIA); tot.zombies = {ok,bad,cab} contas certas, erradas e tiros na cabeça */
+const ZOMB_DIA=60;
+function ganhosZombies(run){let c=0;const m=(run&&run.zcoins)||{};for(const k in m)c+=Math.max(0,Math.min(ZOMB_DIA,Math.floor(+m[k]||0)));return c}
+const zombiesBest=run=>+(((run&&run.best)||{}).zombies)||0;
+const zombiesDec=v=>({onda:Math.floor((+v||0)/100000),pts:(+v||0)%100000});
 function spaceZona(p){let z=SPACE_ZONAS[0];for(const x of SPACE_ZONAS)if(p>=x[0]*(x[2]?.96:1))z=x;return z[1]}
 /* ===== EQUILÍBRIO DO BIP (modo turma): minutos de jogo ativo por jogo, últimos 7 dias =====
    tempo = {d:{dia:{jogo:segundos}}, vez:{dia:segundos no "jogo da vez"}, eq:{bloq:{jogo:{falta}}, cred:{jogo:segundos}, t}}
    Um jogo com mais de EQ_LIM do tempo da semana "descansa" até o aluno jogar EQ_DESC nos jogos abaixo da média;
    depois ganha EQ_CRED de folga. Os 2 jogos menos jogados são os "jogos da vez": +1 Bipcoin por minuto (até VEZ_DIA). */
-const JOGOS=["robo","academia","puzzle","runner","snake","defesa","bomber","space"];
-const NOME_JOGO={robo:"Robô Programador",academia:"Academia do Bip",puzzle:"Bipuzzle",runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space"};
+const JOGOS=["robo","academia","puzzle","runner","snake","defesa","bomber","space","zombies"];
+const NOME_JOGO={robo:"Robô Programador",academia:"Academia do Bip",puzzle:"Bipuzzle",runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space",zombies:"Bip Zombies"};
 const EQ_MIN=20*60,EQ_LIM=.35,EQ_DESC=6*60,EQ_CRED=8*60,VEZ_DIA=20;
 const tempoKey=pid=>"bipsite-tempo:"+pid;
 const diaDe=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -246,7 +264,7 @@ function mergeTempo(a,b){if(!a)return b;if(!b)return a;const d={};for(const s of
    vezAtual:Math.max(+fa.vezAtual||0,+fb.vezAtual||0),vezSeg:Math.max(+fa.vezSeg||0,+fb.vezSeg||0),vez:((fa.vez||{}).dia||"")>=((fb.vez||{}).dia||"")?fa.vez:fb.vez}:(String(fa.id)>String(fb.id)?fa:fb);
  const r={d,vez,eq:(((a.eq||{}).t||0)>=((b.eq||{}).t||0)?a.eq:b.eq)||{}};if(foco)r.foco=foco;return r}
 /* ===== MODO FOCO (o professor liga por turma): cada aula da Academia ou fase NOVA do Robô dá ⚡2;
-   cada partida de jogo rápido (Runner, Snake, Defesa, Bomber, Space) gasta ⚡1. Sem limite: quanto mais aulas, mais energia.
+   cada partida de jogo rápido (Runner, Snake, Defesa, Bomber, Space, Zombies) gasta ⚡1. Sem limite: quanto mais aulas, mais energia.
    A energia não fica guardada como número: é (aulas+fases concluídas desde que o Foco foi ligado) × 2 − partidas jogadas.
    tempo.foco = {id: quando o professor ligou, base: aulas+fases que o aluno já tinha, gasto: partidas} */
 /* lista das fases do Robô e das aulas da Academia (o build preenche): para saber o que falta e quem terminou tudo */
@@ -258,7 +276,7 @@ function progressoAulas(robo,acad,run){const st=(robo&&robo.stars)||{},dn=new Se
 /* para onde mandar o aluno ganhar energia: aula nova da Academia > fase nova do Robô > fase nova do Bipuzzle > revisão */
 function focoAlvo(pid){const p=progressoAulas(ls("robo4:"+pid),ls("academia-bip-3d-v1:"+pid),ls(runKey(pid)));
  return p.faltaAcad?{jogo:"academia",txt:"Fazer uma aula"}:p.faltaRobo?{jogo:"robo",txt:"Fazer uma fase do Robô"}:p.faltaPuzzle?{jogo:"puzzle",txt:"Fazer uma fase do Bipuzzle"}:{jogo:"academia",txt:"Revisar uma aula"}}
-const FOCO_AULA=2,FOCO_REV=1,FOCO_REV_DIAS=7,JOGOS_RAPIDOS=["runner","snake","defesa","bomber","space"],FOCO_CANSADO=.4,FOCO_MIN=15*60,FOCO_VOLTA=180;
+const FOCO_AULA=2,FOCO_REV=1,FOCO_REV_DIAS=7,JOGOS_RAPIDOS=["runner","snake","defesa","bomber","space","zombies"],FOCO_CANSADO=.4,FOCO_MIN=15*60,FOCO_VOLTA=180;
 /* para o aluno aprender TODOS os jogos, o preço muda: o jogo rápido que ele menos jogou na semana é o "⭐ jogo da vez"
    (custa ⚡1, mas a cada 3 min jogando de verdade a energia volta: na prática é de graça para quem se esforça);
    o jogo que passou de 40% do tempo dele nos jogos rápidos da semana fica "cansado" e custa ⚡2. */
@@ -685,7 +703,7 @@ const ICON=(()=>{const SZ=160;let R=null,scene,cam,P,arc,props,ok=null;const cac
   if(fila.length)requestAnimationFrame(proximo);else rodando=false}
  return {item:(id,look,cb)=>pedir("i:"+id,look,l=>fazItem(id,l),cb),pose:(n,look,cb)=>pedir("p:"+n,look,l=>fazPose(n,l),cb),ok:()=>init()}})();
 
-return {BONUS,POR_AULA,POR_FASE,POR_ESTRELA,CONTEUDO,ganhosPuzzle,puzzleFeitas,puzzleEstrelas,RUN_DIA,SNAKE_DIA,DEF_DIA,runKey,ganhosRunner,ganhosSnake,snakeBest,ganhosDefesa,defesaBest,defesaDec,BOMB_DIA,ganhosBomber,bomberBest,bomberDec,SPACE_DIA,ganhosSpace,spaceBest,SPACE_ROTA,SPACE_ZONAS,spaceKm,spaceFmt,spaceZona,CONTEUDO,progressoAulas,focoAlvo,focoAula,focoAviso,FOCO_REV,FOCO_REV_DIAS,FOCO_AULA,JOGOS_RAPIDOS,FOCO_CANSADO,FOCO_MIN,FOCO_VOLTA,precos,focoConta,concluidas,focoDe,energia,fund1De,f1Par,f1Conta,f1Selo,focoGasta,focoMostra,JOGOS,NOME_JOGO,EQ_MIN,EQ_LIM,EQ_DESC,EQ_CRED,VEZ_DIA,tempoKey,diaDe,tempo7,ganhosVez,mergeTempo,equilibrio,ganhos,loja,salvarLoja,gasto,saldo,KITS,KIT,kitPreco,lojaKey,COIN,fmt,RAR,CATS,ITEMS,BYID,DEFAULT,gratis,destaque,
+return {BONUS,POR_AULA,POR_FASE,POR_ESTRELA,CONTEUDO,ganhosPuzzle,puzzleFeitas,puzzleEstrelas,RUN_DIA,SNAKE_DIA,DEF_DIA,runKey,ganhosRunner,ganhosSnake,snakeBest,ganhosDefesa,defesaBest,defesaDec,BOMB_DIA,ganhosBomber,bomberBest,bomberDec,SPACE_DIA,ganhosSpace,spaceBest,SPACE_ROTA,SPACE_ZONAS,spaceKm,spaceFmt,spaceZona,ZOMB_DIA,ganhosZombies,zombiesBest,zombiesDec,CONTEUDO,progressoAulas,focoAlvo,focoAula,focoAviso,FOCO_REV,FOCO_REV_DIAS,FOCO_AULA,JOGOS_RAPIDOS,FOCO_CANSADO,FOCO_MIN,FOCO_VOLTA,precos,focoConta,concluidas,focoDe,energia,fund1De,f1Par,f1Conta,f1Selo,focoGasta,focoMostra,JOGOS,NOME_JOGO,EQ_MIN,EQ_LIM,EQ_DESC,EQ_CRED,VEZ_DIA,tempoKey,diaDe,tempo7,ganhosVez,mergeTempo,equilibrio,ganhos,loja,salvarLoja,gasto,saldo,KITS,KIT,kitPreco,lojaKey,COIN,fmt,RAR,CATS,ITEMS,BYID,DEFAULT,gratis,destaque,
  faceTex,eyePreview,buildBody,dress,tick,setMood,glowTex,face2d,patTex,ICON}})();
 </script>
 <script>window.BIP_CFG={"url": "https://plxnximnaphzcfoazbpk.supabase.co", "key": "sb_publishable_wUTEKu_akkP0lR2uDm44vQ_i2rrtHPn"};</script>
@@ -864,7 +882,7 @@ const TRILHA=(()=>{let saida=null,gravar=null,bus=null,ana=null,ctx=null,mestre=
 window.TRILHA=TRILHA;
 
 /* =====================================================================
-   BIP ZOMBIES (protótipo)
+   BIP ZOMBIES (jogo rápido)
    Cena 3D vista de lado: o Bip na plataforma da esquerda, os zumbis vêm da direita pela escadaria.
    Mira: o ângulo da arma (de −30° a 75°) muda arrastando na cena (ou ↑/↓, W/S, roda do mouse).
    Tiro: só sai quando o aluno acerta a conta; vai reto no ângulo da arma (tiro instantâneo).
@@ -880,8 +898,21 @@ function voltar(e){if(INFRAME){e&&e.preventDefault();window.parent.postMessage({
 $("bBack").onclick=voltar;$("bBack2").onclick=voltar;
 const nf=n=>Math.floor(n).toLocaleString("pt-BR");
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const RKEY="bipsite-zombies:"+(PID||"anon");
-let REC=Object.assign({onda:0,pts:0,modo:"tabuada"},ls.get(RKEY)||{});
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ---------- progresso: guardado junto com o Bip Runner (mesma chave), por isso vai para a nuvem da turma ----------
+   best.zombies = onda alcançada × 100000 + pontos · zruns = partidas · zcoins = Bipcoins do dia · tot.zombies = contas certas/erradas e tiros na cabeça */
+const RKEY=BIPV.runKey(PID||"anon"),MKEY="bipsite-zmodo:"+(PID||"anon"),VELHA="bipsite-zombies:"+(PID||"anon");
+const ENC=(o,p)=>o*100000+Math.min(99999,Math.max(0,Math.floor(p))),DEC=v=>({onda:Math.floor((+v||0)/100000),pts:(+v||0)%100000});
+const hoje=()=>BIPV.diaDe(new Date());
+/* recorde do protótipo (chave própria) passa para a chave do Runner */
+{const v=ls.get(VELHA);if(v){if(v.onda||v.pts){const o=ls.get(RKEY)||{},b=Object.assign({},o.best||{});b.zombies=Math.max(+b.zombies||0,ENC(+v.onda||0,+v.pts||0));ls.set(RKEY,Object.assign({v:1},o,{best:b,t:Date.now()}))}
+ if(v.modo)try{localStorage.setItem(MKEY,v.modo)}catch(e){}try{localStorage.removeItem(VELHA)}catch(e){}}}
+function REC(){const o=ls.get(RKEY)||{},best=BIPV.zombiesBest(o),d=DEC(best);return {best,onda:d.onda,pts:d.pts,runs:+o.zruns||0,hoje:Math.min(BIPV.ZOMB_DIA,Math.floor(((o.zcoins||{})[hoje()])||0))}}
+function salvaPartida(o_,p_,ok,bad,cab,moedas){const o=ls.get(RKEY)||{},b=Object.assign({},o.best||{}),tot=Object.assign({},o.tot||{}),t=Object.assign({ok:0,bad:0,cab:0},tot.zombies||{}),zc=Object.assign({},o.zcoins||{}),d=hoje();
+ b.zombies=Math.max(+b.zombies||0,ENC(o_,p_));t.ok=(+t.ok||0)+ok;t.bad=(+t.bad||0)+bad;t.cab=(+t.cab||0)+cab;tot.zombies=t;zc[d]=Math.min(BIPV.ZOMB_DIA,(+zc[d]||0)+moedas);
+ const R=Object.assign({},o,{best:b,tot,zruns:(+o.zruns||0)+1,zcoins:zc,t:Date.now()});if(!R.v)R.v=1;ls.set(RKEY,R)}
+/* Bipcoins por partida: 3 por onda vencida + 1 a cada 5 contas certas (até 60 por dia) */
+const moedasDa=(vencidas,certas)=>3*vencidas+Math.floor(certas/5);
 
 /* ---------- contas ---------- */
 function novaConta(modo,niv){if(F1)return BIPV.f1Conta(modo,niv);const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
@@ -941,16 +972,33 @@ const sol=new THREE.DirectionalLight(0xd9ccff,.9);sol.position.set(-8,22,16);sol
 Object.assign(sol.shadow.camera,{left:-6,right:30,top:14,bottom:-8,near:1,far:60});scene.add(sol);scene.add(sol.target);sol.target.position.set(12,0,0);
 const fill=new THREE.PointLight(0x8be36b,.5,30);fill.position.set(22,6,6);scene.add(fill);
 
-/* ---------- terreno em degraus (muda a cada onda) ---------- */
-const COLW=2,X0=-5,NCOL=18;let alt=[],terreno=null;
-const pedraM=mat(0x4b4363,{roughness:.95}),gramaM=mat(0x3f7a3a,{roughness:.9}),bordaM=mat(0x6a6288,{roughness:.9});
-function geraTerreno(w){if(terreno){scene.remove(terreno);terreno.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
- terreno=new THREE.Group();alt=[];let h=0;
- for(let i=0;i<NCOL;i++){const x=X0+i*COLW;if(x<3)h=0;else if(Math.random()<.7)h=x<7?clamp(h+pick([-1,1])*.75,-.75,1.5):clamp(h+pick([-1,1,1,-1,2,-2].slice(0,w>3?6:4))*.75,-1.5,3);alt.push(h);
-  const b=box(COLW,h+14,5,pedraM,x+COLW/2,(h-14)/2,0,terreno);b.castShadow=false;box(COLW+.02,.22,5.02,gramaM,x+COLW/2,h-.1,0,terreno).castShadow=false;
-  box(COLW+.03,.08,.06,bordaM,x+COLW/2,h-.25,2.52,terreno).castShadow=false}
+/* ---------- terreno em degraus (muda a cada onda), com covas, lanternas e grama ---------- */
+const COLW=2,X0=-5,NCOL=18;let alt=[],terreno=null,covas=[],lanternas=[];
+const pedraTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle="#2c2540";g.fillRect(0,0,w,h);for(let r=0;r<8;r++){const y=r*16,off=r%2?16:0;for(let c=-1;c<5;c++){const x=c*32+off;g.fillStyle=`hsl(${252+Math.random()*14} ${12+Math.random()*10}% ${27+Math.random()*10}%)`;g.fillRect(x+1.5,y+1.5,29,13);g.fillStyle="rgba(255,255,255,.06)";g.fillRect(x+1.5,y+1.5,29,2)}}
+ g.fillStyle="rgba(0,0,0,.28)";for(let i=0;i<60;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2);g.fillStyle="rgba(90,160,80,.35)";for(let i=0;i<14;i++)g.fillRect(Math.random()*w,Math.random()*h,3+Math.random()*5,2)});
+pedraTex.wrapS=pedraTex.wrapT=THREE.RepeatWrapping;pedraTex.repeat.set(1,4);
+const pedraM=new THREE.MeshStandardMaterial({map:pedraTex,roughness:.95}),gramaM=mat(0x3f7a3a,{roughness:.9}),tufoM=mat(0x5aa84c,{roughness:.9}),bordaM=mat(0x6a6288,{roughness:.9}),
+ lapideM=mat(0x8a84a0,{roughness:.85}),terraM=mat(0x4a3428,{roughness:1}),posteM=mat(0x2a2233,{roughness:.6,metalness:.3}),vidroM=mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:1.5});
+const GEO={tufo:new THREE.ConeGeometry(.07,.32,4),lap:new THREE.BoxGeometry(.72,.9,.2),lapTop:new THREE.CylinderGeometry(.36,.36,.2,16,1,false,0,Math.PI),poste:new THREE.CylinderGeometry(.06,.08,2.4,8),lamp:new THREE.BoxGeometry(.34,.42,.34),monte:new THREE.SphereGeometry(.6,12,8)};
+Object.values(GEO).forEach(g=>g.userData.fica=true);
+/* as 2 lanternas ficam sempre (a mesma quantidade de luzes não obriga o navegador a recompilar os materiais) */
+const luzes=[0,1].map(()=>{const l=new THREE.PointLight(0xffa54a,1.1,10,1.6);scene.add(l);return l});
+function geraTerreno(w){if(terreno){scene.remove(terreno);terreno.traverse(o=>{if(o.geometry&&!o.geometry.userData.fica)o.geometry.dispose()})}
+ terreno=new THREE.Group();alt=[];covas=[];lanternas=[];let h=0;
+ for(let i=0;i<NCOL;i++){const x=X0+i*COLW,cx=x+COLW/2;if(x<3)h=0;else if(Math.random()<.7)h=x<7?clamp(h+pick([-1,1])*.75,-.75,1.5):clamp(h+pick([-1,1,1,-1,2,-2].slice(0,w>3?6:4))*.75,-1.5,3);alt.push(h);
+  const b=box(COLW,h+14,5,pedraM,cx,(h-14)/2,0,terreno);b.castShadow=false;box(COLW+.02,.22,5.02,gramaM,cx,h-.1,0,terreno).castShadow=false;
+  box(COLW+.03,.08,.06,bordaM,cx,h-.25,2.52,terreno).castShadow=false;
+  for(let k=0;k<4;k++){const t=new THREE.Mesh(GEO.tufo,tufoM);t.position.set(x+rnd(.15,1.85),h+.12,pick([rnd(1.6,2.45),rnd(-2.4,-1.6)]));t.rotation.z=rnd(-.3,.3);t.scale.setScalar(rnd(.7,1.4));terreno.add(t)}
+  if(cx>=12&&cx<=23&&(i%2==0||Math.random()<.35)){/* cova: lápide atrás e um montinho de terra; os zumbis saem daqui */
+   covas.push(cx);const l=new THREE.Mesh(GEO.lap,lapideM);l.position.set(cx+rnd(-.2,.2),h+.45,-1.3);l.rotation.z=rnd(-.12,.12);l.castShadow=true;
+   const tp=new THREE.Mesh(GEO.lapTop,lapideM);tp.rotation.set(Math.PI/2,0,Math.PI/2);tp.position.y=.45;l.add(tp);box(.4,.06,.04,bordaM,0,.1,.11,l);terreno.add(l);
+   const m=new THREE.Mesh(GEO.monte,terraM);m.scale.set(1.1,.22,.9);m.position.set(cx,h,-.35);terreno.add(m)}
+  if(i==5||i==12){const px=cx+.6,pz=-1.9,po=new THREE.Mesh(GEO.poste,posteM);po.position.set(px,h+1.2,pz);po.castShadow=true;terreno.add(po);
+   const la=new THREE.Mesh(GEO.lamp,vidroM);la.position.set(px,h+2.55,pz);terreno.add(la);const L=luzes[i==5?0:1];L.position.set(px,h+2.6,pz+.9);lanternas.push({L,f:rnd(0,9)})}}
  scene.add(terreno)}
 function chaoEm(x){const i=clamp(Math.floor((x-X0)/COLW),0,NCOL-1);return alt[i]}
+/* névoa baixa passando pela escadaria */
+const nevoas=[];{for(let i=0;i<10;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:BIPV.glowTex(),color:0xb9a3ff,transparent:true,opacity:.11,depthWrite:false}));sp.scale.set(rnd(7,12),rnd(1.5,2.3),1);sp.position.set(rnd(-4,28),0,rnd(1.8,3));sp.renderOrder=2;scene.add(sp);nevoas.push({sp,v:rnd(.15,.45)})}}
 
 /* ---------- o Bip e a arma ---------- */
 const BIP=BIPV.buildBody();try{BIPV.dress(BIP,LOOK)}catch(e){}
@@ -976,37 +1024,52 @@ const rastroMat=new THREE.MeshBasicMaterial({color:0xd8ff9a,transparent:true,ble
 const rastro=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,8),rastroMat);rastro.visible=false;scene.add(rastro);
 
 /* ---------- zumbis ---------- */
-const PELE=[0x8be36b,0x7fd18a,0x9bd65a];
+const PELE=[0x8be36b,0x7fd18a,0x9bd65a,0xa4d977];
+const perigoGeo=new THREE.RingGeometry(.45,.68,28);
 function montaZumbi(tipo){const T=TIPOS[tipo],G=new THREE.Group(),mats=[],M=(c,o)=>{const m=mat(c,o);mats.push(m);return m};
- const z={tipo,T,G,mats,hp:T.hp,hpMax:T.hp,x:XSPAWN+rnd(0,1.5),y:0,vy:0,lento:0,flash:0,fase:rnd(0,6),morto:false,s:T.s};
+ const z={tipo,T,G,mats,hp:T.hp,hpMax:T.hp,x:XSPAWN+rnd(0,1.5),y:0,vy:0,lento:0,flash:0,recuo:0,sobe:0,fase:rnd(0,6),morto:false,s:T.s*(T.voa?1:rnd(.95,1.06))};
  const corpoG=new THREE.Group();G.add(corpoG);z.corpoG=corpoG;
- if(T.voa){const roxo=M(0x5b3a8c,{roughness:.5}),olho=M(0xb6ff6a,{emissive:0x8be36b,emissiveIntensity:1.2});olho.userData.olho=true;
+ if(T.voa){const roxo=M(0x5b3a8c,{roughness:.5}),olho=M(0xb6ff6a,{emissive:0x8be36b,emissiveIntensity:1.2}),asaM=M(0x3d2766,{roughness:.6,side:THREE.DoubleSide});olho.userData.olho=true;
   const b=new THREE.Mesh(new THREE.SphereGeometry(.42,18,14),roxo);b.castShadow=true;corpoG.add(b);
   box(.1,.08,.06,olho,-.14,.08,.36,corpoG);box(.1,.08,.06,olho,.14,.08,.36,corpoG);
+  const dente=M(0xffffff);box(.05,.08,.04,dente,-.07,-.12,.38,corpoG);box(.05,.08,.04,dente,.07,-.12,.38,corpoG);
   for(const sx of [-1,1]){const o=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,4),roxo);o.position.set(sx*.2,.45,0);corpoG.add(o)}
-  z.asas=[-1,1].map(sx=>{const p=new THREE.Group();p.position.set(sx*.35,.05,0);corpoG.add(p);const a=box(.9,.06,.55,M(0x3d2766,{roughness:.6}),sx*.45,0,0,p);a.castShadow=true;return p});
+  /* asa de morcego: três dedos e a pele entre eles */
+  const asa=new THREE.Shape();asa.moveTo(0,0);asa.lineTo(.45,.32);asa.lineTo(1.1,.38);asa.quadraticCurveTo(.98,.18,1.02,-.02);asa.quadraticCurveTo(.85,.02,.78,-.18);asa.quadraticCurveTo(.62,-.1,.5,-.3);asa.quadraticCurveTo(.3,-.12,0,0);
+  const ag=new THREE.ShapeGeometry(asa);ag.rotateX(-Math.PI/2);
+  z.asas=[-1,1].map(sx=>{const p=new THREE.Group();p.position.set(sx*.32,.05,0);corpoG.add(p);const a=new THREE.Mesh(ag,asaM);a.scale.set(sx,1,1);a.castShadow=true;p.add(a);return p});
   z.yBase=rnd(4.2,6.8);z.y=z.yBase;G.rotation.y=-Math.PI/2}
- else{const pele=M(pick(PELE),{roughness:.7}),camisa=M(pick(T.camisa),{roughness:.85}),calca=M(tipo=="rapido"?0x2a2440:0x3b2f5c,{roughness:.9}),escuro=M(0x1d1a24),olho=M(0xfff36a,{emissive:0xffe14a,emissiveIntensity:1.1});olho.userData.olho=true;
-  z.pernas=[-1,1].map(sx=>{const p=new THREE.Group();p.position.set(sx*.18,.8,0);corpoG.add(p);box(.26,.72,.28,calca,0,-.38,0,p);box(.3,.12,.4,escuro,0,-.76,.06,p);return p});
+ else{const pele=M(pick(PELE),{roughness:.7}),peleE=M(0x5f9e4a,{roughness:.8}),camisa=M(pick(T.camisa),{roughness:.85}),calca=M(tipo=="rapido"?0x2a2440:pick([0x3b2f5c,0x4a3a2a,0x2f3f5c]),{roughness:.9}),escuro=M(0x1d1a24),olho=M(0xfff36a,{emissive:0xffe14a,emissiveIntensity:1.1});olho.userData.olho=true;
+  z.pernas=[-1,1].map(sx=>{const p=new THREE.Group();p.position.set(sx*.18,.8,0);corpoG.add(p);box(.26,.72,.28,calca,0,-.38,0,p);box(.3,.12,.4,escuro,0,-.76,.06,p);if(Math.random()<.5)box(.27,.14,.29,calca,0,-.62,-.02,p).rotation.z=.2;return p});
   box(.78,.85,.46,camisa,0,1.22,0,corpoG);box(.8,.14,.48,escuro,0,.86,0,corpoG);
-  box(.18,.22,.04,pele,.18,1.05,.24,corpoG);/* rasgo na camisa */
-  z.bracos=[-1,1].map(sx=>{const p=new THREE.Group();p.position.set(sx*.48,1.5,0);corpoG.add(p);box(.2,.2,.75,pele,0,0,.36,p);return p});
+  box(.18,.22,.04,pele,rnd(-.2,.2),1.08,.24,corpoG);/* rasgo na camisa */
+  for(let k=0;k<3;k++)box(.14,.16,.47,camisa,-.3+k*.3,.74,0,corpoG).rotation.z=rnd(-.3,.3);/* barra rasgada */
+  z.bracos=[-1,1].map(sx=>{const p=new THREE.Group();p.position.set(sx*.48,1.5,0);corpoG.add(p);box(.21,.21,.48,camisa,0,0,.18,p);box(.19,.19,.36,pele,0,0,.56,p);box(.22,.12,.18,peleE,0,-.02,.78,p);return p});
   const cab=new THREE.Group();cab.position.set(0,1.95,.05);corpoG.add(cab);z.cab=cab;
-  box(.62,.6,.6,pele,0,0,0,cab);box(.13,.11,.04,olho,-.14,.06,.31,cab);box(.13,.11,.04,olho,.14,.04,.31,cab);box(.3,.08,.04,escuro,0,-.15,.31,cab);
-  if(tipo=="grandao"){const lata=new THREE.Mesh(new THREE.CylinderGeometry(.36,.4,.36,16),M(0x9aa0b0,{metalness:.6,roughness:.35}));lata.position.set(0,.36,0);lata.castShadow=true;cab.add(lata)}
-  else box(.5,.12,.5,escuro,rnd(-.05,.05),.34,0,cab);
-  G.rotation.y=-Math.PI/2}
- G.scale.setScalar(T.s);
+  box(.62,.6,.6,pele,0,0,0,cab);box(.14,.12,.04,olho,-.14,.06,.31,cab);box(.12,.1,.04,olho,.14,.03,.31,cab);box(.32,.08,.04,escuro,0,-.15,.31,cab);
+  box(.18,.04,.05,escuro,-.14,.15,.31,cab).rotation.z=-.25;box(.18,.04,.05,escuro,.14,.13,.31,cab).rotation.z=.3;/* sobrancelhas bravas */
+  box(.08,.08,.04,M(0xffffff),.06,-.2,.32,cab);/* dente */
+  if(tipo=="grandao"){const lata=new THREE.Mesh(new THREE.CylinderGeometry(.36,.4,.36,16),M(0x9aa0b0,{metalness:.6,roughness:.35}));lata.position.set(0,.36,0);lata.castShadow=true;cab.add(lata);
+   box(.9,.3,.5,camisa,0,1.62,0,corpoG)/* ombros largos */}
+  else if(tipo=="rapido"){box(.66,.5,.3,camisa,0,.08,-.22,cab);box(.66,.12,.62,camisa,0,.32,0,cab)}/* capuz */
+  else{const cab2=M(pick([0x2a1d2c,0x5a3a1e,0x8a8a8a]));box(.5,.12,.5,cab2,rnd(-.05,.05),.34,0,cab);for(let k=0;k<3;k++)box(.09,.18,.09,cab2,rnd(-.2,.2),.45,rnd(-.2,.2),cab).rotation.z=rnd(-.5,.5)}
+  z.cab.rotation.z=rnd(-.15,.15);G.rotation.y=-Math.PI/2;
+  z.perigo=new THREE.Mesh(perigoGeo,new THREE.MeshBasicMaterial({color:0xff3b4a,transparent:true,opacity:0,depthWrite:false}));z.perigo.rotation.x=-Math.PI/2;z.perigo.renderOrder=3;scene.add(z.perigo)}
+ G.scale.setScalar(z.s);
  /* barra de vida */
  const hb=new THREE.Group(),fundo=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.14),new THREE.MeshBasicMaterial({color:0x140a20,transparent:true,opacity:.75,depthTest:false})),
   cheio=new THREE.Mesh(new THREE.PlaneGeometry(1.06,.1),new THREE.MeshBasicMaterial({color:0x8be36b,depthTest:false}));fundo.renderOrder=7;cheio.renderOrder=8;cheio.position.z=.01;hb.add(fundo,cheio);hb.visible=false;scene.add(hb);z.hb=hb;z.hbF=cheio;
  if(!T.voa){z.x=XSPAWN+rnd(0,1.5);z.y=chaoEm(z.x)}
  scene.add(G);return z}
+function tiraZumbi(z){scene.remove(z.G);scene.remove(z.hb);if(z.perigo)scene.remove(z.perigo)}
+/* zumbi novo: comuns e rápidos saem de uma cova; morcegos e o Grandão chegam pela direita */
+function surge(tipo){const z=montaZumbi(tipo);
+ if(!z.T.voa&&tipo!="grandao"&&covas.length){const livres=covas.filter(c=>!zumbis.some(o=>!o.morto&&Math.abs(o.x-c)<1.3));z.x=pick(livres.length?livres:covas)+rnd(-.25,.25);z.chao=chaoEm(z.x);z.sobe=1.1;z.y=z.chao-2.4*z.s;terra(z.x,z.chao)}
+ zumbis.push(z);return z}
 /* caixas de acerto (no plano da cena), por parte */
 function partes(z){const s=z.s,x=z.x,y=z.y;
  if(z.T.voa)return [{p:"corpo",x0:x-.5,x1:x+.5,y0:y-.4,y1:y+.45}];
- const inc=z.climb?0:.0;
- return [{p:"cabeca",x0:x-.33*s,x1:x+.33*s,y0:y+1.64*s,y1:y+2.3*s},{p:"corpo",x0:x-.42*s,x1:x+.42*s,y0:y+.8*s+inc,y1:y+1.64*s},{p:"perna",x0:x-.3*s,x1:x+.3*s,y0:y,y1:y+.8*s}]}
+ return [{p:"cabeca",x0:x-.33*s,x1:x+.33*s,y0:y+1.64*s,y1:y+2.3*s},{p:"corpo",x0:x-.42*s,x1:x+.42*s,y0:y+.8*s,y1:y+1.64*s},{p:"perna",x0:x-.3*s,x1:x+.3*s,y0:y,y1:y+.8*s}]}
 function raioCaixa(ox,oy,dx,dy,b){let t0=0,t1=1e9;
  if(Math.abs(dx)<1e-9){if(ox<b.x0||ox>b.x1)return null}else{let a=(b.x0-ox)/dx,c=(b.x1-ox)/dx;if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c)}
  if(Math.abs(dy)<1e-9){if(oy<b.y0||oy>b.y1)return null}else{let a=(b.y0-oy)/dy,c=(b.y1-oy)/dy;if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c)}
@@ -1018,26 +1081,40 @@ function onde(ox,oy,ang){const a=ang*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a);l
  best.x=ox+dx*best.t;best.y=oy+dy*best.t;return best}
 
 /* pedacinhos e fumaça quando o zumbi cai (sem sangue: vira fumacinha verde) */
-let cacos=[],fumacas=[];
+let cacos=[],fumacas=[],cabecas=[];
 function desmancha(z){const cores=z.mats.slice(0,3).map(m=>m.color.getHex());const n=z.T.voa?6:10;
  for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),new THREE.MeshStandardMaterial({color:pick(cores),transparent:true}));
   m.position.set(z.x+rnd(-.3,.3),z.y+(z.T.voa?0:rnd(.4,2)*z.s),rnd(-.3,.3));m.castShadow=true;scene.add(m);cacos.push({m,vx:rnd(1,4.5),vy:rnd(2,6),vz:rnd(-2,2),r:rnd(-8,8),t:1.3})}
  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:BIPV.glowTex(),color:0x8be36b,transparent:true,opacity:.9,depthWrite:false}));f.position.set(z.x,z.y+(z.T.voa?0:1.1*z.s),.2);f.scale.set(1,1,1);scene.add(f);fumacas.push({m:f,t:.7,s:z.s})}
 
+function terra(x,y){for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),new THREE.MeshStandardMaterial({color:pick([0x4a3428,0x5e4433,0x3f7a3a]),transparent:true}));
+  m.position.set(x+rnd(-.4,.4),y+.1,rnd(-.4,.3));scene.add(m);cacos.push({m,vx:rnd(-1.5,1.5),vy:rnd(3,5.5),vz:rnd(-1,1),r:rnd(-8,8),t:1})}}
+/* tiro na cabeça que derruba: a cabeça sai voando girando (desenho animado, sem sangue) */
+function voaCabeca(z){if(!z.cab)return;z.G.updateMatrixWorld(true);scene.attach(z.cab);cabecas.push({g:z.cab,vx:rnd(2.5,4.5),vy:rnd(5,7.5),r:rnd(7,12),t:1.6})}
+
 /* ---------- estado do jogo ---------- */
-let state="menu",modo=REC.modo||"tabuada",ang=12,angVis=12,coice=0,onda=0,fila=[],proxSpawn=0,zumbis=[],vidas=3,pts=0,combo=0,invul=0,trava=0,
- conta=null,stats=null,entreOndas=0,tremor=0,avisoT=0,dicaT=0,nascidos=0;
+let state="menu",modo=(()=>{try{const m=localStorage.getItem(MKEY);return ["tabuada","somasub","misto"].includes(m)?m:"tabuada"}catch(e){return "tabuada"}})(),ang=12,angVis=12,coice=0,onda=0,fila=[],proxSpawn=0,zumbis=[],vidas=3,pts=0,combo=0,invul=0,trava=0,
+ conta=null,stats=null,entreOndas=0,tremor=0,avisoT=0,dicaT=0,nascidos=0,superPronto=false,escala=1,escalaT=0,fovK=0,introT=0,assustado=false,bala=null;
 const muzzle=new THREE.Vector3();
-function zera(){zumbis.forEach(z=>{scene.remove(z.G);scene.remove(z.hb)});zumbis=[];cacos.forEach(c=>scene.remove(c.m));cacos=[];fumacas.forEach(f=>scene.remove(f.m));fumacas=[];
+/* posição da boca da arma com o braço parado no ângulo pedido (sem o coice e sem o atraso da animação):
+   o tiro e a mira saem sempre daqui, então atirar rápido não desvia o tiro */
+function bocaEm(angDeg){const A=BIP.arms[0],r0=A.rotation.x,px=BIP.g.position.x,bx=BIP.body.rotation.x;
+ A.rotation.x=-(Math.PI/2+angDeg*Math.PI/180);BIP.g.position.x=XBIP;BIP.body.rotation.x=0;BIP.g.updateMatrixWorld(true);boca.getWorldPosition(muzzle);
+ A.rotation.x=r0;BIP.g.position.x=px;BIP.body.rotation.x=bx;BIP.g.updateMatrixWorld(true);return muzzle}
+function zera(){zumbis.forEach(tiraZumbi);zumbis=[];cabecas.forEach(c=>scene.remove(c.g));cabecas=[];superPronto=false;atualizaSuper();cacos.forEach(c=>scene.remove(c.m));cacos=[];fumacas.forEach(f=>scene.remove(f.m));fumacas=[];
  onda=0;vidas=3;pts=0;combo=0;invul=0;trava=0;ang=12;stats={certas:0,erradas:0,tiros:0,acertos:0,cabeca:0,abatidos:0};desenhaVidas();desenhaPts()}
-function novoJogo(){zera();state="play";["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;$("painel").hidden=false;$("ang").hidden=false;
- TRILHA.toca("zumbi");dicaT=6;$("dica").classList.remove("off");proximaOnda();novaPergunta();resize()}
+function novoJogo(){if(!BIPV.focoGasta(PID,"zombies"))return;/* Modo foco: cada partida gasta energia */
+ zera();state="play";["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;$("painel").hidden=false;$("ang").hidden=false;
+ try{localStorage.setItem(MKEY,modo)}catch(e){}
+ TRILHA.toca("zumbi");dicaT=6;$("dica").classList.remove("off");introT=1.6;proximaOnda();novaPergunta();resize()}
 function proximaOnda(){onda++;geraTerreno(onda);fila=composicao(onda);nascidos=0;proxSpawn=onda==1?2.2:1.6;entreOndas=0;
  aviso(`Onda ${onda}`,onda==1?"Mire e acerte a conta para atirar!":onda==3?"Cuidado: zumbis-morcego voando!":onda==5?"Lá vem o Grandão de capacete!":onda%3==1&&onda>1?"Mais zumbis e mais rápidos!":"Preparar!");TRILHA.efeito("buzina");desenhaOnda()}
 function aviso(t,s,dur=2.4){$("avT").textContent=t;$("avS").textContent=s;$("avS").hidden=!s;$("aviso").classList.add("on");avisoT=dur}
 function desenhaVidas(){[...$("vidas").children].forEach((s,i)=>s.classList.toggle("off",i>=vidas))}
 const mult=()=>1+Math.min(2,Math.floor(combo/5));
-function desenhaPts(){$("hPts").textContent=nf(pts);$("hCombo").textContent=combo>=5?`×${mult()} sequência ${combo}`:combo>=2?`${combo} seguidas`:""}
+function desenhaPts(){$("hPts").textContent=nf(pts);$("hCombo").textContent=superPronto?"⚡ SUPER pronto!":combo>=1?`${mult()>1?"×"+mult()+" · ":""}SUPER em ${5-combo%5}`:""}
+/* a cada 5 acertos seguidos o próximo tiro é SUPER: atravessa todos os zumbis da linha e dá 50% a mais de dano */
+function atualizaSuper(){$("painel").classList.toggle("super",superPronto);$("qLab").textContent=superPronto?"⚡ Tiro SUPER pronto: atravessa todos!":"Acerte para atirar";desenhaPts()}
 function desenhaOnda(){const vivos=zumbis.filter(z=>!z.morto).length,falta=fila.length+vivos;$("hOnda").textContent=`Onda ${onda}`;$("hRest").textContent=falta?`${falta} zumbi${falta>1?"s":""}`:"onda limpa!"}
 
 /* ---------- contas e tiro ---------- */
@@ -1048,20 +1125,35 @@ function responde(i){if(state!="play"||trava>0||!conta)return;const v=conta.ops[
  else{stats.erradas++;combo=0;desenhaPts();trava=1.3;const b=$("ops").querySelectorAll(".op")[i];b.classList.add("errou");$("trava").hidden=false;TRILHA.efeito("trava");TRILHA.efeito("erro");
   if(BIP)try{BIPV.setMood(BIP,"ops");setTimeout(()=>BIPV.setMood(BIP,"feliz"),900)}catch(e){}}}
 $("ops").addEventListener("pointerdown",e=>{const b=e.target.closest(".op");if(!b)return;e.preventDefault();responde(+b.dataset.i)});
-function atira(){stats.tiros++;coice=1;TRILHA.efeito("tiro");boca.getWorldPosition(muzzle);const h=onde(muzzle.x,muzzle.y,ang);
- /* rastro */
- const a=new THREE.Vector3(muzzle.x,muzzle.y,muzzle.z),b=new THREE.Vector3(h.x,h.y,muzzle.z),d=b.clone().sub(a);
- rastro.position.copy(a).addScaledVector(d,.5);rastro.scale.set(1,d.length(),1);rastro.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());rastro.visible=true;rastroMat.opacity=1;
- clarao.position.copy(a);clarao.visible=true;clarao.material.opacity=1;
- faisca(h.x,h.y,h.z?COR_PARTE[h.p]:0xd8ff9a);
- if(!h.z){combo=0;desenhaPts();pop(h.x,h.y,"errou o alvo","#cfc8ec",true);return}
- const z=h.z,dn=DANO[h.p];stats.acertos++;combo++;z.hp-=dn;z.flash=.12;z.x+=z.T.voa?.4:(h.p=="cabeca"?.55:.3)/z.s;
- if(h.p=="perna")z.lento=3;
- if(h.p=="cabeca"){stats.cabeca++;TRILHA.efeito("cabeca")}else TRILHA.efeito("pow",8);
- pop(h.x,h.y,`−${dn}`,"#"+COR_PARTE[h.p].toString(16).padStart(6,"0"),false,h.p=="perna"&&z.hp>0?"PERNA · LENTO":NOME_PARTE[h.p]);
- if(z.hp<=0){z.morto=true;stats.abatidos++;const ganho=(z.T.pts+(h.p=="cabeca"?10:0))*mult();pts+=ganho;scene.remove(z.G);scene.remove(z.hb);desmancha(z);TRILHA.efeito("explode");
-  setTimeout(()=>pop(z.x,z.y+(z.T.voa?.6:2.6*z.s),`+${ganho}`,"#b6ff6a"),180)}
- desenhaPts();desenhaOnda()}
+function atira(){stats.tiros++;coice=1;tremor=Math.max(tremor,.06);const sup=superPronto;if(sup){superPronto=false;TRILHA.efeito("marco")}TRILHA.efeito("tiro");
+ bocaEm(ang);const a=ang*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a);
+ let hits,tEnd;
+ if(sup){/* atravessa os zumbis; só o chão segura */tEnd=raioChao(muzzle.x,muzzle.y,dx,dy);if(tEnd==null)tEnd=40;hits=[];
+  for(const z of zumbis){if(z.morto)continue;let m=null;for(const b of partes(z)){const t=raioCaixa(muzzle.x,muzzle.y,dx,dy,b);if(t!=null&&t<tEnd&&(!m||t<m.t))m={t,z,p:b.p}}if(m)hits.push(m)}
+  hits.sort((p,q)=>p.t-q.t)}
+ else{const h=onde(muzzle.x,muzzle.y,ang);tEnd=h.t;hits=h.z?[h]:[]}
+ const fx=muzzle.x+dx*tEnd,fy=muzzle.y+dy*tEnd;dispara(fx,fy,sup);
+ if(!hits.length){faisca(fx,fy,0xd8ff9a);combo=0;pop(fx,fy,"errou o alvo","#cfc8ec",true);atualizaSuper();return}
+ for(const m of hits){const x=muzzle.x+dx*m.t,y=muzzle.y+dy*m.t;faisca(x,y,sup?0xffd24a:COR_PARTE[m.p]);acerta(m.z,m.p,x,y,sup?1.5:1)}
+ stats.acertos++;combo++;if(combo%5==0&&!superPronto){superPronto=true;TRILHA.efeito("acende")}
+ atualizaSuper();desenhaOnda();
+ if(!fila.length&&!zumbis.some(z=>!z.morto)&&state=="play")camLenta(.9,.3)/* último zumbi da onda: câmera lenta */}
+function acerta(z,p,x,y,f){const dn=Math.round(DANO[p]*f);z.hp-=dn;z.flash=.12;z.recuo=1;z.x+=z.T.voa?.4:(p=="cabeca"?.55:.3)/z.s;
+ if(p=="perna")z.lento=3;
+ if(p=="cabeca"){stats.cabeca++;TRILHA.efeito("cabeca")}else TRILHA.efeito("pow",8);
+ pop(x,y,`−${dn}`,"#"+COR_PARTE[p].toString(16).padStart(6,"0"),false,f>1?"SUPER · "+NOME_PARTE[p]:p=="perna"&&z.hp>0?"PERNA · LENTO":NOME_PARTE[p]);
+ if(z.hp>0)return;
+ z.morto=true;stats.abatidos++;const ganho=(z.T.pts+(p=="cabeca"?10:0))*mult();pts+=ganho;
+ if(p=="cabeca"&&!z.T.voa){voaCabeca(z);camLenta(.4,.35);fovK=1}
+ tiraZumbi(z);desmancha(z);TRILHA.efeito("explode");
+ setTimeout(()=>pop(z.x,z.y+(z.T.voa?.6:2.6*z.s),`+${ganho}`,"#b6ff6a"),180)}
+function camLenta(dur,k){escala=escalaT>0?Math.min(escala,k):k;escalaT=Math.max(escalaT,dur)}
+/* o tiro: clarão na boca da arma, rastro e uma bala de luz que voa até o ponto */
+const balaS=new THREE.Sprite(new THREE.SpriteMaterial({map:BIPV.glowTex(),color:0xe8ffb0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));balaS.visible=false;scene.add(balaS);
+function dispara(fx,fy,sup){const a=new THREE.Vector3(muzzle.x,muzzle.y,muzzle.z),b=new THREE.Vector3(fx,fy,muzzle.z),d=b.clone().sub(a);
+ rastro.position.copy(a).addScaledVector(d,.5);rastro.scale.set(sup?2.4:1,d.length(),sup?2.4:1);rastro.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());rastro.visible=true;rastroMat.opacity=1;rastroMat.color.setHex(sup?0xffd24a:0xd8ff9a);
+ clarao.position.copy(a);clarao.visible=true;clarao.material.opacity=1;clarao.scale.setScalar(sup?2.6:1.6);
+ balaS.material.color.setHex(sup?0xffe27a:0xe8ffb0);balaS.scale.setScalar(sup?1.4:.8);balaS.visible=true;bala={a,b,t:0,dur:Math.max(.05,d.length()/110)}}
 let faiscas=[];
 function faisca(x,y,cor){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:BIPV.glowTex(),color:cor,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.position.set(x,y,.6);s.scale.set(1.4,1.4,1);scene.add(s);faiscas.push({m:s,t:.25})}
 
@@ -1091,18 +1183,30 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&state=="pl
 /* ---------- telas ---------- */
 function pausar(p){if(p&&state=="play"){state="pause";$("sPause").hidden=false}else if(!p&&state=="pause"){state="play";$("sPause").hidden=true;ultimo=performance.now()}}
 $("bPause").onclick=()=>pausar(true);$("bResume").onclick=()=>pausar(false);$("bRestart").onclick=()=>{$("sPause").hidden=true;novoJogo()};
-$("bQuit").onclick=()=>{$("sPause").hidden=true;mostraMenu()};
+$("bQuit").onclick=()=>{$("sPause").hidden=true;if(onda>1||stats.certas)encerra();mostraMenu()};
 $("bGo").onclick=novoJogo;$("bNovo").onclick=novoJogo;
 $("modos").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;modo=b.dataset.m;marcaModo()});
 function marcaModo(){[...$("modos").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m==modo)))}
 function mostraMenu(){state="menu";zera();geraTerreno(1);$("sStart").hidden=false;$("hud").hidden=true;$("painel").hidden=true;$("ang").hidden=true;$("alvo").hidden=true;
- $("rOnda").textContent=REC.onda?`Onda ${REC.onda}`:"—";$("rPts").textContent=REC.pts?nf(REC.pts):"—";marcaModo();$("f1info").hidden=!F1;TRILHA.toca(null);resize()}
+ desenhaRec();marcaModo();$("f1info").hidden=!F1;TRILHA.toca(null);resize();turmaRec();BIPV.focoMostra(PID,"zombies")}
+function desenhaRec(){const R=REC();$("rOnda").textContent=R.best?`Onda ${R.onda}`:"—";$("rPts").textContent=R.best?nf(R.pts):"—";$("rCoins").textContent=`${R.hoje}/${BIPV.ZOMB_DIA}`}
+/* ranking da turma: quem foi mais longe (onda, depois pontos) */
+let recPend=false;
+async function turmaRec(){if(recPend||typeof NUVEM=="undefined"||!NUVEM.on||!PID)return;let p=null;try{p=(JSON.parse(localStorage.getItem("bipsite-profiles"))||[]).find(q=>q.id==PID)}catch(e){}
+ if(!p||!p.cloud||!p.cloud.token)return;recPend=true;
+ try{const L=await NUVEM.rpc("aluno_recordes",{p_token:p.cloud.token,p_trilha:"zombies"});
+  if(Array.isArray(L)&&L.length){$("trec").innerHTML=L.map((r,i)=>{const d=DEC(r.pontos);return `<li class="${r.eu?"eu":""}"><span>${i+1}º</span><span>${esc(r.apelido)}${r.eu?" (você)":""}</span><span>onda ${d.onda} · ${nf(d.pts)}</span></li>`}).join("");$("turmaRec").hidden=false}
+  else $("turmaRec").hidden=true}catch(e){}finally{recPend=false}}
+/* fim da partida: guarda recorde, contas e Bipcoins (na chave do Runner, que vai para a nuvem da turma) */
+function encerra(){const vencidas=Math.max(0,onda-1),antes=REC(),moedas=Math.max(0,Math.min(moedasDa(vencidas,stats.certas),BIPV.ZOMB_DIA-antes.hoje));
+ const novo=ENC(onda,pts)>antes.best;salvaPartida(onda,pts,stats.certas,stats.erradas,stats.cabeca,moedas);return {novo,moedas,antes}}
 function fim(){state="end";TRILHA.toca(null);TRILHA.vinheta("derrota");$("painel").hidden=true;$("ang").hidden=true;$("alvo").hidden=true;
- const novo=pts>REC.pts||onda>REC.onda;if(novo){REC={onda:Math.max(REC.onda,onda),pts:Math.max(REC.pts,pts),modo};}REC.modo=modo;ls.set(RKEY,REC);
+ const r=encerra(),R=REC();
  $("eT").textContent=`Onda ${onda}`;$("ePts").textContent=nf(pts);$("eZ").textContent=stats.abatidos;$("eCab").textContent=stats.cabeca;$("eContas").textContent=stats.certas;
  $("eMira").textContent=stats.tiros?Math.round(100*stats.acertos/stats.tiros)+"%":"—";
- $("eRec").textContent=novo?"🏆 Novo recorde!":`Seu recorde: onda ${REC.onda} · ${nf(REC.pts)} pontos`;
- resize();setTimeout(()=>{$("sEnd").hidden=false},900)}
+ $("eRec").textContent=r.novo?"🏆 Novo recorde!":`Seu recorde: onda ${R.onda} · ${nf(R.pts)} pontos`;
+ $("eGanho").textContent=r.moedas?`+${r.moedas} Bipcoins · hoje ${r.antes.hoje+r.moedas}/${BIPV.ZOMB_DIA}`:r.antes.hoje>=BIPV.ZOMB_DIA?`Você já ganhou as ${BIPV.ZOMB_DIA} Bipcoins de hoje no Bip Zombies. Amanhã tem mais!`:"Vença uma onda para ganhar Bipcoins.";
+ turmaRec();resize();setTimeout(()=>{$("sEnd").hidden=false;BIPV.focoMostra(PID,"zombies")},900)}
 
 /* ---------- laço ---------- */
 function bipLevaGolpe(z){if(invul>0)return;vidas--;invul=1.4;tremor=.45;combo=0;desenhaVidas();desenhaPts();TRILHA.efeito("dano");
@@ -1116,22 +1220,29 @@ function passo(dt){
  if(trava>0){trava-=dt;$("travaB").style.transform=`scaleX(${Math.max(0,trava/1.3)})`;if(trava<=0){trava=0;$("trava").hidden=true;novaPergunta()}}
  invul=Math.max(0,invul-dt);
  /* surgem zumbis */
- if(fila.length&&!TESTE.congela){proxSpawn-=dt;if(proxSpawn<=0){const z=montaZumbi(fila.shift());zumbis.push(z);nascidos++;proxSpawn=INTERVALO(onda)*rnd(.7,1.3);if(!z.T.voa)TRILHA.efeito("gemido");desenhaOnda()}}
+ if(fila.length&&!TESTE.congela){proxSpawn-=dt;if(proxSpawn<=0){const z=surge(fila.shift());nascidos++;proxSpawn=INTERVALO(onda)*rnd(.7,1.3);if(!z.T.voa)TRILHA.efeito("gemido");desenhaOnda()}}
  const VM=VELOC(onda);
  for(const z of zumbis){if(z.morto)continue;z.fase+=dt*(z.T.voa?9:z.tipo=="rapido"?9:5.5)*(z.lento>0?.5:1);z.lento=Math.max(0,z.lento-dt);z.flash=Math.max(0,z.flash-dt);
   const v=TESTE.congela?0:z.T.v*VM*(z.lento>0?.5:1);
+  z.recuo=Math.max(0,z.recuo-dt*5);
+  if(z.sobe>0){/* saindo da cova */z.sobe=Math.max(0,z.sobe-dt);const q=1-z.sobe/1.1,e=1-Math.pow(1-q,3);z.y=z.chao-(1-e)*2.4*z.s;
+   z.bracos.forEach((b,i)=>b.rotation.x=-1.1+Math.sin(z.fase*2+i)*.3);z.corpoG.rotation.z=Math.sin(z.fase*1.3)*.12;z.G.position.set(z.x,z.y,0);
+   if(z.perigo)z.perigo.material.opacity=0;z.hb.visible=false;continue}
   if(z.T.voa){z.x-=v*dt;const mergulho=z.x<7?clamp((7-z.x)/5,0,1):0;z.y=z.yBase*(1-mergulho)+1.6*mergulho+Math.sin(z.fase*.5)*.35;
    z.asas.forEach((a,i)=>a.rotation.z=(i?-1:1)*Math.sin(z.fase)*.7)}
   else{const frente=chaoEm(z.x-.35*z.s);
    if(frente>z.y+.05){z.climb=true;z.y=Math.min(frente,z.y+2.4*dt);z.x-=v*.25*dt}
    else{z.climb=false;z.x-=v*dt;const aqui=chaoEm(z.x);if(z.y>aqui+.01){z.vy-=22*dt;z.y=Math.max(aqui,z.y+z.vy*dt)}else{z.y=aqui;z.vy=0}}
    const sw=Math.sin(z.fase)*.55;z.pernas[0].rotation.x=sw;z.pernas[1].rotation.x=-sw;z.bracos[0].rotation.x=-.15+Math.sin(z.fase*.5)*.12;z.bracos[1].rotation.x=-.1-Math.sin(z.fase*.5)*.12;
-   z.corpoG.rotation.z=Math.sin(z.fase*.5)*.06;z.corpoG.rotation.x=z.tipo=="rapido"?.22:.08;z.cab.rotation.z=Math.sin(z.fase*.37)*.15}
+   z.corpoG.rotation.z=Math.sin(z.fase*.5)*.06;z.corpoG.rotation.x=(z.tipo=="rapido"?.22:.08)-z.recuo*.45;z.cab.rotation.z=Math.sin(z.fase*.37)*.15}
   z.G.position.set(z.x,z.y,0);
+  if(z.perigo){const pe=z.x<6.5;z.perigo.material.opacity=pe?.35+.3*Math.sin(relogio*12):0;z.perigo.position.set(z.x,z.y+.04,.2);z.perigo.scale.setScalar(z.s)}
   for(const m of z.mats){if(m.userData.olho)continue;m.emissive.setHex(z.flash>0?0xffffff:z.lento>0?0x1a4a80:0x000000);m.emissiveIntensity=z.flash>0?.9:z.lento>0?.5:0}
   z.hb.visible=z.hp<z.hpMax;z.hb.position.set(z.x,z.y+(z.T.voa?.85:2.55*z.s),.8);const f=Math.max(0,z.hp/z.hpMax);z.hbF.scale.x=Math.max(.001,f);z.hbF.position.x=-(1-f)*.53;z.hbF.material.color.setHex(f>.5?0x8be36b:f>.25?0xffd24a:0xff5a64);
-  if(z.x<XALCANCE+.3*z.s){z.morto=true;scene.remove(z.G);scene.remove(z.hb);desmancha(z);bipLevaGolpe(z);desenhaOnda()}}
+  if(z.x<XALCANCE+.3*z.s){z.morto=true;tiraZumbi(z);desmancha(z);bipLevaGolpe(z);desenhaOnda()}}
  zumbis=zumbis.filter(z=>!z.morto||false);
+ /* o Bip se assusta quando um zumbi chega perto */
+ const perto=zumbis.some(z=>z.x<5.5&&!z.sobe);if(perto!=assustado&&invul<=0){assustado=perto;try{BIPV.setMood(BIP,perto?"ops":"feliz")}catch(e){}}
  /* acabou a onda? */
  if(state=="play"&&!fila.length&&!zumbis.length&&!TESTE.congela){entreOndas+=dt;if(entreOndas>.3&&entreOndas-dt<=.3){const bonus=25*onda;pts+=bonus;desenhaPts();aviso(`Onda ${onda} limpa!`,onda%2==0&&vidas<3?`+${bonus} pontos e +1 vida`:`+${bonus} pontos`);if(onda%2==0&&vidas<3){vidas++;desenhaVidas()}
    TRILHA.vinheta("vitoria");try{BIPV.setMood(BIP,"festa");setTimeout(()=>BIPV.setMood(BIP,"feliz"),2000)}catch(e){}}
@@ -1145,7 +1256,7 @@ function anima(dt){
  BIP.body.rotation.x=-coice*.06;BIP.g.position.x=XBIP-coice*.06;
  BIP.g.visible=invul<=0||Math.floor(relogio*12)%2==0||state!="play";try{BIPV.tick(BIP,relogio,dt)}catch(e){}
  /* mira */
- boca.getWorldPosition(muzzle);const playing=state=="play"||state=="pause";const h=onde(muzzle.x,muzzle.y,ang);
+ bocaEm(ang);const playing=state=="play"||state=="pause";const h=onde(muzzle.x,muzzle.y,ang);
  miraL.visible=anelM.visible=pontoM.visible=playing;
  if(playing){const p=miraGeo.attributes.position;p.setXYZ(0,muzzle.x,muzzle.y,muzzle.z);p.setXYZ(1,h.x,h.y,muzzle.z);p.needsUpdate=true;miraGeo.computeBoundingSphere();miraL.computeLineDistances();
   const cor=h.z?COR_PARTE[h.p]:COR_PARTE.nada;miraMat.color.setHex(cor);miraMat.opacity=trava>0?.25:.85;anelM.material.color.setHex(cor);pontoM.material.color.setHex(cor);
@@ -1158,13 +1269,23 @@ function anima(dt){
  for(const c of cacos){c.t-=dt;c.vy-=16*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.m.rotation.x+=c.r*dt;c.m.rotation.z+=c.r*dt;
   const g=chaoEm(c.m.position.x)+.11;if(c.m.position.y<g){c.m.position.y=g;c.vy*=-.35;c.vx*=.6}c.m.material.opacity=Math.min(1,c.t*2);if(c.t<=0){scene.remove(c.m);c.m.geometry.dispose()}}
  cacos=cacos.filter(c=>c.t>0);
+ if(bala){bala.t+=dt;const q=Math.min(1,bala.t/bala.dur);balaS.position.lerpVectors(bala.a,bala.b,q);if(q>=1){bala=null;balaS.visible=false}}
+ for(const c of cabecas){c.t-=dt;c.vy-=16*dt;c.g.position.x+=c.vx*dt;c.g.position.y+=c.vy*dt;c.g.rotation.z+=c.r*dt;c.g.rotation.x+=c.r*.6*dt;
+  const g=chaoEm(c.g.position.x)+.3;if(c.g.position.y<g&&c.vy<0){c.g.position.y=g;c.vy*=-.45;c.vx*=.6;c.r*=.6}if(c.t<.4)c.g.scale.setScalar(Math.max(.01,c.t/.4));if(c.t<=0)scene.remove(c.g)}
+ cabecas=cabecas.filter(c=>c.t>0);
+ for(const n of nevoas){n.sp.position.x+=n.v*dt;if(n.sp.position.x>30)n.sp.position.x=-6;n.sp.position.y=chaoEm(clamp(n.sp.position.x,X0,X0+NCOL*COLW-.1))+.55}
+ for(const l of lanternas){l.f+=dt;l.L.intensity=1+Math.sin(l.f*9)*.12+Math.sin(l.f*23)*.08}
  for(const f of fumacas){f.t-=dt;f.m.scale.setScalar((1+(.7-f.t)*5)*f.s);f.m.material.opacity=Math.max(0,f.t/.7)*.8;if(f.t<=0)scene.remove(f.m)}fumacas=fumacas.filter(f=>f.t>0);
  if(avisoT>0){avisoT-=dt;if(avisoT<=0)$("aviso").classList.remove("on")}
  if(dicaT>0){dicaT-=dt;if(dicaT<=0)$("dica").classList.add("off")}
- /* câmera com um tremidinho quando o Bip leva golpe */
- tremor=Math.max(0,tremor-dt);camera.position.copy(camBase);if(tremor>0){camera.position.x+=rnd(-1,1)*tremor*.5;camera.position.y+=rnd(-1,1)*tremor*.5}
- camera.lookAt(camAlvo)}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-ultimo)/1000);ultimo=now;
+ /* câmera viva: entra de longe no começo, acompanha um pouco a mira, treme no golpe e no tiro, dá um zoom no tiro na cabeça */
+ tremor=Math.max(0,tremor-dt);introT=Math.max(0,introT-dt);const qi=introT>0?Math.pow(introT/1.6,2):0;
+ camera.position.set(camBase.x-qi*6,camBase.y+qi*7,camBase.z+qi*9);if(tremor>0){camera.position.x+=rnd(-1,1)*tremor*.5;camera.position.y+=rnd(-1,1)*tremor*.5}
+ olhar.y+=((camAlvo.y+(state=="play"?clamp(angVis-10,-25,45)*.025:0))-olhar.y)*Math.min(1,dt*3);olhar.x=camAlvo.x;camera.lookAt(olhar);
+ fovK=Math.max(0,fovK-dt*2.2);const fv=FOV-fovK*4;if(Math.abs(camera.fov-fv)>.01){camera.fov=fv;camera.updateProjectionMatrix()}}
+const olhar=new THREE.Vector3(),FOV=36;
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-ultimo)/1000);ultimo=now;
+ if(escalaT>0){escalaT-=dt;dt*=escala;if(escalaT<=0)escala=1}/* câmera lenta */
  if(state=="play")passo(dt);anima(state=="pause"?0:dt);renderer.render(scene,camera)}
 
 /* ---------- tamanho: a cena fica acima do painel; a câmera enquadra do Bip até onde os zumbis nascem ---------- */
@@ -1172,17 +1293,17 @@ const camBase=new THREE.Vector3(),camAlvo=new THREE.Vector3(11,2.6,0);
 function resize(){const W=innerWidth,H=innerHeight,ret=H>W*1.05;document.body.classList.toggle("retrato",ret);
  const ph=$("painel").hidden?0:$("painel").getBoundingClientRect().height,ch=Math.max(160,H-ph);
  cv.style.height=ch+"px";renderer.setSize(W,ch,false);camera.aspect=W/ch;
- const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),meiaL=ret?10.8:12.8,meiaA=ret?6:5.6;
+ const tan=Math.tan(THREE.MathUtils.degToRad(FOV/2)),meiaL=ret?10.8:12.8,meiaA=ret?6:5.6;
  const d=Math.max(meiaL/(tan*camera.aspect),meiaA/tan);
- camAlvo.set(ret?9.8:10.8,ret?3.3:2.7,0);camBase.set(camAlvo.x-1.6,camAlvo.y+d*.07,d);camera.updateProjectionMatrix();scene.fog.near=d*1.05;scene.fog.far=d*2.6;
+ camAlvo.set(ret?9.8:10.8,ret?3.3:2.7,0);camBase.set(camAlvo.x-1.6,camAlvo.y+d*.07,d);olhar.copy(camAlvo);camera.updateProjectionMatrix();scene.fog.near=d*1.05;scene.fog.far=d*2.6;
  $("dica").style.top=Math.max(70,ch-54)+"px"}
 addEventListener("resize",resize);
 TRILHA.botao();
 mostraMenu();requestAnimationFrame(t=>{ultimo=t;loop(t)});
 /* para os testes */
 window.__z={TESTE,get state(){return state},get ang(){return ang},set ang(v){ang=clamp(v,ANG_MIN,ANG_MAX)},get onda(){return onda},get vidas(){return vidas},get pts(){return pts},get conta(){return conta},get zumbis(){return zumbis},get fila(){return fila},get stats(){return stats},get trava(){return trava},
- onde:(a)=>{boca.getWorldPosition(muzzle);return onde(muzzle.x,muzzle.y,a==null?ang:a)},muzzle:()=>{boca.getWorldPosition(muzzle);return [muzzle.x,muzzle.y]},responde,montaZumbi:(t,x)=>{const z=montaZumbi(t);if(x!=null){z.x=x;if(!z.T.voa)z.y=chaoEm(x)}zumbis.push(z);return z},
- limpa:()=>{zumbis.forEach(z=>{scene.remove(z.G);scene.remove(z.hb)});zumbis=[];fila=[]},plano:()=>{alt=alt.map(()=>0);geraTerrenoPlano()},chaoEm,passo,composicao,mira:()=>{const r=cv.getBoundingClientRect();return r}};
+ onde:(a)=>{const g=a==null?ang:a;bocaEm(g);return onde(muzzle.x,muzzle.y,g)},muzzle:()=>{bocaEm(ang);return [muzzle.x,muzzle.y]},responde,montaZumbi:(t,x)=>{const z=montaZumbi(t);if(x!=null){z.x=x;if(!z.T.voa)z.y=chaoEm(x)}zumbis.push(z);return z},
+ limpa:()=>{zumbis.forEach(tiraZumbi);zumbis=[];fila=[]},surge,get superPronto(){return superPronto},set superPronto(v){superPronto=v;atualizaSuper()},get combo(){return combo},set combo(v){combo=v},REC,get covas(){return covas},get escala(){return escalaT>0?escala:1},plano:()=>{alt=alt.map(()=>0);geraTerrenoPlano()},chaoEm,passo,composicao,mira:()=>{const r=cv.getBoundingClientRect();return r}};
 function geraTerrenoPlano(){const w=onda;const s=Math.random;Math.random=()=>.99;geraTerreno(w);Math.random=s;alt=alt.map(()=>0)}
 </script>
 
