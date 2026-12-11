@@ -754,7 +754,7 @@ const JOGO="bomba";
      quando chega um "estado" de outra prova, o celular abre a página dessa prova sozinho.
    - O placar fica guardado no navegador do telão (localStorage "bip-olimp-<sala>"). */
 const OLIMP=(()=>{const H=new URLSearchParams(location.hash.slice(1)),ativo=H.has("olimp");
- const NOMES={corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena",voo:"🪽 Bip Voo",penalti:"⚽ Pênalti",bomba:"💣 Bomba-Relógio"};
+ const NOMES={corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena",voo:"🪽 Bip Voo",penalti:"⚽ Pênalti",bomba:"💣 Bomba-Relógio",duelo:"🤠 Duelo"};
  const chave=s=>"bip-olimp-"+s;
  const ler=s=>{try{return JSON.parse(localStorage.getItem(chave(s))||"null")}catch(e){return null}};
  const grava=(s,o)=>{try{localStorage.setItem(chave(s),JSON.stringify(o))}catch(e){}};
@@ -827,6 +827,9 @@ const TRILHA=(()=>{let saida=null,gravar=null,bus=null,ana=null,ctx=null,mestre=
    mel:["69 . 72 . 76 . 72 69","69 . 72 . 77 . 76 72","71 . 74 . 79 . 77 74","76 - 75 - 76 - . ."],k:"x.......x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",hv:.05},
   zumbi:{bpm:122,ac:[[52,"m"],[48,"M"],[45,"m"],[47,"M"]],baixo:"oitava",arp:{tipo:"triangle",vol:.045,o:12},lead:{tipo:"square",vol:.07,filtro:2000},
    mel:["76 . 79 . 76 75 76 .","72 . 76 . 79 - 76 .","69 . 72 . 76 . 75 72","71 - 75 - 78 - 75 ."],k:"x.....x...x.....",s:"....x.......x...",h:"..x...x...x...x.",hv:.04},
+  /* faroeste: guitarra em arpejo, assobio na melodia e o galope no chimbal (lá menor, cadência andaluza) */
+  duelo:{bpm:92,ac:[[57,"m"],[55,"M"],[53,"M"],[52,"M"]],baixo:"oitava",arp:{tipo:"triangle",vol:.05,o:12},lead:{tipo:"sine",vol:.12,filtro:3200},
+   mel:["69 - 76 - - - 74 72","74 - 71 - - - 67 69","72 - 69 - 65 - 69 72","71 - - - 68 - 64 -"],k:"x.......x.......",s:"....x.......x...",h:"x.xx..x.x.xx..x.",hv:.05},
   olimpiada:{bpm:108,ac:[[48,"M"],[53,"M"],[55,"M"],[48,"M"]],baixo:"marcha",arp:{tipo:"triangle",vol:.05,o:12},lead:{tipo:"square",vol:.085,filtro:3200},
    mel:["72 - 76 79 - 84 - 79","77 - 81 84 - 81 - 77","79 - 83 86 - 83 81 79","84 - - 79 - 76 - ."],k:"x.......x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x."}};
  const evMel=str=>{const tk=str.split(/\s+/),ev=[];tk.forEach((x,i)=>{if(x=="-"){if(ev.length&&ev[ev.length-1].fim==i)ev[ev.length-1].fim=i+1}else if(x!=".")ev.push({m:+x,ini:i,fim:i+1})});return ev};
@@ -880,6 +883,11 @@ const TRILHA=(()=>{let saida=null,gravar=null,bus=null,ana=null,ctx=null,mestre=
    case "gemido":if(!pode(nome,500))return;nota(t,40+Math.random()*4,.9,{...D,tipo:"sawtooth",vol:.05,filtro:500,at:.15,qd:.3,su:.8,so:.3,desliza:-3});break;
    case "trava":nota(t,50,.25,{...D,tipo:"square",vol:.07,filtro:700,qd:.05,su:.4});chiado(t+.05,.15,{...D,tipo:"highpass",f:2500,vol:.12});break;
    case "dano":bumbo(t,.6,sfxG);nota(t,55,.35,{...D,tipo:"sawtooth",vol:.08,filtro:900,desliza:-12});break;
+   case "revolver":chiado(t,.32,{...D,f:3000,f2:450,q:.7,vol:.42});bumbo(t,.5,sfxG);nota(t+.09,101,.4,{...D,tipo:"sine",vol:.05,desliza:-26,qd:.3,su:.25});chiado(t+.15,1.1,{...D,f:700,q:.3,vol:.08,at:.05});break;
+   case "engatilha":chiado(t,.03,{...D,tipo:"highpass",f:4200,vol:.22});chiado(t+.1,.04,{...D,tipo:"highpass",f:3000,vol:.25});break;
+   case "sino":nota(t,76,1.6,{...D,tipo:"sine",vol:.22,qd:1.3,su:.05});nota(t,88,.9,{...D,tipo:"sine",vol:.07,qd:.7,su:.05});nota(t,95,.5,{...D,tipo:"sine",vol:.03,qd:.4,su:.05});break;
+   case "assobio":nota(t,86,.55,{...D,tipo:"sine",vol:.12,desliza:-7,at:.04,qd:.2,su:.6});break;
+   case "chapeu":nota(t,74,.35,{...D,tipo:"triangle",vol:.08,desliza:12,qd:.2,su:.2});break;
    case "erro":if(!pode(nome,150))return;nota(t,43,.12,{...D,tipo:"square",vol:.05,filtro:600,qd:.05,su:.4});break}}
  /* vinhetas: a música baixa um pouco enquanto toca */
  const VIN={vitoria:[[72,0,.15],[76,.15,.15],[79,.3,.15],[84,.45,.9],[79,.45,.9],[76,.45,.9]],derrota:[[67,0,.3],[66,.3,.3],[65,.6,.3],[64,.9,1]],largada:[[72,0,.12],[76,.12,.12],[79,.24,.12],[84,.36,.5]]};

@@ -92,6 +92,18 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Os outros alunos assistem: o celular mostra quem bate, quem defende e quantas cobranças faltam para a sua vez. O telão tem Pausar (segura o resultado), Pular cobrança e Encerrar.
 - Banco: `fonte/banco/016_penalti.sql` libera o jogo "penalti". Na Olimpíada é prova opcional (desligada por padrão, porque é longa). Teste: `ferramentas/teste/penalti.py`.
 
+## Duelo no Velho Oeste (telão)
+
+- Torneio de **saque rápido** em chave, **um duelo por vez** na rua de uma cidadezinha do velho oeste ao pôr do sol (saloon, xerife, banco, hotel, cartazes de "procura-se", caixa d'água, moinho, cactos, bola de feno, montanhas vermelhas). Os Bips usam chapéu de caubói (branco, preto ou marrom), lenço na cor do aluno e revólver no coldre.
+- Cada duelo: cartaz "próximo duelo" → os dois entram na rua → **close nos olhos** de cada um (faixas de cinema) → "Preparar…" com o sino (tempo sorteado de 1,4 a 3,2 s) → **SAQUE!**: a mesma conta aparece no telão e nos dois celulares → quem acerta primeiro atira, o chapéu do outro voa e ele cai sentado, tonto (desenho animado, sem sangue).
+- **Quem é mais rápido** é decidido pelo tempo medido no próprio celular desde que o SAQUE apareceu nele (o telão espera 0,8 s depois da primeira resposta certa), então a internet não atrapalha. Conta errada trava a arma por 1,5 s e vem outra conta. Tocar no celular durante o "Preparar…" enrosca o revólver: +1 s no tempo. Ninguém acertou em 15 s: novo saque; se um duelista saiu da sala, o outro vence por W.O.
+- **Impasse mexicano**: quando a quantidade de caubóis é ímpar, ninguém passa direto; os três últimos da rodada se apontam (armas já sacadas). Quando dois acertam, o mais rápido atira no terceiro; depois os dois que sobraram duelam. Com 3 na chave, a final é um impasse.
+- **Palpites**: quem não está duelando (quem espera, quem já caiu e quem entrou depois do sorteio) escolhe no celular quem vai vencer, até o "Preparar…". O telão mostra a contagem e quantos acertaram.
+- Ritmo: 🎬 Cinema (com os closes) ou ⚡ Rápido. Chaves entre as rodadas (com "Esperar" e "Começar o duelo"), botões Pausar, Pular cena e Chaves.
+- Fim: pódio (campeão, vice, 3º), saque mais rápido, melhor palpiteiro, tempo médio dos vencedores e a classificação (quem caiu mais tarde fica na frente). Olimpíada: prova "🤠 Duelo" (desligada por padrão), 3 pontos por vitória + 1 por palpite certo + medalhas.
+- Banco: `fonte/banco/020_duelo.sql`. Trilha: tema `duelo` (guitarra, assobio e galope) e efeitos `revolver`, `engatilha`, `sino`, `assobio`, `chapeu`.
+- Teste: `ferramentas/teste/duelo.py` (29 conferências).
+
 ## Bomba-Relógio (telão)
 
 - `fonte/menu/bomba.src.html` → `bomba.html`. Os Bips formam uma roda; bombas com pavio aceso passam de mão em mão. Quem está com a bomba recebe uma conta no celular; acertou, a bomba voa para alguém sorteado na roda. O sorteio é justo, como um saquinho de nomes: quem já recebeu só recebe de novo depois que todos da roda receberam (e pula quem está com outra bomba). Errou, trava 1,3 s e ganha outra conta.
