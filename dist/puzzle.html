@@ -14,10 +14,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* BIPUZZLE: o terceiro pilar do Mundo do Bip (Robô Programador, Academia e Bipuzzle).
-   Fases de quebra-cabeça em 3D, câmera do alto, organizadas em mundos. */
+/* BIPUZZLE · LINHA DO TEMPO: os Bips andam sozinhos; o aluno gira as setas e
+   arrasta o tempo para a frente e para trás. Regras em tempo-motor.js,
+   fases em tempo-fases.js (conferidas por ferramentas/teste/tempo_resolve.js). */
 :root{--display:"Baloo 2",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;
- --ink:#fff;--muted:#c9d3f5;--glass:rgba(10,14,36,.7);--line:rgba(255,255,255,.18);--bip:#f2c230;--run:#ee5f2b;--good:#2fd47a;--bad:#ff5a64;--cy:#5ef0e0;--mg:#ff4fd8;color-scheme:dark}
+ --ink:#fff;--muted:#c9d3f5;--glass:rgba(10,14,36,.74);--line:rgba(255,255,255,.18);--bip:#f2c230;--good:#2fd47a;--bad:#ff5a64;--cy:#5ef0e0;--mg:#ff4fd8;--mc:#5ef0e0;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:#070a1a;color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent}
 body{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -29,7 +30,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .btn:hover{background:rgba(255,255,255,.2)}
 .btn.go{background:linear-gradient(180deg,#ffe45c,#f5b70f);color:#3a2600;border:none;box-shadow:0 6px 0 #a87000,0 14px 30px rgba(245,183,15,.35);font-size:1.35rem;padding:10px 28px}
 .btn.go:active{transform:translateY(3px);box-shadow:0 3px 0 #a87000}
-.btn:focus-visible,.fase:focus-visible,.ib:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn:focus-visible,.fase:focus-visible,.ib:focus-visible,.tl button:focus-visible,.pk button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid var(--line);font-family:var(--body);font-weight:700;color:#fff;text-align:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* HUD */
@@ -37,44 +38,61 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .hud .pe{pointer-events:auto}
 .htop{display:flex;align-items:flex-start;gap:10px}
 .sp{flex:1}
-.titf{padding:6px 14px}
-.titf small{display:block;font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cy)}
+.titf{padding:6px 14px;max-width:min(52vw,460px)}
+.titf small{display:block;font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mc)}
 .titf b{font-family:var(--display);font-size:1.3rem;line-height:1.1}
-.titf #hObj{display:block;max-width:min(46vw,420px);font-size:.86rem;font-weight:700;color:#ffe7a8;line-height:1.3;margin-top:2px}
-.titf #hObj:empty{display:none}
-.ib{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.15rem;font-weight:800;color:#fff;background:var(--glass);border:1px solid var(--line)}
-.ibs{display:flex;gap:8px;margin-top:8px}
+.titf #hObj{display:block;font-size:.86rem;font-weight:700;color:#ffe7a8;line-height:1.3;margin-top:2px}
+.dir{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.ibs{display:flex;gap:8px}
+.ib{min-width:46px;height:46px;padding:0 10px;border-radius:14px;display:grid;place-items:center;font-size:1rem;font-weight:800;color:#fff;background:var(--glass);border:1px solid var(--line)}
+.ib.usada{border-color:#ffd24a;color:#ffd24a}
 #medidas{padding:6px 14px;text-align:right;font-size:.85rem;color:var(--muted);line-height:1.45}
-#medidas b{font-family:var(--display);font-size:1.05rem;color:#fff}
-#dica{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 84px);transform:translateX(-50%);padding:6px 14px;border-radius:99px;font-size:.92rem;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .15s}
-#dica.on{opacity:1}
-#fala{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(640px,calc(100vw - 28px));display:flex;gap:12px;align-items:flex-start;padding:10px 14px}
-#fala .av{flex:none;width:38px;height:38px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#9ffcf2,#2fb8c8 60%,#0c4a5a);display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#06303a;font-size:.9rem}
-#fala .quem{display:block;font-weight:800;font-size:.72rem;letter-spacing:.1em;color:var(--cy)}
-#fala span#falaTxt{display:block;line-height:1.4;font-size:.98rem}
-/* toque */
-.toqueUI{display:none}
-.toque .toqueUI{display:block}
-#joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(10,14,36,.45);border:2px solid var(--line);touch-action:none;pointer-events:auto}
-#joyK{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.6)}
-.tb{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid var(--line);background:var(--glass);font-family:var(--display);font-weight:800;font-size:1rem;width:66px;height:66px;touch-action:none;color:#fff}
-#tAcao{right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:92px;height:92px;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#ffe45c,#f5b70f 60%,#a87000);color:#3a2600;font-size:1.1rem}
-#tGa{right:calc(max(18px,env(safe-area-inset-right,0px)) + 104px);bottom:max(18px,env(safe-area-inset-bottom,0px))}
-#tGh{right:max(18px,env(safe-area-inset-right,0px));bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 104px)}
-.toque #fala{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 150px)}
-.toque #dica{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 116px)}
-@media (orientation:landscape){.toque #fala{bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(500px,calc(100vw - 380px))}.toque #dica{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 92px)}}
+#medidas b{font-family:var(--display);font-size:1.1rem;color:#fff}
+#medidas .st{color:#ffd24a;letter-spacing:1px}
+/* linha do tempo */
+.tl{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));width:min(780px,calc(100vw - 24px));padding:10px 14px 12px;display:flex;align-items:center;gap:8px;pointer-events:auto}
+.tl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:800;font-size:1rem;display:grid;place-items:center;flex:none}
+.tl #tPlay{width:56px;height:52px;border:none;border-radius:16px;background:linear-gradient(180deg,#ffe45c,#f5b70f);color:#3a2600;font-size:1.3rem;box-shadow:0 4px 0 #a87000}
+.tl #tPlay:active{transform:translateY(2px);box-shadow:0 2px 0 #a87000}
+.trilho{position:relative;flex:1;min-width:0;height:44px;display:flex;align-items:center}
+#tSl{width:100%;margin:0;appearance:none;-webkit-appearance:none;background:transparent;height:44px;cursor:grab;position:relative;z-index:2}
+#tSl::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--mc) var(--p,0%),rgba(255,255,255,.16) var(--p,0%))}
+#tSl::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--mc) var(--p,0%),rgba(255,255,255,.16) var(--p,0%))}
+#tSl::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:#fff;border:4px solid var(--mc);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#tSl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--mc)}
+#marcas{position:absolute;left:14px;right:14px;top:0;bottom:0;pointer-events:none;z-index:1}
+#marcas i{position:absolute;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#ffd24a}
+#marcas .fim{background:var(--good);height:30px;top:7px;width:3px;opacity:.8}
+#tLbl{flex:none;min-width:84px;text-align:right;font-size:.82rem;color:var(--muted);line-height:1.2}
+#tLbl b{display:block;font-family:var(--display);font-size:1.25rem;color:#fff}
+/* fala */
+#fala{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 84px);transform:translateX(-50%);width:min(640px,calc(100vw - 28px));display:flex;gap:12px;align-items:flex-start;padding:10px 12px 10px 14px;pointer-events:auto}
+#fala .av{flex:none;width:38px;height:38px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#fff1a6,#f2c230 60%,#8a5a00);display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#3a2600;font-size:.9rem}
+#fala .tx{flex:1;line-height:1.4;font-size:.98rem}
+#fala .tx b{color:#ffe7a8}
+#fala button{flex:none;border:none;background:none;color:var(--muted);font-size:1.2rem;width:32px;height:32px;border-radius:10px}
+#fala.aviso{border-color:var(--bad)}
+/* escolha da seta */
+#pk{position:fixed;z-index:6;width:156px;height:156px;margin:-78px 0 0 -78px;pointer-events:none}
+#pk button{position:absolute;width:52px;height:52px;border-radius:16px;border:2px solid rgba(255,255,255,.5);background:rgba(10,14,36,.88);font-size:1.5rem;font-weight:800;pointer-events:auto;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#pk button.on{background:#ffd24a;color:#3a2600;border-color:#fff}
+#pk button[data-d="0"]{left:52px;top:0}#pk button[data-d="1"]{right:0;top:52px}#pk button[data-d="2"]{left:52px;bottom:0}#pk button[data-d="3"]{left:0;top:52px}
+#pk .meio{position:absolute;left:52px;top:52px;width:52px;height:52px;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;line-height:1.1;color:#fff;text-shadow:0 1px 3px #000}
+/* números e contas que flutuam */
+.num{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font-family:var(--display);font-weight:800;font-size:1.25rem;line-height:1;padding:3px 9px 1px;border-radius:10px;background:rgba(10,14,36,.82);border:2px solid var(--c,#fff);color:#fff;white-space:nowrap;transform:translate(-50%,-100%)}
+.pop{position:fixed;left:0;top:0;z-index:4;pointer-events:none;font-family:var(--display);font-weight:800;font-size:1.35rem;color:#fff;text-shadow:0 2px 6px #000,0 0 12px var(--c,#ffd24a);white-space:nowrap;transform:translate(-50%,-50%);animation:sobe 1.1s ease-out forwards}
+.pop small{display:block;font-size:.8rem;color:#ffe7a8;text-align:center}
+@keyframes sobe{from{opacity:0;margin-top:6px}15%{opacity:1}to{opacity:0;margin-top:-46px}}
 /* telas */
-.scr{position:fixed;inset:0;z-index:5;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:radial-gradient(ellipse at 30% 0%,#1d2a6b 0%,#0b1030 45%,#070a1a 100%)}
+.scr{position:fixed;inset:0;z-index:5;overflow:auto;touch-action:pan-y;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:radial-gradient(ellipse at 30% 0%,#1d2a6b 0%,#0b1030 45%,#070a1a 100%)}
 .wrap{width:min(1040px,100%);margin:0 auto}
 .topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .brandrow{display:flex;align-items:center;gap:10px;color:#fff}
 .brandrow svg{width:130px;height:auto}
 .back{color:var(--muted);font-weight:700;text-decoration:none;font-size:.95rem}
 .back:hover{color:#fff}
-.proto{font-size:.72rem;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--line);color:var(--muted)}
-.hero h1{font-size:clamp(2.6rem,7vw,4rem);background:linear-gradient(90deg,#fff,var(--cy) 55%,var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{margin:6px 0 0;color:var(--muted);line-height:1.5;max-width:62ch}
+.hero h1{font-size:clamp(2.6rem,7vw,4rem);background:linear-gradient(90deg,#fff,#ffe45c 50%,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:6px 0 0;color:var(--muted);line-height:1.5;max-width:64ch}
 .resumo{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
 .resumo div{padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .resumo b{font-family:var(--display);font-size:1.4rem;line-height:1.1;margin-right:6px}
@@ -82,6 +100,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .mundos{display:grid;gap:14px}
 .mundo{padding:16px 16px 14px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);position:relative;overflow:hidden}
 .mundo::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--mc)}
+.mundo.tranca{opacity:.55}
 .mundo header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .mundo header .n{font-family:var(--display);font-weight:800;font-size:.85rem;color:#10142e;background:var(--mc);border-radius:9px;padding:1px 9px}
 .mundo header h2{font-size:1.5rem}
@@ -94,87 +113,72 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .fase i .on{color:#ffd24a}
 .fase.feita{border-color:var(--mc);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(10,14,36,.6))}
 .fase.prox{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15),0 0 18px var(--mc);animation:pulsa 1.6s ease infinite}
+.fase.prova b{font-size:1.1rem}
 .fase[disabled]{opacity:.35;cursor:not-allowed}
 .fase:not([disabled]):hover{transform:translateY(-2px)}
 @keyframes pulsa{50%{box-shadow:0 0 0 3px rgba(255,255,255,.05),0 0 6px var(--mc)}}
-.fase .tip{display:none}
+.classico{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border-radius:20px;border:1px dashed var(--line);background:rgba(255,255,255,.03)}
+.classico div{flex:1;min-width:220px}
+.classico b{font-family:var(--display);font-size:1.2rem}
+.classico p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
 .ctrl{margin:16px 0 0;color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 16px}
-.seg{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:.85rem;margin-top:10px;flex-wrap:wrap}
-.seg button{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:10px;padding:5px 11px;font-weight:700;font-size:.85rem}
-.seg button.on{background:#fff;color:#172536;border-color:#fff}
-@media (max-width:760px){.fases{grid-template-columns:repeat(5,minmax(0,1fr))}.mundo header em{margin-left:0;width:100%}}
+.breve{margin-top:14px;color:var(--muted);font-size:.9rem}
+@media (max-width:760px){.fases{grid-template-columns:repeat(5,minmax(0,1fr))}.mundo header em{margin-left:0;width:100%}.titf{max-width:56vw}.titf b{font-size:1.08rem}#tLbl{min-width:60px}.tl{gap:6px;padding:8px 10px 10px}.tl button{width:40px}.tl .so-pc{display:none}}
 /* cartões */
 .cartao{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(460px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:10px;background:rgba(10,14,36,.94)}
 .cartao h2{font-size:1.9rem}
-.cartao .rot{font-weight:800;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--cy)}
+.cartao .rot{font-weight:800;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mc)}
 .cartao p{margin:0;color:var(--muted);line-height:1.5}
-.cartao p b{color:#fff}
-.ex{padding:10px 12px;border-radius:12px;background:rgba(94,240,224,.08);border:1px solid rgba(94,240,224,.3);line-height:1.5;font-size:.95rem}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
-.est{font-size:2.6rem;letter-spacing:6px;line-height:1;text-align:center;color:rgba(255,255,255,.18)}
-.est .on{color:#ffd24a;text-shadow:0 0 18px rgba(255,210,74,.6)}
-.estR{text-align:center;color:var(--muted);font-size:.88rem;margin-top:-4px}
-.med{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-size:.95rem}
-.med b{font-family:var(--display);font-size:1.1rem;text-align:right}
-.ganho{align-self:center;font-family:var(--display);font-weight:800;font-size:1.15rem;color:#ffd24a}
-.rec{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--bip);color:#3a2600;font-weight:800;font-size:.88rem;align-self:center}
-.eixos{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:6px 0}
-.eixo{text-align:center}
-.eixo span{display:block;font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--cy)}
-.passo{display:flex;align-items:center;gap:6px;margin-top:4px}
-.passo button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:1.5rem;font-weight:800}
-.passo output{min-width:62px;text-align:center;font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1}
-.par{text-align:center;font-family:var(--display);font-weight:800;font-size:1.3rem}
-#fade{position:fixed;inset:0;z-index:12;background:#070a1a;opacity:0;pointer-events:none;transition:opacity .35s}
-#fps{position:fixed;left:8px;bottom:8px;z-index:30;font:12px monospace;background:#000a;padding:3px 6px;border-radius:4px}
-@media (max-height:520px){.titf b{font-size:1.05rem}.ib{width:40px;height:40px}#medidas{font-size:.75rem}#fala span#falaTxt{font-size:.88rem}#fala .av{display:none}}
-@media (prefers-reduced-motion:reduce){.fase.prox{animation:none}}
+.estr{font-size:2.6rem;letter-spacing:6px;color:rgba(255,255,255,.18);line-height:1}
+.estr .on{color:#ffd24a;text-shadow:0 0 18px rgba(255,210,74,.6)}
+.med{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:.95rem;color:var(--muted)}
+.med b{color:#fff;text-align:right}
+.ganho{align-self:flex-start;padding:3px 12px;border-radius:99px;background:rgba(47,212,122,.16);border:1px solid rgba(47,212,122,.5);color:#bff5d6;font-weight:800;font-size:.9rem}
+.cartao .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+#fade{position:fixed;inset:0;z-index:4;background:#070a1a;opacity:0;pointer-events:none;transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){.fase.prox{animation:none}.pop{animation-duration:.01s}}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-hidden="true"></canvas>
+
+<canvas id="cv" aria-label="Tabuleiro do Bipuzzle"></canvas>
+
 <div class="hud" id="hud" hidden>
  <div class="htop">
-  <div>
-   <div class="titf glass"><small id="hMundo">Mundo 1 · Fase 1</small><b id="hNome">Primeiro equilíbrio</b><span id="hObj"></span></div>
-   <div class="ibs pe"><button class="ib" id="bMapa" aria-label="Mapa das fases">☰</button><button class="ib" id="bAjuda" aria-label="Terminal de estudo">?</button><button class="ib" id="bRe" aria-label="Recomeçar a fase">↺</button><button class="ib" id="bZoom" aria-label="Aproximar a câmera" aria-pressed="false">🔍</button></div>
+  <div class="titf glass pe"><small id="hRot">Mundo 1 · Fase 1</small><b id="hNome">Fase</b><span id="hObj"></span></div>
+  <span class="sp"></span>
+  <div class="dir">
+   <div class="ibs pe">
+    <button class="ib" id="bDica" title="Dica (H)" aria-label="Dica">💡</button>
+    <button class="ib" id="bLimpa" title="Desfazer todos os giros (R)" aria-label="Desfazer todos os giros">⟲</button>
+    <button class="ib" id="bSom" title="Som" aria-label="Som ligado">🔊</button>
+    <button class="ib" id="bMapa" title="Mapa (Esc)" aria-label="Voltar ao mapa">☰</button>
+   </div>
+   <div id="medidas" class="glass pe"></div>
   </div>
-  <div class="sp"></div>
-  <div id="medidas" class="glass"></div>
  </div>
- <div id="dica" class="glass"></div>
- <div id="fala" class="glass" hidden><div class="av" aria-hidden="true">IA</div><div><span class="quem">LUMA</span><span id="falaTxt"></span></div></div>
- <div class="toqueUI">
-  <div id="joy"><div id="joyK"></div></div>
-  <button class="tb" id="tAcao">Pegar</button>
-  <button class="tb" id="tGa" hidden aria-label="Girar no sentido anti-horário">↺</button>
-  <button class="tb" id="tGh" hidden aria-label="Girar no sentido horário">↻</button>
+ <div id="fala" class="glass" hidden><span class="av">Bip</span><span class="tx" id="falaTxt"></span><button id="falaX" aria-label="Fechar">✕</button></div>
+ <div class="tl glass" id="tl">
+  <button id="tIni" class="so-pc" title="Começo (Home)" aria-label="Voltar ao começo">⏮</button>
+  <button id="tMenos" title="Um turno para trás (←)" aria-label="Um turno para trás">◀</button>
+  <button id="tPlay" title="Tocar (Espaço)" aria-label="Tocar">▶</button>
+  <button id="tMais" title="Um turno para a frente (→)" aria-label="Um turno para a frente">▶|</button>
+  <div class="trilho"><div id="marcas"></div><input type="range" id="tSl" min="0" max="10" step="1" value="0" aria-label="Linha do tempo"></div>
+  <div id="tLbl">turno<b>0</b></div>
  </div>
 </div>
+<div id="pk" hidden><div class="meio" id="pkTxt"></div><button data-d="0" aria-label="Para cima">↑</button><button data-d="1" aria-label="Para a direita">→</button><button data-d="2" aria-label="Para baixo">↓</button><button data-d="3" aria-label="Para a esquerda">←</button></div>
+<div id="nums"></div>
 
-<div id="term" class="cartao glass" hidden>
- <div class="rot" id="tRot">Terminal</div>
- <h2 id="tTit">Onde abrir o portal?</h2>
- <p id="tTxt"></p>
- <div class="eixos" id="tEixos"></div>
- <div class="par" id="tPar"></div>
- <div class="row" style="justify-content:center"><button class="btn go" id="tOk">Abrir</button><button class="btn" id="tFecha">Fechar</button></div>
-</div>
-<div id="ajuda" class="cartao glass" hidden>
- <div class="rot">Terminal de estudo</div>
- <h2 id="ajTit"></h2><div id="ajTxt" style="display:flex;flex-direction:column;gap:10px"></div>
- <div class="row"><button class="btn go" id="ajOk">Voltar ao teste</button></div>
-</div>
-<div id="card" class="cartao glass" hidden>
- <div class="rot" id="cRot">Fase concluída</div>
- <h2 id="cTit"></h2>
- <div class="est" id="cEst" aria-label=""></div>
- <div class="estR" id="cEstR"></div>
+<div id="card" class="cartao glass" hidden role="dialog" aria-labelledby="cTit">
+ <span class="rot" id="cRot">Fase concluída</span>
+ <h2 id="cTit">Fase</h2>
+ <div class="estr" id="cEst"></div>
+ <p id="cEstR"></p>
  <div class="med" id="cMed"></div>
- <span class="rec" id="cRec" hidden>Novo recorde!</span>
  <span class="ganho" id="cGanho" hidden></span>
  <p id="cTxt"></p>
- <div class="row"><button class="btn go" id="cProx">Próxima fase</button><button class="btn" id="cMapa">Mapa</button><button class="btn" id="cDe">Jogar de novo</button></div>
+ <div class="row"><button class="btn go" id="cProx">Próxima fase</button><button class="btn" id="cMapa">Mapa</button><button class="btn" id="cDe">Tentar com menos giros</button></div>
 </div>
 
 <div class="scr" id="sMapa">
@@ -182,15 +186,15 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
   <div class="topo"><div class="brandrow"><span class="sr-only">Mundo do Bip</span><svg aria-hidden="true" focusable="false" viewBox="0 0 250 96" role="img" aria-label="Mundo do Bip"><g transform="translate(4 6)"><line x1="42" y1="16" x2="42" y2="4" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="5" r="6.5" fill="#ee5f2b"/>
 <rect x="4" y="15" width="76" height="66" rx="20" fill="#f2c230" stroke="#b98d10" stroke-width="3.5"/><rect x="14" y="26" width="56" height="42" rx="12" fill="#172536"/>
 <path d="M24 49q7-10 14 0M46 49q7-10 14 0" stroke="#5ef0e0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M33 57q9 7 18 0" stroke="#5ef0e0" stroke-width="4" fill="none" stroke-linecap="round"/></g><path d="M101.171875 44.0H107.1484375V35.5625C107.1484375 34.15625 107.03125 31.3583984375 106.9580078125 28.6630859375C107.6611328125 31.3291015625 108.3935546875 34.0830078125 108.84765625 35.5625L111.42578125 44.0H116.34765625L118.8818359375 35.5625C119.3359375 34.0244140625 120.09765625 31.138671875 120.7861328125 28.3994140625C120.7275390625 31.16796875 120.595703125 34.09765625 120.595703125 35.5625V44.0H126.572265625V22.173828125H117.4462890625L115.5126953125 29.0C115.087890625 30.4794921875 114.443359375 33.013671875 113.88671875 35.2548828125C113.330078125 33.013671875 112.6708984375 30.4794921875 112.24609375 29.0L110.283203125 22.173828125H101.171875ZM134.21875 44.3515625C136.650390625 44.3515625 138.2177734375 43.1943359375 139.2431640625 41.421875V44.0H145.029296875V28.53125H139.169921875V36.734375C139.169921875 38.521484375 138.3935546875 39.400390625 137.0166015625 39.400390625C135.6396484375 39.400390625 134.86328125 38.521484375 134.86328125 36.96875V28.53125H129.00390625V38.287109375C129.00390625 42.0078125 130.7763671875 44.3515625 134.21875 44.3515625ZM153.408203125 35.796875C153.408203125 34.009765625 154.1845703125 33.130859375 155.5615234375 33.130859375C156.9384765625 33.130859375 157.71484375 34.009765625 157.71484375 35.5625V44.0H163.57421875V34.244140625C163.57421875 30.5234375 161.8017578125 28.1796875 158.359375 28.1796875C155.927734375 28.1796875 154.3603515625 29.3369140625 153.3349609375 31.109375V28.53125H147.548828125V44.0H153.408203125ZM172.1875 44.3515625C174.23828125 44.3515625 175.8056640625 43.4140625 176.5087890625 41.59765625H176.5234375V44.0H182.32421875V22.173828125H176.46484375V30.552734375H176.4501953125C175.46875 28.9267578125 174.1357421875 28.1796875 172.12890625 28.1796875C168.2470703125 28.1796875 165.5078125 31.5048828125 165.5078125 36.236328125C165.5078125 41.158203125 168.1298828125 44.3515625 172.1875 44.3515625ZM173.9306640625 39.751953125C172.333984375 39.751953125 171.42578125 38.375 171.42578125 36.236328125C171.42578125 34.1123046875 172.333984375 32.75 173.9306640625 32.75C175.52734375 32.75 176.669921875 34.1123046875 176.669921875 36.236328125C176.669921875 38.375 175.52734375 39.751953125 173.9306640625 39.751953125ZM192.6953125 44.3515625C197.734375 44.3515625 201.1328125 41.216796875 201.1328125 36.265625C201.1328125 31.3291015625 197.734375 28.1796875 192.6953125 28.1796875C187.6708984375 28.1796875 184.2578125 31.3291015625 184.2578125 36.265625C184.2578125 41.2314453125 187.6708984375 44.3515625 192.6953125 44.3515625ZM192.6953125 39.78125C191.3037109375 39.78125 190.17578125 38.5947265625 190.17578125 36.265625C190.17578125 33.9365234375 191.3037109375 32.75 192.6953125 32.75C194.0869140625 32.75 195.21484375 33.9365234375 195.21484375 36.265625C195.21484375 38.5947265625 194.0869140625 39.78125 192.6953125 39.78125ZM214.66796875 44.3515625C216.71875 44.3515625 218.2861328125 43.4140625 218.9892578125 41.59765625H219.00390625V44.0H224.8046875V22.173828125H218.9453125V30.552734375H218.9306640625C217.94921875 28.9267578125 216.6162109375 28.1796875 214.609375 28.1796875C210.7275390625 28.1796875 207.98828125 31.5048828125 207.98828125 36.236328125C207.98828125 41.158203125 210.6103515625 44.3515625 214.66796875 44.3515625ZM216.4111328125 39.751953125C214.814453125 39.751953125 213.90625 38.375 213.90625 36.236328125C213.90625 34.1123046875 214.814453125 32.75 216.4111328125 32.75C218.0078125 32.75 219.150390625 34.1123046875 219.150390625 36.236328125C219.150390625 38.375 218.0078125 39.751953125 216.4111328125 39.751953125ZM235.17578125 44.3515625C240.21484375 44.3515625 243.61328125 41.216796875 243.61328125 36.265625C243.61328125 31.3291015625 240.21484375 28.1796875 235.17578125 28.1796875C230.1513671875 28.1796875 226.73828125 31.3291015625 226.73828125 36.265625C226.73828125 41.2314453125 230.1513671875 44.3515625 235.17578125 44.3515625ZM235.17578125 39.78125C233.7841796875 39.78125 232.65625 38.5947265625 232.65625 36.265625C232.65625 33.9365234375 233.7841796875 32.75 235.17578125 32.75C236.5673828125 32.75 237.6953125 33.9365234375 237.6953125 36.265625C237.6953125 38.5947265625 236.5673828125 39.78125 235.17578125 39.78125Z" fill="currentColor"/><path d="M100.640625 84.0H115.037109375C121.6611328125 84.0 125.578125 80.349609375 125.578125 75.345703125C125.578125 71.0390625 122.583984375 68.0859375 118.646484375 67.9423828125V67.9013671875C122.1943359375 67.224609375 124.552734375 64.6201171875 124.552734375 61.072265625C124.552734375 56.6220703125 120.861328125 53.443359375 113.888671875 53.443359375H100.640625ZM108.92578125 77.6015625V71.572265625H113.4375C115.5087890625 71.572265625 116.841796875 72.76171875 116.841796875 74.5869140625C116.841796875 76.412109375 115.5087890625 77.6015625 113.4375 77.6015625ZM108.92578125 65.54296875V59.841796875H112.9248046875C114.8115234375 59.841796875 116.021484375 60.9697265625 116.021484375 62.6923828125C116.021484375 64.4150390625 114.8115234375 65.54296875 112.9248046875 65.54296875ZM127.0595703125 84.0H135.2626953125V62.34375H127.0595703125ZM131.140625 60.908203125C133.7041015625 60.908203125 135.5087890625 59.267578125 135.5087890625 56.9501953125C135.5087890625 54.6533203125 133.7041015625 53.033203125 131.140625 53.033203125C128.5771484375 53.033203125 126.7724609375 54.6533203125 126.7724609375 56.9501953125C126.7724609375 59.267578125 128.5771484375 60.908203125 131.140625 60.908203125ZM137.7900390625 92.572265625H145.9931640625V80.80078125H146.0751953125C147.0595703125 83.1796875 149.1103515625 84.4921875 151.9814453125 84.4921875C157.662109375 84.4921875 161.3330078125 80.021484375 161.3330078125 73.130859375C161.3330078125 66.5068359375 157.498046875 61.8515625 152.0634765625 61.8515625C149.25390625 61.8515625 147.28515625 62.9384765625 146.013671875 65.05078125H145.9111328125V62.34375H137.7900390625ZM149.541015625 78.052734375C147.3056640625 78.052734375 145.7060546875 76.125 145.7060546875 73.130859375C145.7060546875 70.1572265625 147.3056640625 68.25 149.541015625 68.25C151.7763671875 68.25 153.0478515625 70.1572265625 153.0478515625 73.130859375C153.0478515625 76.125 151.7763671875 78.052734375 149.541015625 78.052734375Z" fill="#ee5f2b"/></svg></div><span class="sp"></span><a class="back" id="voltar" href="./">← Voltar ao Mundo do Bip</a></div>
-  <div class="hero"><h1>Bipuzzle</h1><p>O laboratório testa o Bip com máquinas de matemática. Cada mundo é uma máquina, e ela volta mais difícil a cada fase. Pense antes de mexer: as estrelas premiam quem resolve com pouco.</p></div>
+  <div class="hero"><h1>Bipuzzle</h1><p>Os Bips andam sozinhos. Você gira as setas e controla o tempo: arraste a linha do tempo para a frente e para trás e veja o que muda. Cada mundo traz uma peça nova, e as estrelas premiam quem resolve com poucos giros.</p></div>
   <div class="resumo" id="resumo"></div>
   <div class="mundos" id="mundos"></div>
+  <p class="breve">Em breve: Laboratório dos Botões, Cavernas de Cristal, Portais do Tempo e Torre das Equações.</p>
+  <div class="classico"><div><b>Bipuzzle Clássico</b><p>As 30 fases do laboratório: balanças, laser e coordenadas. O seu progresso continua lá.</p></div><a class="btn" id="aClassico" href="puzzle-classico.html">Abrir o Clássico</a></div>
   <div class="ctrl" id="ctrl"></div>
-  <div class="seg">Gráficos: <button data-q="auto">Automático</button><button data-q="leve">Leve</button><button data-q="bonito">Bonito</button></div>
  </div>
 </div>
 <div id="fade"></div>
-<div id="fps" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/* =====================================================================
@@ -271,7 +275,7 @@ function mergeTempo(a,b){if(!a)return b;if(!b)return a;const d={};for(const s of
    A energia não fica guardada como número: é (aulas+fases concluídas desde que o Foco foi ligado) × 2 − partidas jogadas.
    tempo.foco = {id: quando o professor ligou, base: aulas+fases que o aluno já tinha, gasto: partidas} */
 /* lista das fases do Robô e das aulas da Academia (o build preenche): para saber o que falta e quem terminou tudo */
-const CONTEUDO={"robo": ["Um passo", "Dois passos", "Conte as casas", "Girar à esquerda", "Girar à direita", "Andar e virar", "Meia-volta", "Leia o programa", "Pegue as estrelas", "Estrela fora do caminho", "Desvie da caixa", "Caminho de estrelas", "Carteiras espalhadas", "Conserte o programa", "Conheça o Repetir", "Repetir, virar, repetir", "A escada", "A rampa", "O que o Repetir faz?", "Volta no canteiro", "O depósito escuro", "Antes e depois", "Quantas vezes?", "Cuidado com o buraco", "Pule a caixa", "Não pule a estrela!", "Buracos em fila", "Pula e anda", "Dois buracos juntos", "Onde ele cai?", "Pista de saltos", "A ilha", "Ida e volta", "Ronda pela cerca", "Repetir dentro de Repetir", "Degraus largos", "A ordem importa", "Arando a lavoura", "Rosa dos ventos", "O diamante", "A antena", "O caracol", "Primeira pincelada", "Três casas", "Linha com Repetir", "A letra L", "Quadrado 2 × 2", "Linha tracejada", "Contorno do quadrado", "Retângulo cheio", "Diagonal", "A cruz", "A moldura", "Quadrado cheio 3 × 3", "Até a caixa", "Ande e vire", "Até onde ele vai?", "Se tem caixa, vire", "Sim e não trocados", "Esquerda ou direita?", "Corrida com barreiras", "Buracos no caminho", "Caixas e buracos", "O labirinto", "Use a Peça A", "Monte a sua peça", "Peça dentro do Repetir", "Siga as peças", "Duas peças", "Até bater", "A peça com defeito", "Três voltas", "A chave e a porta", "Duas chaves", "O portal", "Olhando para o mesmo lado", "Pelo portal", "Dois portais", "O fosso do castelo", "Chave antes da porta", "O castelo", "Corrida com obstáculos", "A pirâmide", "Montanha-russa", "Programa misterioso", "Três quarteirões", "A janela", "Três quadrados", "O explorador", "A torre de rádio", "A fuga da torre"], "academia": ["0-0", "0-1", "0-2", "0-3", "0-4", "0-5", "0-6", "0-7", "0-8", "0-9", "0-10", "0-11", "1-0", "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8", "1-9", "2-0", "2-1", "2-2", "2-3", "2-4"], "puzzle": ["eq1", "eq2", "eq3", "eq4", "eq5", "eq6", "eq7", "eq8", "eq9", "eq10", "luz1", "luz2", "luz3", "luz4", "luz5", "luz6", "luz7", "luz8", "luz9", "luz10", "abi1", "abi2", "abi3", "abi4", "abi5", "abi6", "abi7", "abi8", "abi9", "abi10"]};
+const CONTEUDO={"robo": ["Um passo", "Dois passos", "Conte as casas", "Girar à esquerda", "Girar à direita", "Andar e virar", "Meia-volta", "Leia o programa", "Pegue as estrelas", "Estrela fora do caminho", "Desvie da caixa", "Caminho de estrelas", "Carteiras espalhadas", "Conserte o programa", "Conheça o Repetir", "Repetir, virar, repetir", "A escada", "A rampa", "O que o Repetir faz?", "Volta no canteiro", "O depósito escuro", "Antes e depois", "Quantas vezes?", "Cuidado com o buraco", "Pule a caixa", "Não pule a estrela!", "Buracos em fila", "Pula e anda", "Dois buracos juntos", "Onde ele cai?", "Pista de saltos", "A ilha", "Ida e volta", "Ronda pela cerca", "Repetir dentro de Repetir", "Degraus largos", "A ordem importa", "Arando a lavoura", "Rosa dos ventos", "O diamante", "A antena", "O caracol", "Primeira pincelada", "Três casas", "Linha com Repetir", "A letra L", "Quadrado 2 × 2", "Linha tracejada", "Contorno do quadrado", "Retângulo cheio", "Diagonal", "A cruz", "A moldura", "Quadrado cheio 3 × 3", "Até a caixa", "Ande e vire", "Até onde ele vai?", "Se tem caixa, vire", "Sim e não trocados", "Esquerda ou direita?", "Corrida com barreiras", "Buracos no caminho", "Caixas e buracos", "O labirinto", "Use a Peça A", "Monte a sua peça", "Peça dentro do Repetir", "Siga as peças", "Duas peças", "Até bater", "A peça com defeito", "Três voltas", "A chave e a porta", "Duas chaves", "O portal", "Olhando para o mesmo lado", "Pelo portal", "Dois portais", "O fosso do castelo", "Chave antes da porta", "O castelo", "Corrida com obstáculos", "A pirâmide", "Montanha-russa", "Programa misterioso", "Três quarteirões", "A janela", "Três quadrados", "O explorador", "A torre de rádio", "A fuga da torre"], "academia": ["0-0", "0-1", "0-2", "0-3", "0-4", "0-5", "0-6", "0-7", "0-8", "0-9", "0-10", "0-11", "1-0", "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8", "1-9", "2-0", "2-1", "2-2", "2-3", "2-4"], "puzzle": ["t1_1", "t1_2", "t1_3", "t1_4", "t1_5", "t1_6", "t1_7", "t1_8", "t1_9", "t1_10", "t2_1", "t2_2", "t2_3", "t2_4", "t2_5", "t2_6", "t2_7", "t2_8", "t2_9", "t2_10", "t3_1", "t3_2", "t3_3", "t3_4", "t3_5", "t3_6", "t3_7", "t3_8", "t3_9", "t3_10", "t4_1", "t4_2", "t4_3", "t4_4", "t4_5", "t4_6", "t4_7", "t4_8", "t4_9", "t4_10", "eq1", "eq2", "eq3", "eq4", "eq5", "eq6", "eq7", "eq8", "eq9", "eq10", "luz1", "luz2", "luz3", "luz4", "luz5", "luz6", "luz7", "luz8", "luz9", "luz10", "abi1", "abi2", "abi3", "abi4", "abi5", "abi6", "abi7", "abi8", "abi9", "abi10"]};
 function progressoAulas(robo,acad,run){const st=(robo&&robo.stars)||{},dn=new Set((acad&&acad.done)||[]),pz=pzDe(run),pzl=CONTEUDO.puzzle||[];
  const faltaRobo=CONTEUDO.robo.filter(t=>!(+st[t]>0)).length,faltaAcad=CONTEUDO.academia.filter(x=>!dn.has(x)).length;
  const faltaPuzzle=pzl.filter(f=>!(+(pz[f]&&pz[f].s)>0)).length;
@@ -710,700 +714,517 @@ return {BONUS,POR_AULA,POR_FASE,POR_ESTRELA,CONTEUDO,ganhosPuzzle,puzzleFeitas,p
  faceTex,eyePreview,buildBody,dress,tick,setMood,glowTex,face2d,patTex,ICON}})();
 </script>
 <script>/* =====================================================================
-   BIPUZZLE · FASES. Cada fase é só dado: mapa + itens + ligações.
-   Para criar uma fase nova de uma máquina que já existe, basta desenhar o mapa.
+   BIPUZZLE · LINHA DO TEMPO · MOTOR (sem tela: só regras)
+   O mesmo arquivo roda no jogo e no verificador de fases (node).
 
-   LEGENDA DO MAPA
-   #  parede              =  vidro (o laser atravessa, o Bip não)
-   .  chão                S  início do Bip
-   E  porta de saída      G  portão (abre com o sinal escrito em "liga")
-   B  botão (qualquer peso ou o próprio Bip)
-   Q  placa exata (só liga com o peso exato de "placas")
-   L R T   balança 1: prato esquerdo, prato direito, coluna
-   J K U   balança 2: prato esquerdo, prato direito, coluna
-   Z  cofre (terminal onde o aluno digita o valor das incógnitas)
-   e  emissor de laser    r  receptor (dados em "laser")
-   1 2 3 4  bases com transferidor (o espelho pode ir em qualquer chão)
-   _  ponte de luz (só existe com o sinal ligado)
-   v  abismo              P  terminal de coordenadas    o  portal âmbar
-   letras minúsculas = itens (cubos, caixas x, balões, espelhos, divisores)
-   (não use e, o, r, v como item: são peças do mapa)
+   REGRAS
+   - Cada Bip anda sozinho uma casa por turno.
+   - Em cima de uma seta, ele sai na direção da seta.
+   - Na frente bloqueada (sem chão, pedra, porta fechada), ele tenta virar
+     para a direita; se não der, para a esquerda; se não der, volta.
+   - Dois Bips que vão para a mesma casa, ou que trocariam de lugar,
+     batem e os dois voltam (ficam na casa e invertem a direção).
+   - Casa de conta (+3, −2, ×2, ÷3) muda o número do Bip quando ele entra.
+     A casa ÷ só deixa passar se a divisão for exata.
+   - Porta (=7, par, ímpar, m3, >20, <0) só deixa passar se o número
+     do Bip combinar.
+   - Saída da cor do Bip: ele entra e está salvo (se a saída pedir um
+     número, só entra com o número certo). Saída de outra cor é chão.
+   - O jogador escolhe a direção das setas giratórias. Cada giro fica gravado
+     no turno em que foi feito; voltar no tempo e girar apaga os giros
+     posteriores daquela seta.
 
-   SINAIS: B (botão), Q (placa), bal1/bal2 (balança reta), rec (todos os
-   receptores acesos), cofre (valores certos). A porta E fica aberta para
-   sempre depois de abrir; portão e ponte ficam abertos só com o sinal.
-   {pegar} {soltar} {girar} viram a tecla certa (computador) ou o botão (celular).
+   MAPA: ' ' vazio · '.' chão · '#' pedra · A B C início dos Bips
+   a b c saídas · ^ > v < setas fixas · N E S W setas giratórias
+   0-9 e letras minúsculas (menos a b c v) = casas descritas em "k"
    ===================================================================== */
-const BPZ_MUNDOS=[
- {n:1,id:'eq',nome:'Fábrica de Equilíbrio',area:'Álgebra',sub:'balanças, igualdades e incógnitas',cor:'#f2c230'},
- {n:2,id:'luz',nome:'Laboratório de Luz',area:'Ângulos',sub:'laser, espelhos e reflexão',cor:'#5ef0e0'},
- {n:3,id:'abismo',nome:'Abismo das Coordenadas',area:'Plano cartesiano',sub:'pontos, figuras e simetrias',cor:'#ff4fd8'},
+(function(raiz){
+"use strict";
+const DR=[-1,0,1,0],DC=[0,1,0,-1];
+const SETA_FIXA={'^':0,'>':1,'v':2,'<':3},SETA_GIRA={N:0,E:1,S:2,W:3};
+const CORES=['A','B','C'];
+
+/* lê um texto de casa: conta ou porta */
+function leCasa(s){
+ s=String(s).trim();let m;
+ if((m=s.match(/^([+\-x\/])\s*(-?\d+)$/)))return {t:'op',op:m[1],n:+m[2],txt:({'+':'+','-':'−','x':'×','/':'÷'})[m[1]]+m[2]};
+ if((m=s.match(/^=\s*(-?\d+)$/)))return {t:'porta',ok:v=>v===+m[1],txt:'= '+m[1],n:+m[1]};
+ if((m=s.match(/^>\s*(-?\d+)$/)))return {t:'porta',ok:v=>v>+m[1],txt:'> '+m[1]};
+ if((m=s.match(/^<\s*(-?\d+)$/)))return {t:'porta',ok:v=>v<+m[1],txt:'< '+m[1]};
+ if((m=s.match(/^m(\d+)$/)))return {t:'porta',ok:v=>v%+m[1]===0,txt:'mult. '+m[1],m:+m[1]};
+ if(s==='par')return {t:'porta',ok:v=>v%2===0,txt:'par'};
+ if(s==='impar')return {t:'porta',ok:v=>Math.abs(v%2)===1,txt:'ímpar'};
+ throw new Error('casa desconhecida: '+s);
+}
+function aplica(c,v){
+ if(c.op==='+')return v+c.n;if(c.op==='-')return v-c.n;if(c.op==='x')return v*c.n;return v/c.n;}
+
+/* prepara a fase */
+function prepara(F){
+ const H=F.mapa.length,W=Math.max(...F.mapa.map(l=>l.length));
+ const cel=[],bips=[],setas=[],saidas={};
+ for(let r=0;r<H;r++){const lin=[];for(let c=0;c<W;c++){
+  const ch=F.mapa[r][c]||' ';let o={t:'chao'};
+  if(ch===' ')o={t:'vazio'};else if(ch==='#')o={t:'pedra'};else if(ch==='.')o={t:'chao'};
+  else if(CORES.includes(ch)){const def=(F.bips&&F.bips[ch])||{};
+   bips.push({id:ch,cor:CORES.indexOf(ch),r,c,d:def.d!=null?(typeof def.d==='string'?SETA_FIXA[def.d]:def.d):1,v:def.v||0});}
+  else if('abc'.includes(ch)){const cond=F.saida&&F.saida[ch]?leCasa(F.saida[ch]):null;o={t:'saida',cor:'abc'.indexOf(ch),cond};saidas[ch]=[r,c];}
+  else if(ch in SETA_FIXA)o={t:'seta',fixa:true,d:SETA_FIXA[ch]};
+  else if(ch in SETA_GIRA){o={t:'seta',fixa:false,d:SETA_GIRA[ch],i:setas.length};setas.push({r,c,d0:SETA_GIRA[ch]});}
+  else if(F.k&&F.k[ch]!=null){o=leCasa(F.k[ch]);}
+  else throw new Error(F.id+': símbolo sem significado "'+ch+'"');
+  lin.push(o);}cel.push(lin);}
+ bips.sort((a,b)=>a.cor-b.cor);
+ return {F,W,H,cel,bips,setas,saidas,T:F.T||40};
+}
+
+/* direção de cada seta giratória num turno, dada a lista de giros {t,s,d} */
+function dirSeta(P,ev,s,t){let d=P.setas[s].d0,tt=-1;for(const e of ev)if(e.s===s&&e.t<=t&&e.t>=tt){d=e.d;tt=e.t;}return d;}
+
+function livre(P,b,r,c){
+ if(r<0||c<0||r>=P.H||c>=P.W)return false;const o=P.cel[r][c];
+ if(o.t==='vazio'||o.t==='pedra')return false;
+ if(o.t==='porta')return o.ok(b.v);
+ if(o.t==='op'&&o.op==='/')return b.v%o.n===0;
+ if(o.t==='saida'&&o.cor===b.cor&&o.cond)return o.cond.ok(b.v);
+ return true;
+}
+
+/* um turno. dirs(i) = direção da seta giratória i neste turno */
+function passo(P,est,dirs){
+ const bs=est.map(b=>Object.assign({},b,{ev:null}));
+ const ativos=bs.filter(b=>!b.salvo);
+ for(const b of ativos){
+  const o=P.cel[b.r][b.c];let d=b.d;
+  if(o.t==='seta')d=o.fixa?o.d:dirs(o.i);
+  let m=-1;for(const k of [0,1,3,2]){const dd=(d+k)%4;if(livre(P,b,b.r+DR[dd],b.c+DC[dd])){m=dd;break;}}
+  if(m<0){b.d=d;b.tr=b.r;b.tc=b.c;b.mv=false;}
+  else{b.d=m;b.tr=b.r+DR[m];b.tc=b.c+DC[m];b.mv=true;if(m!==d)b.vira=1;}
+ }
+ /* batidas */
+ const bate=b=>{b.mv=false;b.tr=b.r;b.tc=b.c;b.d=(b.d+2)%4;b.ev='bate';};
+ let mudou=true,guarda=0;
+ while(mudou&&guarda++<20){mudou=false;
+  for(let i=0;i<ativos.length;i++)for(let j=i+1;j<ativos.length;j++){const a=ativos[i],b=ativos[j];
+   if(!a.mv&&!b.mv)continue;
+   const mesma=a.tr===b.tr&&a.tc===b.tc;
+   const troca=a.mv&&b.mv&&a.tr===b.r&&a.tc===b.c&&b.tr===a.r&&b.tc===a.c;
+   if(mesma||troca){if(a.mv)bate(a);if(b.mv)bate(b);mudou=true;}}
+ }
+ for(const b of ativos){
+  delete b.vira;
+  if(!b.mv){delete b.mv;delete b.tr;delete b.tc;continue;}
+  b.r=b.tr;b.c=b.tc;delete b.mv;delete b.tr;delete b.tc;
+  const o=P.cel[b.r][b.c];
+  if(o.t==='op'){const v0=b.v;b.v=aplica(o,b.v);b.ev={op:o,de:v0};}
+  if(o.t==='porta')b.ev={porta:o};
+  if(o.t==='saida'&&o.cor===b.cor){b.salvo=true;b.ev={salvo:1};}
+ }
+ return bs;
+}
+
+/* simula a fase inteira: estados[0..T]; fim = turno em que todos se salvaram (ou -1) */
+function simula(P,ev){
+ ev=ev||[];
+ let est=P.bips.map(b=>({id:b.id,cor:b.cor,r:b.r,c:b.c,d:b.d,v:b.v,salvo:false}));
+ const estados=[est],setasT=[P.setas.map((s,i)=>dirSeta(P,ev,i,0))];let fim=est.every(b=>b.salvo)?0:-1;
+ for(let t=0;t<P.T;t++){
+  const ds=P.setas.map((s,i)=>dirSeta(P,ev,i,t));
+  est=passo(P,est,i=>ds[i]);estados.push(est);setasT.push(P.setas.map((s,i)=>dirSeta(P,ev,i,t+1)));
+  if(fim<0&&est.every(b=>b.salvo))fim=t+1;
+ }
+ return {estados,setasT,fim};
+}
+
+/* giro do jogador: a seta s passa a apontar para d a partir do turno t
+   (apaga os giros posteriores daquela seta). Devolve a nova lista. */
+function gira(P,ev,s,t,d){
+ const fica=ev.filter(e=>!(e.s===s&&e.t>=t));
+ if(d===dirSeta(P,fica,s,t))return fica;
+ fica.push({t,s,d});fica.sort((a,b)=>a.t-b.t||a.s-b.s);return fica;
+}
+/* quantos giros a solução usa (cada mudança de direção conta 1) */
+function toques(P,ev){return ev.length;}
+
+const API={prepara,simula,gira,toques,dirSeta,passo,leCasa,DR,DC};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;else raiz.TEMPO=API;
+})(this);
+
+/* =====================================================================
+   BIPUZZLE · LINHA DO TEMPO · FASES
+   Regras e legenda do mapa: veja tempo-motor.js.
+   Cada fase: id, mundo, nome, ano, mapa, bips {A:{d:'>',v:0}}, k (casas),
+   saida (número que a saída pede), T (limite de turnos), par (giros para
+   3 estrelas, conferido por ferramentas/teste/tempo_resolve.js),
+   sol (solução de referência: [turno, seta, direção]), fala (missão).
+   ===================================================================== */
+const TEMPO_MUNDOS=[
+ {n:1,nome:'Estação das Setas',sub:'setas e saídas',area:'Lógica',cor:'#5ef0e0',num:false},
+ {n:2,nome:'Usina dos Números',sub:'somar e subtrair no caminho',area:'Adição e subtração',cor:'#f2c230',num:true},
+ {n:3,nome:'Fábrica de Múltiplos',sub:'multiplicar, dividir, par e ímpar',area:'Multiplicação e divisão',cor:'#ff8a3d',num:true},
+ {n:4,nome:'Ponte dos Gêmeos',sub:'dois Bips ao mesmo tempo',area:'Planejamento',cor:'#ff4fd8',num:true},
 ];
-const BPZ_FASES=[
+const TEMPO_FASES=[
 /* ============================ MUNDO 1 ============================ */
-{id:'eq1',mundo:1,nome:'Primeiro equilíbrio',ano:'6º ano',
- mapa:[
- "#####E#####",
- "#.........#",
- "#..xLTRR..#",
- "#..LLTRR..#",
- "#.........#",
- "#.a.....b.#",
- "#....S..c.#",
- "###########"],
- itens:{x:{tipo:'fixo',peso:6,chao:'L'},a:{peso:2},b:{peso:4},c:{peso:5}},
- liga:{E:['bal1']},estrelas:{tipo:'cubos',min:2},
- fala:['Bem-vindo ao Bipuzzle. Eu sou a LUMA, a inteligência deste laboratório. Vou descobrir se você pensa ou só aperta botões.',
-  'Chegue perto de um cubo e {pegar}. Depois solte no prato da direita. A porta abre quando a balança ficar reta.'],
- ajuda:`<p>Uma balança de pratos fica <b>reta</b> quando os dois lados têm o <b>mesmo peso</b>. O lado mais pesado desce.</p>
-  <div class="ex">O prato da esquerda tem 6 kg. Do outro lado, qualquer soma que dê 6 serve: <b>2 + 4</b>, por exemplo.</div>
-  <p>Olhe os números antes de carregar. Pensar primeiro economiza viagens.</p>`,
- solucao:{mover:[['a',6,2],['b',7,2]]}},
+{id:'t1_1',mundo:1,nome:'Siga em frente',ano:'6º ano',livre:1,
+ mapa:["A.....a"],
+ bips:{A:{d:'>'}},T:8,par:0,sol:[],
+ fala:'O Bip anda sozinho, uma casa por turno. Aperte ▶ e veja ele chegar na saída.'},
 
-{id:'eq2',mundo:1,nome:'O portão',ano:'6º ano',
+{id:'t1_2',mundo:1,nome:'Primeira curva',ano:'6º ano',
  mapa:[
- "######E######",
- "#.........h.#",
- "#.a.......b.#",
- "#...LLTRR...#",
- "#...xLTRR...#",
- "#...........#",
- "#.c.d.....f.#",
- "#=====G=====#",
- "#...........#",
- "#..B...S..g.#",
- "#...........#",
- "#############"],
- itens:{a:{peso:8},b:{peso:11},c:{peso:5},d:{peso:3},f:{peso:7},g:{peso:4},h:{peso:2},x:{tipo:'fixo',peso:23,chao:'L'}},
- liga:{G:['B'],E:['bal1']},estrelas:{tipo:'cubos',min:3},
- fala:['O botão no chão abre o portão de vidro, mas só enquanto tiver peso em cima.','Do outro lado, 23 kg esperam por você. E não, eu não vou fazer a conta.'],
- ajuda:`<p>O <b>botão</b> abre o portão enquanto tiver alguma coisa em cima. Se o Bip sair de cima, o portão fecha.</p>
-  <p>Depois, equilibre o bloco de <b>23 kg</b>. Some os números dos cubos antes de carregar.</p>
-  <div class="ex">Com 3 cubos dá. Quais três números somam 23?</div>`,
- solucao:{mover:[['g',3,9],['b',7,3],['f',8,3],['c',7,4]]}},
+ "A..E..",
+ "   .  ",
+ "   .  ",
+ "   a  "],
+ bips:{A:{d:'>'}},T:10,par:1,sol:[[3,0,2]],
+ fala:'Toque na seta amarela e escolha para onde ela aponta. Quando o Bip pisa nela, ele segue a seta.'},
 
-{id:'eq3',mundo:1,nome:'Dos dois lados',ano:'6º ano',
+{id:'t1_3',mundo:1,nome:'Duas curvas',ano:'6º ano',
  mapa:[
- "#####E#######",
- "#...........#",
- "#.a..LLTRR..#",
- "#....xLTRR..#",
- "#...........#",
- "#.b..c..d..f#",
- "#...........#",
- "#.g...S.....#",
- "#############"],
- itens:{x:{tipo:'fixo',peso:28,chao:'L'},a:{peso:2},b:{peso:9},c:{peso:11},d:{peso:12},f:{peso:13},g:{peso:21}},
- liga:{E:['bal1']},estrelas:{tipo:'cubos',min:3},
- fala:['28 kg do lado esquerdo. Parece fácil. Não é.'],
- ajuda:`<p>Uma balança compara os <b>dois pratos inteiros</b>. Pôr um cubo do lado do bloco também vale: ele aumenta aquele lado.</p>
-  <div class="ex">Esquerda com 10 kg e você só tem cubos de 7 e 5. Do outro lado, 7 + 5 = 12: passa 2. Mas se puser um cubo de 2 junto do bloco, fica <b>10 + 2 = 7 + 5</b>.</div>
-  <p>Aqui, tente: nenhuma soma de cubos dá 28 sozinha. Que tal mudar o número da esquerda?</p>`,
- solucao:{mover:[['a',5,2],['b',8,2],['g',9,2]]}},
+ "A..E...",
+ "   .   ",
+ "   .   ",
+ "...N..a"],
+ bips:{A:{d:'>'}},T:12,par:2,sol:[[3,0,2],[6,1,1]],
+ fala:'Duas setas. Arraste a barra do tempo para ver o caminho turno a turno.'},
 
-{id:'eq4',mundo:1,nome:'Pouco espaço',ano:'6º ano',
+{id:'t1_4',mundo:1,nome:'Ziguezague',ano:'6º ano',
  mapa:[
- "####E########",
- "#...........#",
- "#..xLTRR....#",
- "#...........#",
- "#.a...b...c.#",
- "#...........#",
- "#.d...S...f.#",
- "#.........g.#",
- "#############"],
- itens:{x:{tipo:'fixo',peso:24,chao:'L'},a:{peso:4},b:{peso:8},c:{peso:11},d:{peso:17},f:{peso:22},g:{peso:23}},
- liga:{E:['bal1']},estrelas:{tipo:'cubos',min:3},
- fala:['Pratos menores. Cabem dois cubos de um lado e só um ao lado do bloco.'],
- ajuda:`<p>Os pratos agora são pequenos: <b>dois lugares</b> à direita e <b>um lugar</b> ao lado do bloco de 24 kg.</p>
-  <p>Escreva a igualdade: <b>24 + ? = ? + ?</b>. Quais números completam?</p>
-  <div class="ex">Dica de método: escolha o cubo da esquerda e veja quanto o lado esquerdo passa a pesar. Depois procure dois cubos que somem isso.</div>`,
- solucao:{mover:[['a',4,2],['c',6,2],['d',7,2]]}},
+ "A.E....",
+ "  .    ",
+ "..N.E..",
+ "    .  ",
+ "  ..N.a"],
+ bips:{A:{d:'>'}},T:14,par:4,sol:[[2,0,2],[4,1,1],[6,2,2],[8,3,1]],
+ fala:'Quatro setas em sequência. A linha pontilhada mostra por onde o Bip vai passar.'},
 
-{id:'eq5',mundo:1,nome:'A placa exata',ano:'6º ano',
+{id:'t1_5',mundo:1,nome:'Seta errada',ano:'6º ano',
  mapa:[
- "######E######",
- "#...........#",
- "#...LLTRR...#",
- "#...xLTRR...#",
- "#...........#",
- "#...........#",
- "#=====G=====#",
- "#...........#",
- "#.a.b.c.d.f.#",
- "#...........#",
- "#.g.QQ.S..h.#",
- "#############"],
- itens:{x:{tipo:'fixo',peso:27,chao:'L'},a:{peso:2},b:{peso:6},c:{peso:7},d:{peso:10},f:{peso:11},g:{peso:12},h:{peso:13}},
- placas:{Q:13},liga:{G:['Q'],E:['bal1']},estrelas:{tipo:'cubos',min:3},
- fala:['Esta placa é exigente: só abre o portão com exatamente 13 kg.','Os mesmos cubos servem para a placa e para a balança. Escolha bem quem fica para trás.'],
- ajuda:`<p>A <b>placa exata</b> só liga com o peso certinho: nem mais, nem menos. Ela tem <b>dois lugares</b>.</p>
-  <p>Os cubos que ficarem na placa <b>não podem ir</b> para a balança de 27 kg. Antes de carregar, planeje as duas contas juntas.</p>
-  <div class="ex">Há dois pares que dão 13. Só um deles deixa sobrar cubos que somam 27.</div>`,
- solucao:{mover:[['b',4,10],['c',5,10],['a',7,2],['g',8,2],['h',7,3]]}},
+ "A.E.<..a",
+ "  .  .  ",
+ "  ....  "],
+ bips:{A:{d:'>'}},T:16,par:1,sol:[[2,0,2]],
+ fala:'Setas cinzentas são fixas: ninguém gira. Ache outro caminho.'},
 
-{id:'eq6',mundo:1,nome:'A caixa x',ano:'6º ano',
+{id:'t1_6',mundo:1,nome:'Volta no tempo',ano:'6º ano',
  mapa:[
- "#####E#######",
- "#...........#",
- "#....LLTRR..#",
- "#....LLTRR..#",
- "#...........#",
- "#.a..b..c...#",
- "#...........#",
- "#.x..S..d..Z#",
- "#############"],
- itens:{a:{peso:1},b:{peso:2},c:{peso:4},d:{peso:8},x:{tipo:'x',nome:'x',peso:9}},
- cofre:{nomes:['x'],resp:[9],max:30},liga:{E:['cofre']},estrelas:{tipo:'cofre'},
- fala:['Esta caixa tem um peso secreto. Eu chamo de x, porque sou uma IA sem imaginação.','O cofre abre com o valor de x. A balança está aí. Use.'],
- ajuda:`<p>Uma <b>incógnita</b> é um número que a gente ainda não sabe. A caixa <b>x</b> tem um peso, mas ninguém contou qual.</p>
-  <p>Para descobrir: ponha a caixa num prato e cubos no outro até a balança ficar reta. Aí <b>x = soma dos cubos</b>.</p>
-  <div class="ex">Os cubos de 1, 2, 4 e 8 kg formam qualquer número de 1 a 15. Por exemplo, 11 = 8 + 2 + 1.</div>`,
- solucao:{cofre:[9]}},
-
-{id:'eq7',mundo:1,nome:'Três caixas iguais',ano:'7º ano',
+ "A...E...",
+ "    .   ",
+ ".W..S..a",
+ ".  .    ",
+ "....    "],
+ bips:{A:{d:'>'}},T:14,par:2,sol:[[4,0,2],[6,2,1]],
+ fala:'Errou? Volte no tempo e mude a seta. Voltar não custa nada.'},
+{id:'t1_7',mundo:1,nome:'Labirinto curto',ano:'6º ano',
  mapa:[
- "#####E#######",
- "#...........#",
- "#....pqTRR..#",
- "#....swTRR..#",
- "#...........#",
- "#.a..b..c...#",
- "#...........#",
- "#.d..S..f..Z#",
- "#############"],
- itens:{p:{tipo:'x',nome:'x',peso:5,fixo:1,chao:'L'},q:{tipo:'x',nome:'x',peso:5,fixo:1,chao:'L'},s:{tipo:'x',nome:'x',peso:5,fixo:1,chao:'L'},w:{tipo:'fixo',peso:2,chao:'L'},
-  a:{peso:9},b:{peso:8},c:{peso:6},d:{peso:2},f:{peso:4}},
- cofre:{nomes:['x'],resp:[5],max:30},liga:{E:['cofre']},estrelas:{tipo:'cofre'},
- fala:['Três caixas x, todas iguais, mais um bloco de 2 kg. Estão lacradas: você não consegue pesar uma sozinha.','Mas a balança ainda conta a verdade sobre o prato inteiro.'],
- ajuda:`<p>O prato da esquerda tem <b>x + x + x + 2</b>, que se escreve <b>3x + 2</b>.</p>
-  <p>Equilibre com cubos do outro lado. Se a direita tiver, por exemplo, 20 kg, então <b>3x + 2 = 20</b>.</p>
-  <div class="ex">Para achar x, desfaça as contas de trás para a frente: 20 − 2 = 18, e 18 ÷ 3 = 6. Então x = 6.</div>`,
- solucao:{cofre:[5]}},
-
-{id:'eq8',mundo:1,nome:'Balões',ano:'7º ano',
+ "A...W.. a",
+ "    . . .",
+ "..... ..S",
+ ".       .",
+ "........."],
+ bips:{A:{d:'>'}},T:15,par:2,sol:[[4,0,0],[10,1,0]],
+ fala:'Mais de um caminho. Siga a linha pontilhada e veja onde o Bip se perde.'},
+{id:'t1_8',mundo:1,nome:'Caminho do meio',ano:'6º ano',
  mapa:[
- "#####E#######",
- "#...........#",
- "#.a..LLTRR..#",
- "#....xLTRR..#",
- "#...........#",
- "#.b..c..d...#",
- "#...........#",
- "#.f...S.....#",
- "#############"],
- itens:{x:{tipo:'fixo',peso:12,chao:'L'},a:{peso:9},b:{peso:8},c:{peso:7},d:{tipo:'balao',peso:-2},f:{tipo:'balao',peso:-5}},
- liga:{E:['bal1']},estrelas:{tipo:'cubos',min:3},
- fala:['Novidade: cubos com balão. O balão puxa para cima, então o peso deles é negativo.','12 kg do lado esquerdo. Só com os cubos comuns não fecha. Faça as contas com os sinais.'],
- ajuda:`<p>Um cubo com balão de <b>−5</b> faz o prato ficar 5 kg mais leve. É uma soma com número negativo.</p>
-  <div class="ex">Prato com 10, 6 e −3: 10 + 6 + (−3) = 16 − 3 = <b>13</b>.</div>
-  <p>Aqui você precisa chegar a <b>12</b> do lado direito, usando no máximo quatro lugares.</p>`,
- solucao:{mover:[['a',8,2],['b',9,2],['f',8,3]]}},
-
-{id:'eq9',mundo:1,nome:'Duas balanças',ano:'8º ano',
+ "A a.S..",
+ ".   . .",
+ "S.... .",
+ ".     .",
+ ". .....",
+ ". .",
+ "..S...."],
+ bips:{A:{d:'v'}},T:13,par:2,sol:[[2,1,1],[8,0,3]],
+ fala:'Às vezes a seta certa fica longe do Bip. Olhe o mapa inteiro antes de girar.'},
+{id:'t1_9',mundo:1,nome:'Volta completa',ano:'6º ano',
  mapa:[
- "#######E#######",
- "#.............#",
- "#.pqTRR..stUKK#",
- "#.LLTRR..uJUKK#",
- "#.............#",
- "#.............#",
- "#..a..b..c..d.#",
- "#.............#",
- "#......S.....Z#",
- "###############"],
- itens:{p:{tipo:'x',nome:'x',peso:4,fixo:1,chao:'L'},q:{tipo:'x',nome:'y',peso:7,fixo:1,chao:'L'},
-  s:{tipo:'x',nome:'x',peso:4,fixo:1,chao:'J'},t:{tipo:'x',nome:'x',peso:4,fixo:1,chao:'J'},u:{tipo:'x',nome:'y',peso:7,fixo:1,chao:'J'},
-  a:{peso:1},b:{peso:2},c:{peso:4},d:{peso:8}},
- cofre:{nomes:['x','y'],resp:[4,7],max:20},liga:{E:['cofre']},estrelas:{tipo:'cofre'},
- fala:['Duas incógnitas: x e y. Duas balanças. Coincidência? Eu não acredito em coincidências.','A primeira balança tem x + y. A segunda tem x + x + y. O cofre quer os dois valores.'],
- ajuda:`<p>Pese as duas balanças, uma de cada vez, e anote os resultados.</p>
-  <div class="ex">Se <b>x + y = 10</b> e <b>2x + y = 13</b>, a segunda balança tem <b>um x a mais</b> que a primeira. Então esse x vale 13 − 10 = <b>3</b>. E y = 10 − 3 = <b>7</b>.</div>
-  <p>Isso é um <b>sistema de equações</b>: duas informações para descobrir dois números.</p>`,
- solucao:{cofre:[4,7]}},
-
-{id:'eq10',mundo:1,nome:'A grande equação',ano:'8º ano',
+ "a A.N..",
+ ".   .",
+ "... W..",
+ "  . . .",
+ ". ..S .",
+ ".   . .",
+ "....N.."],
+ bips:{A:{d:'>'}},T:18,par:3,sol:[[2,0,2],[4,1,2],[6,2,3]],
+ fala:'Três setas. Gire uma de cada vez e confira o caminho.'},
+{id:'t1_10',mundo:1,nome:'Prova: o labirinto da estação',ano:'6º ano',
  mapa:[
- "#######E#######",
- "#.............#",
- "#....stUKK....#",
- "#....uJUKK....#",
- "#.............#",
- "#.a....b....c.#",
- "#.............#",
- "#======G======#",
- "#.............#",
- "#..LLTRR......#",
- "#..LLTRR..QQ..#",
- "#.............#",
- "#.d.f.g.h.k..x#",
- "#.....S.......#",
- "###############"],
- itens:{d:{peso:1},f:{peso:2},g:{peso:4},h:{peso:8},k:{peso:13},x:{tipo:'x',nome:'x',peso:7},
-  s:{tipo:'x',nome:'x',peso:7,fixo:1,chao:'J'},t:{tipo:'x',nome:'x',peso:7,fixo:1,chao:'J'},u:{tipo:'fixo',peso:5,chao:'J'},
-  a:{peso:12},b:{peso:11},c:{tipo:'balao',peso:-4}},
- placas:{Q:20},liga:{G:['Q'],E:['bal2']},estrelas:{tipo:'cubos',min:2,bal:'bal2'},
- fala:['Teste final da Fábrica. A placa pede 20 kg exatos, e a caixa x vai precisar ajudar.','Lá dentro, a balança tem 2x + 5. Tudo que você descobriu hoje vai ser usado.'],
- ajuda:`<p>Primeiro descubra quanto vale <b>x</b> usando a balança de baixo. Depois escolha o par de cubos que dá <b>exatamente 20</b> na placa.</p>
-  <p>Do outro lado do portão, o prato tem <b>x + x + 5</b>. Se x = 3, por exemplo, seriam 3 + 3 + 5 = 11 kg.</p>
-  <div class="ex">Lembre: cubos com balão contam como número negativo.</div>`,
- solucao:{mover:[['x',10,10],['k',11,10],['a',8,2],['b',9,2],['c',8,3]]}},
-
+ ". ..W.E..",
+ ".   . . .",
+ "... a . .",
+ "  .   . .",
+ "A.W.... ."],
+ bips:{A:{d:'>'}},T:18,par:3,sol:[[2,2,1],[10,1,3],[12,0,2]],
+ fala:'A prova do mundo. Planeje, gire e use a barra do tempo.'},
 /* ============================ MUNDO 2 ============================ */
-{id:'luz1',mundo:2,nome:'Um espelho',ano:'6º ano',
+{id:'t2_1',mundo:2,nome:'O Bip conta',ano:'6º ano',livre:1,
+ mapa:["A.d.e.a"],
+ bips:{A:{d:'>'}},k:{d:'+2',e:'+3'},saida:{a:'=5'},T:8,par:0,sol:[],
+ fala:'Agora o Bip carrega um número. Cada casa de conta muda o número quando ele passa. A saída só abre com o número certo.'},
+{id:'t2_2',mundo:2,nome:'Mais cinco',ano:'6º ano',
  mapa:[
- "###E####r##",
- "#.........#",
- "#.........#",
- "#.........#",
- "#.........#",
- "#.........#",
- "e.......1.#",
- "#.........#",
- "#..m..S...#",
- "###########"],
- itens:{m:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'}},
- laser:{emissores:[{c:0,r:6,dir:0}],receptores:[{c:8,r:0}]},
- liga:{E:['rec']},estrelas:{tipo:'giros',par:3},
- fala:['Isto é um laser. Ele anda em linha reta até alguém atrapalhar. Hoje, esse alguém é você.','Leve o espelho até a base A e gire. Cada giro vale 15 graus.'],
- ajuda:`<p>O raio bate no espelho e sai fazendo <b>o mesmo ângulo</b> com ele, como uma bola quicando na parede.</p>
-  <div class="ex">Truque: o espelho fica <b>no meio</b> entre a direção de chegada e a de saída. O raio anda para 0° e precisa ir para 90°? O meio é <b>45°</b>.</div>
-  <p>No transferidor: <b>0°</b> aponta para a direita, <b>90°</b> para cima (a parede de trás), <b>180°</b> para a esquerda.</p>
-  <p style="color:var(--muted);font-size:.85rem">Revisão na Academia: Mundo 1 · O giro do Bip e Tipos de ângulo.</p>`,
- solucao:{mover:[['m',8,6]],yaw:{m:45}}},
-
-{id:'luz2',mundo:2,nome:'Dois espelhos',ano:'6º ano',
+ ".....",
+ "    .",
+ "..a .",
+ "d   .",
+ "Se. .",
+ ". . .",
+ "A ..."],
+ bips:{A:{d:'^',v:1}},k:{d:'+5',e:'+3'},saida:{a:'=16'},T:15,par:1,sol:[[2,0,0]],
+ fala:'A saída pede um número. Conte o que o Bip ganha em cada casa.'},
+{id:'t2_3',mundo:2,nome:'A saída do 3',ano:'6º ano',
  mapa:[
- "#####E#######",
- "#...........#",
- "r.......2...#",
- "#...........#",
- "#..##.......#",
- "#..##....=..#",
- "#...........#",
- "e.......1...#",
- "#...........#",
- "#.m...S...n.#",
- "#############"],
- itens:{m:{tipo:'espelho',yaw:0},n:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'},'2':{letra:'B'}},
- laser:{emissores:[{c:0,r:7,dir:0}],receptores:[{c:0,r:2}]},
- liga:{E:['rec']},estrelas:{tipo:'giros',par:6},
- fala:['Dois espelhos. O receptor está do mesmo lado do emissor, só que lá em cima.','Pense no caminho inteiro antes de girar: para onde o raio chega e para onde ele tem que ir em cada base.'],
- ajuda:`<p>Em cada espelho, descubra a <b>direção de chegada</b> e a <b>direção de saída</b>. O espelho fica no meio das duas.</p>
-  <div class="ex">Chega indo para cima (90°) e precisa ir para a esquerda (180°)? O meio entre 90° e 180° é <b>135°</b>.</div>
-  <p>Girar para trás também vale: no computador, Q gira ao contrário.</p>`,
- solucao:{mover:[['m',8,7],['n',8,2]],yaw:{m:45,n:135}}},
-
-{id:'luz3',mundo:2,nome:'Através do vidro',ano:'6º ano',
+ "...e. a",
+ ".   . .",
+ "N.. . .",
+ ". . . d",
+ "A ..S.."],
+ bips:{A:{d:'^',v:1}},k:{d:'+2',e:'+3'},saida:{a:'=3'},T:18,par:2,sol:[[2,0,1],[8,1,1]],
+ fala:'Escolha o caminho que deixa o Bip com o número certo.'},
+{id:'t2_4',mundo:2,nome:'A porta do 6',ano:'6º ano',
  mapa:[
- "###E#########",
- "#.......=...#",
- "#.......=...#",
- "#....2..=...r",
- "#.......=...#",
- "#.......=...#",
- "#.......=...#",
- "#.......#####",
- "#....1......e",
- "#.m..S..n...#",
- "#############"],
- itens:{m:{tipo:'espelho',yaw:0},n:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'},'2':{letra:'B'}},
- laser:{emissores:[{c:12,r:8,dir:180}],receptores:[{c:12,r:3}]},
- liga:{E:['rec']},estrelas:{tipo:'giros',par:6},
- fala:['O receptor está atrás do vidro. Você não passa. A luz passa.','Este emissor aponta para a esquerda. Isso muda os ângulos.'],
- ajuda:`<p>O <b>vidro</b> deixa a luz passar, mas o Bip não. Leve o raio até o receptor sem precisar entrar lá.</p>
-  <div class="ex">Aqui o raio começa indo para a <b>esquerda (180°)</b>. Para virar para cima (90°), o espelho fica no meio de 180° e 90°: <b>135°</b>.</div>`,
- solucao:{mover:[['m',5,8],['n',5,3]],yaw:{m:135,n:45}}},
-
-{id:'luz4',mundo:2,nome:'Trinta graus',ano:'6º ano',
+ "..W..fA",
+ ". e",
+ ". N....",
+ ". g   .",
+ ". a .hW",
+ "d   . .",
+ "..... ."],
+ bips:{A:{d:'<',v:1}},k:{d:'+1',e:'+3',f:'+3',g:'+5',h:'=6'},saida:{a:'=17'},T:13,par:2,sol:[[4,0,2],[6,1,2]],
+ fala:'A porta só abre se o número do Bip for igual ao dela.'},
+{id:'t2_5',mundo:2,nome:'Tirar também vale',ano:'6º ano',
  mapa:[
- "###E###r###",
- "#.........#",
- "#.........#",
- "#.........#",
- "#.........#",
- "#.........#",
- "#.........#",
- "e..m......#",
- "#....S....#",
- "###########"],
- itens:{m:{tipo:'espelho',yaw:0,preso:1,chao:'1'}},bases:{'1':{letra:'A',marcas:[60]}},
- laser:{emissores:[{c:0,r:7,dir:0}],receptores:[{c:7,r:0,desl:-.48}]},
- liga:{E:['rec']},estrelas:{tipo:'giros',par:2},
- fala:['Este espelho está preso na base. Só dá para girar.','O receptor está na direção de 60 graus, marcada no transferidor. Calcule antes de girar.'],
- ajuda:`<p>O raio chega indo para <b>0°</b> e precisa sair para <b>60°</b>, a linha tracejada no transferidor.</p>
-  <div class="ex">O espelho fica no meio: (0° + 60°) ÷ 2 = <b>?</b></div>
-  <p>Cada giro vale 15°. Quantos giros você precisa dar?</p>`,
- solucao:{yaw:{m:30}}},
-
-{id:'luz5',mundo:2,nome:'O cubo no caminho',ano:'6º ano',
+ "... a..",
+ "  e   .",
+ "A.Sd..."],
+ bips:{A:{d:'>',v:2}},k:{d:'-2',e:'+1'},saida:{a:'=2'},T:23,par:2,sol:[[2,0,0],[10,0,1]],
+ fala:'Casas de menos tiram do número. Às vezes é preciso passar duas vezes pelo mesmo lugar.'},
+{id:'t2_6',mundo:2,nome:'Ida e volta',ano:'6º ano',
  mapa:[
- "###E#####r###",
- "#...........#",
- "#...........#",
- "#...........#",
- "#...........#",
- "e...B....1..#",
- "#...........#",
- "#.......#G###",
- "#.c.....#..m#",
- "#....S..#...#",
- "#############"],
- itens:{c:{peso:5},m:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'}},
- laser:{emissores:[{c:0,r:5,dir:0}],receptores:[{c:9,r:0}]},
- liga:{G:['B'],E:['rec']},estrelas:{tipo:'giros',par:3},
- fala:['O espelho está trancado no depósito. O botão abre o depósito.','Detalhe: o botão fica bem no caminho do raio. Eu adoro detalhes.'],
- ajuda:`<p>Este é um quebra-cabeça de <b>ordem</b>: em que ordem fazer as coisas?</p>
-  <p>O botão abre o depósito só enquanto tiver peso. Mas qualquer coisa em cima do botão também <b>bloqueia o raio</b>.</p>
-  <div class="ex">Pense em quatro passos: abrir, pegar, liberar o caminho e mirar.</div>`,
- solucao:{mover:[['m',9,5]],yaw:{m:45}}},
-
-{id:'luz6',mundo:2,nome:'O divisor',ano:'6º ano',
+ "A.. ...",
+ "  . . .",
+ "a . . .",
+ "d . . .",
+ ". E.N .",
+ ". . . e",
+ "..E.. ."],
+ bips:{A:{d:'>'}},k:{d:'+3',e:'-2'},saida:{a:'=6'},T:30,par:2,sol:[[6,0,2],[8,2,2]],
+ fala:'Bater no fim do corredor faz o Bip voltar e passar de novo pela conta.'},
+{id:'t2_7',mundo:2,nome:'Duas vezes +4',ano:'6º ano',
  mapa:[
- "##E###r######",
- "#...........#",
- "#...........#",
- "#...........#",
- "#...........#",
- "#...........#",
- "e.....1...2.#",
- "#...........#",
- "#...........#",
- "#.d..S..m...#",
- "##########r##"],
- itens:{d:{tipo:'divisor',yaw:0},m:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'},'2':{letra:'B'}},
- laser:{emissores:[{c:0,r:6,dir:0}],receptores:[{c:6,r:0},{c:10,r:10}]},
- liga:{E:['rec']},estrelas:{tipo:'giros',par:6},
- fala:['Dois receptores e um raio só. Felizmente, inventei o divisor.','O divisor deixa metade da luz passar reto e reflete a outra metade.'],
- ajuda:`<p>O <b>divisor</b> faz duas coisas ao mesmo tempo: uma parte do raio <b>continua reto</b> e outra parte <b>reflete</b>, como num espelho.</p>
-  <p>A porta só abre com <b>todos os receptores</b> acesos.</p>
-  <div class="ex">Reflexão indo para baixo: chega indo para 0° e precisa ir para 270°. O meio entre 0° e −90° é −45°, que no transferidor é o mesmo que <b>135°</b>.</div>`,
- solucao:{mover:[['d',6,6],['m',10,6]],yaw:{d:45,m:135}}},
-
-{id:'luz7',mundo:2,nome:'Ponte de luz',ano:'6º ano',
+ ". ..W..",
+ ". . e .",
+ ". a E..",
+ ".   . .",
+ "...d. A"],
+ bips:{A:{d:'^'}},k:{d:'+4',e:'+4'},saida:{a:'=8'},T:18,par:3,sol:[[6,0,2],[8,1,0],[10,0,3]],
+ fala:'Para chegar no 8, o Bip precisa passar duas vezes pelo +4. Gire a seta na hora certa.'},
+{id:'t2_8',mundo:2,nome:'Exatamente 10',ano:'6º ano',
  mapa:[
- "##r#####E####",
- "#...........#",
- "#...........#",
- "#...........#",
- "#vvvvvv_vvvv#",
- "#vvvvvv_vvvv#",
- "#...........#",
- "#.2.......1.#",
- "#...........#",
- "#.m..S..n...#",
- "##########e##"],
- itens:{m:{tipo:'espelho',yaw:0},n:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'},'2':{letra:'B'}},
- laser:{emissores:[{c:10,r:10,dir:90}],receptores:[{c:2,r:0}]},
- liga:{_:['rec'],E:['rec']},estrelas:{tipo:'giros',par:6},
- fala:['Um abismo. E uma ponte que só existe enquanto o receptor estiver aceso.','Se o raio apagar com você em cima da ponte, eu seguro. Provavelmente.'],
- ajuda:`<p>A <b>ponte de luz</b> aparece quando o receptor acende. Atravesse com o raio ligado.</p>
-  <div class="ex">O emissor aponta para <b>cima (90°)</b>. Para o raio ir para a esquerda (180°): meio entre 90° e 180°. Depois, da esquerda para cima: meio entre 180° e 90°.</div>`,
- solucao:{mover:[['n',10,7],['m',2,7]],yaw:{n:135,m:135}}},
-
-{id:'luz8',mundo:2,nome:'Espelhos travados',ano:'6º ano',
+ "a.. ...",
+ "  .   .",
+ ". . ..W",
+ ". . . e",
+ ".dW.. A"],
+ bips:{A:{d:'^',v:1}},k:{d:'+1',e:'+3'},saida:{a:'=10'},T:23,par:3,sol:[[2,0,1],[6,0,3],[12,1,0]],
+ fala:'Some no caminho até dar exatamente 10.'},
+{id:'t2_9',mundo:2,nome:'Volta da conta',ano:'6º ano',
  mapa:[
- "#####E#######",
- "#...........#",
- "r...1....2..#",
- "#...#.......#",
- "#...#.......#",
- "#...#.......#",
- "#...#.......#",
- "#...........#",
- "e...3....4..#",
- "#.a...S...b.#",
- "#############"],
- itens:{a:{tipo:'espelho',yaw:45,travado:1},b:{tipo:'espelho',yaw:135,travado:1}},bases:{'1':{letra:'A'},'2':{letra:'B'},'3':{letra:'C'},'4':{letra:'D'}},
- laser:{emissores:[{c:0,r:8,dir:0}],receptores:[{c:0,r:2}]},
- liga:{E:['rec']},estrelas:{tipo:'pegadas',min:2},
- fala:['Estes espelhos não giram: um está travado em 45 graus e o outro em 135.','Desta vez, a pergunta não é o ângulo. É onde.'],
- ajuda:`<p>Cada espelho travado sempre manda o raio para o mesmo lado. Descubra <b>qual espelho</b> vai em <b>qual base</b>.</p>
-  <div class="ex">Espelho de 45°: raio indo para a direita (0°) sai para cima (90°).<br>Espelho de 135°: raio indo para cima (90°) sai para a esquerda (180°).</div>
-  <p>Repare na parede no meio do caminho.</p>`,
- solucao:{mover:[['a',9,8],['b',9,2]]}},
-
-{id:'luz9',mundo:2,nome:'Duas cores',ano:'6º ano',
+ ".f. A",
+ "  d .",
+ "a.Se."],
+ bips:{A:{d:'v',v:1}},k:{d:'+4',e:'+1',f:'+4'},saida:{a:'=20'},T:28,par:3,sol:[[4,0,0],[12,0,1],[20,0,2]],
+ fala:'Volte no tempo e veja a conta ser desfeita: cada + vira −, cada − vira +.'},
+{id:'t2_10',mundo:2,nome:'Prova: a usina',ano:'6º ano',
  mapa:[
- "###E#########",
- "#...........#",
- "e.........1.#",
- "#...........#",
- "#...........#",
- "#...........#",
- "r.....3.....#",
- "#...........#",
- "#.........2.r",
- "#.a..S..b..c#",
- "######e######"],
- itens:{a:{tipo:'espelho',yaw:0},b:{tipo:'espelho',yaw:0},c:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'},'2':{letra:'B'},'3':{letra:'C'}},
- laser:{emissores:[{c:0,r:2,dir:0,cor:'c'},{c:6,r:10,dir:90,cor:'m'}],receptores:[{c:12,r:8,cor:'c'},{c:0,r:6,cor:'m'}]},
- liga:{E:['rec']},estrelas:{tipo:'giros',par:9},
- fala:['Dois lasers, duas cores. Cada receptor só aceita a luz da sua cor.','Três espelhos, três ângulos para calcular. Sem pressa. Eu tenho todo o tempo do mundo.'],
- ajuda:`<p>O receptor <b>ciano</b> só acende com luz ciano, e o <b>rosa</b> só com luz rosa.</p>
-  <div class="ex">Raio indo para baixo (270°) que precisa ir para a direita (0° ou 360°): o meio entre 270° e 360° é 315°, que no espelho é o mesmo que <b>135°</b>.</div>
-  <p>Um espelho a 135° desvia raios de qualquer cor.</p>`,
- solucao:{mover:[['a',10,2],['b',10,8],['c',6,6]],yaw:{a:135,b:135,c:135}}},
-
-{id:'luz10',mundo:2,nome:'O grande laboratório',ano:'6º ano',
- mapa:[
- "####r#E##r###",
- "#.......=...#",
- "#.......=...#",
- "#.......#===#",
- "#vvvvvv_vvvv#",
- "#vvvvvv_vvvv#",
- "#...........#",
- "#...........#",
- "e...1....2..#",
- "#.d..S..m...#",
- "#############"],
- itens:{d:{tipo:'divisor',yaw:0},m:{tipo:'espelho',yaw:45,travado:1}},bases:{'1':{letra:'A'},'2':{letra:'B'}},
- laser:{emissores:[{c:0,r:8,dir:0}],receptores:[{c:4,r:0},{c:9,r:0}]},
- liga:{_:['rec'],E:['rec']},estrelas:{tipo:'giros',par:3},
- fala:['Teste final do Laboratório de Luz: um divisor, um espelho travado, vidro e uma ponte.','Os dois receptores precisam acender ao mesmo tempo para a ponte aparecer.'],
- ajuda:`<p>Use tudo o que aprendeu: o <b>divisor</b> manda o raio para dois lugares, o espelho <b>travado</b> está em 45° e a luz atravessa o <b>vidro</b>.</p>
-  <div class="ex">Um receptor está à esquerda, outro atrás do vidro. Qual raio vai para cada um?</div>`,
- solucao:{mover:[['d',4,8],['m',9,8]],yaw:{d:45}}},
-
+ "a...S....",
+ "  e f   .",
+ "A.S.N..d."],
+ bips:{A:{d:'>',v:2}},k:{d:'-3',e:'+1',f:'=4'},saida:{a:'=1'},T:33,par:4,sol:[[2,1,0],[6,0,0],[16,2,2],[22,0,2]],
+ fala:'A prova do mundo: contas, porta e saída com número.'},
 /* ============================ MUNDO 3 ============================ */
-{id:'abi1',mundo:3,nome:'Onde está a estrela?',ano:'6º ano',
+{id:'t3_1',mundo:3,nome:'Dobrar e dividir',ano:'6º ano',livre:1,
+ mapa:["A.d.e.a"],
+ bips:{A:{d:'>',v:3}},k:{d:'x2',e:'/3'},saida:{a:'=2'},T:8,par:0,sol:[],
+ fala:'Novas casas: × multiplica e ÷ divide. A casa ÷ só deixa passar se a divisão for exata.'},
+{id:'t3_2',mundo:3,nome:'Divisão exata',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:4,r0:8,xmin:0,xmax:8,ymin:0,ymax:5,titulo:'SAÍDA: a estrela',
-  variantes:[{alvo:[5,3],estrela:1},{alvo:[2,4],estrela:1},{alvo:[7,1],estrela:1},{alvo:[3,2],estrela:1}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:['Este abismo é um plano cartesiano. Aqui você não atira portais: você calcula onde eles abrem.','Abra o portal ciano na estrela, usando o terminal. Depois entre no portal âmbar.'],
- ajuda:`<p>Um ponto é escrito <b>(x, y)</b>: primeiro quanto anda para a <b>direita</b> (x), depois quanto <b>sobe</b> (y), sempre a partir do zero.</p>
-  <div class="ex">O ponto (3, 2) fica 3 casas para a direita e 2 para cima. A ordem importa: (2, 3) é outro ponto!</div>
-  <p style="color:var(--muted);font-size:.85rem">Revisão no Robô Programador: O ponto (2, 3) e Visite os pontos.</p>`,
- solucao:{portal:1}},
-
-{id:'abi2',mundo:3,nome:'O quarto vértice',ano:'6º ano',
+ "a .dSg...",
+ ". . .   f",
+ "..... Ae."],
+ bips:{A:{d:'>',v:1}},k:{d:'+1',e:'-1',f:'/3',g:'m4'},saida:{a:'=1'},T:20,par:1,sol:[[8,0,3]],
+ fala:'A casa ÷3 só deixa passar números que são múltiplos de 3.'},
+{id:'t3_3',mundo:3,nome:'Vezes três',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:4,r0:8,xmin:0,xmax:8,ymin:0,ymax:5,titulo:'SAÍDA: o vértice D do retângulo ABCD',
-  variantes:[{pts:{A:[1,1],B:[6,1],C:[6,4]},seg:[['A','B'],['B','C']],alvo:[1,4]},
-   {pts:{A:[2,0],B:[2,3],C:[7,3]},seg:[['A','B'],['B','C']],alvo:[7,0]},
-   {pts:{A:[7,4],B:[3,4],C:[3,1]},seg:[['A','B'],['B','C']],alvo:[7,1]},
-   {pts:{A:[0,2],B:[5,2],C:[5,5]},seg:[['A','B'],['B','C']],alvo:[0,5]}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:['A saída fica no vértice D do retângulo ABCD. Eu não desenhei o D. De propósito.'],
- ajuda:`<p>Num retângulo com lados paralelos aos eixos, o vértice que falta <b>repete o x de um vizinho</b> e <b>o y do outro vizinho</b>.</p>
-  <div class="ex">A(1, 1), B(5, 1), C(5, 3). O D fica acima do A e na altura do C: <b>D = (1, 3)</b>.</div>`,
- solucao:{portal:1}},
-
-{id:'abi3',mundo:3,nome:'O quadrado',ano:'6º ano',
+ "Ae. a",
+ "  . .",
+ ". W.E",
+ ". . .",
+ ". .d.",
+ ".   .",
+ "...f."],
+ bips:{A:{d:'>',v:2}},k:{d:'x3',e:'x2',f:'+1'},saida:{a:'=16'},T:20,par:2,sol:[[12,0,1],[14,1,0]],
+ fala:'Multiplicar cresce rápido. Planeje quantas vezes passar em cada casa.'},
+{id:'t3_4',mundo:3,nome:'Dobro e mais um',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:4,r0:8,xmin:0,xmax:8,ymin:0,ymax:5,titulo:'SAÍDA: o vértice C do quadrado ABCD',
-  variantes:[{pts:{A:[2,1],B:[5,1]},seg:[['A','B']],alvo:[5,4]},
-   {pts:{A:[1,0],B:[4,0]},seg:[['A','B']],alvo:[4,3]},
-   {pts:{A:[3,1],B:[7,1]},seg:[['A','B']],alvo:[7,5]},
-   {pts:{A:[0,2],B:[2,2]},seg:[['A','B']],alvo:[2,4]}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:['Um quadrado ABCD. Só sobrou o lado de baixo, AB. O vértice C fica bem acima do B.'],
- ajuda:`<p>No <b>quadrado</b>, os quatro lados têm o mesmo tamanho. Se o lado AB mede 4, o lado BC também mede 4.</p>
-  <div class="ex">A(1, 1) e B(5, 1): AB mede 5 − 1 = 4. O C fica 4 casas acima do B: <b>C = (5, 5)</b>.</div>`,
- solucao:{portal:1}},
-
-{id:'abi4',mundo:3,nome:'No meio do caminho',ano:'6º ano',
+ "Ae...",
+ "  . .",
+ "afSd."],
+ bips:{A:{d:'>',v:1}},k:{d:'x2',e:'x3',f:'+1'},saida:{a:'=19'},T:30,par:2,sol:[[14,0,0],[22,0,2]],
+ fala:'A ordem das contas muda o resultado: ×2 e depois +1 não é o mesmo que +1 e depois ×2.'},
+{id:'t3_5',mundo:3,nome:'Metade',ano:'6º ano',
  mapa:[
- "###############",
- "#P#...........#",
- "#G#...........#",
- "#...vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.B.vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#.c...........#",
- "###############"],
- itens:{c:{peso:3}},
- plano:{c0:4,r0:8,xmin:0,xmax:8,ymin:0,ymax:5,titulo:'SAÍDA: o ponto M, no meio de A e B',
-  variantes:[{pts:{A:[1,1],B:[7,5]},seg:[['A','B']],alvo:[4,3]},
-   {pts:{A:[2,0],B:[6,4]},seg:[['A','B']],alvo:[4,2]},
-   {pts:{A:[1,4],B:[7,0]},seg:[['A','B']],alvo:[4,2]},
-   {pts:{A:[0,1],B:[8,5]},seg:[['A','B']],alvo:[4,3]}]},
- liga:{G:['B']},estrelas:{tipo:'portais'},
- fala:['O terminal está atrás de um portão. O portão gosta de peso no botão.','A saída é o ponto M, exatamente no meio do segmento AB.'],
- ajuda:`<p>O <b>ponto médio</b> fica na metade do caminho, tanto no x quanto no y.</p>
-  <div class="ex">A(2, 1) e B(8, 5). No x: de 2 até 8 são 6 casas; a metade é 3, então 2 + 3 = 5. No y: de 1 até 5 são 4; a metade é 2, então 1 + 2 = 3. <b>M = (5, 3)</b>.</div>
-  <p>Atalho: some e divida por 2. (2 + 8) ÷ 2 = 5 e (1 + 5) ÷ 2 = 3.</p>`,
- solucao:{mover:[['c',2,5]],portal:1}},
-
-{id:'abi5',mundo:3,nome:'Espelho no eixo y',ano:'7º ano',
+ "Af. a....",
+ "  .   . .",
+ ".eN..d. ."],
+ bips:{A:{d:'>',v:4}},k:{d:'x3',e:'/2',f:'x2'},saida:{a:'=6'},T:30,par:2,sol:[[4,0,2],[8,0,1]],
+ fala:'Dividir por 2 só funciona com número par.'},
+{id:'t3_6',mundo:3,nome:'Mais um, três vezes',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:8,r0:6,xmin:-4,xmax:4,ymin:0,ymax:4,titulo:"SAÍDA: P', o simétrico de P pelo eixo y",
-  variantes:[{pts:{P:[3,2]},eixo:'y',alvo:[-3,2]},{pts:{P:[2,4]},eixo:'y',alvo:[-2,4]},{pts:{P:[4,1]},eixo:'y',alvo:[-4,1]},{pts:{P:[-1,3]},eixo:'y',alvo:[1,3]}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:['Agora o plano tem números negativos à esquerda do zero.','A saída é o reflexo do ponto P no eixo y, como se o eixo fosse um espelho.'],
- ajuda:`<p>À esquerda do zero, o x é <b>negativo</b>: −1, −2, −3…</p>
-  <p>Refletir no <b>eixo y</b> é virar a figura para o outro lado do eixo, mantendo a altura. O <b>y não muda</b> e o <b>x troca de sinal</b>.</p>
-  <div class="ex">P(2, 3) refletido no eixo y vira <b>P'(−2, 3)</b>.</div>`,
- solucao:{portal:1}},
-
-{id:'abi6',mundo:3,nome:'Abaixo de zero',ano:'7º ano',
+ "... a",
+ "  . .",
+ "... .",
+ ".   .",
+ ".dE.N",
+ "  . f",
+ "Ae..."],
+ bips:{A:{d:'>',v:2}},k:{d:'+1',e:'+1',f:'+1'},saida:{a:'=7'},T:28,par:3,sol:[[6,1,3],[8,0,2],[18,1,0]],
+ fala:'Conte quantas vezes o Bip precisa passar pela mesma casa.'},
+{id:'t3_7',mundo:3,nome:'Maior que 10',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:8,r0:5,xmin:-4,xmax:4,ymin:-3,ymax:3,titulo:"SAÍDA: P', o simétrico de P pelo eixo x",
-  variantes:[{pts:{P:[2,3]},eixo:'x',alvo:[2,-3]},{pts:{P:[-3,1]},eixo:'x',alvo:[-3,-1]},{pts:{P:[4,2]},eixo:'x',alvo:[4,-2]},{pts:{P:[-1,-2]},eixo:'x',alvo:[-1,2]}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:['Quatro quadrantes. Abaixo do zero, o y também fica negativo.','Desta vez o espelho é o eixo x.'],
- ajuda:`<p>Abaixo do zero, o y é <b>negativo</b>.</p>
-  <p>Refletir no <b>eixo x</b> é virar de cima para baixo: o <b>x não muda</b> e o <b>y troca de sinal</b>.</p>
-  <div class="ex">P(3, 2) refletido no eixo x vira <b>P'(3, −2)</b>.</div>`,
- solucao:{portal:1}},
-
-{id:'abi7',mundo:3,nome:'Pela origem',ano:'7º ano',
+ "A ...",
+ ". . d",
+ "Nf. .",
+ ".   .",
+ "W.. .",
+ ". . e",
+ "a ..."],
+ bips:{A:{d:'v',v:6}},k:{d:'+1',e:'x3',f:'>10'},saida:{a:'=19'},T:33,par:3,sol:[[2,0,2],[4,1,1],[24,1,2]],
+ fala:'A porta “> 10” só abre para números maiores que 10.'},
+{id:'t3_8',mundo:3,nome:'Volta da multiplicação',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:8,r0:5,xmin:-4,xmax:4,ymin:-3,ymax:3,titulo:"SAÍDA: C', o simétrico de C pela origem",
-  variantes:[{pts:{A:[1,1],B:[3,1],C:[1,3]},poli:['A','B','C'],origem:1,alvo:[-1,-3]},
-   {pts:{A:[2,1],B:[4,2],C:[2,3]},poli:['A','B','C'],origem:1,alvo:[-2,-3]},
-   {pts:{A:[1,2],B:[3,3],C:[4,1]},poli:['A','B','C'],origem:1,alvo:[-4,-1]},
-   {pts:{A:[-1,1],B:[-3,1],C:[-2,3]},poli:['A','B','C'],origem:1,alvo:[2,-3]}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:['O triângulo ABC vai dar meia-volta em torno da origem, o ponto (0, 0).','A saída é onde o vértice C vai parar.'],
- ajuda:`<p>A <b>simetria pela origem</b> é como girar a figura meia-volta em torno do ponto (0, 0).</p>
-  <p>Os <b>dois números trocam de sinal</b>.</p>
-  <div class="ex">C(2, 3) vira <b>C'(−2, −3)</b>. E (−4, 1) vira (4, −1).</div>`,
- solucao:{portal:1}},
-
-{id:'abi8',mundo:3,nome:'Translação',ano:'7º ano',
+ "A..eE....",
+ "    .   .",
+ "ad..N...."],
+ bips:{A:{d:'>',v:4}},k:{d:'-1',e:'+1'},saida:{a:'=5'},T:30,par:3,sol:[[4,0,3],[12,0,2],[14,1,2]],
+ fala:'Volte no tempo: cada ×3 vira ÷3. Descubra por onde o Bip precisa passar.'},
+{id:'t3_9',mundo:3,nome:'Porta ímpar',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:4,r0:8,xmin:0,xmax:8,ymin:0,ymax:5,titulo:"SAÍDA: C', no triângulo A'B'C'",
-  variantes:[{pts:{A:[1,1],B:[3,1],C:[1,3],"A'":[5,2]},poli:['A','B','C'],seta:[['A',"A'"]],alvo:[5,4]},
-   {pts:{A:[0,2],B:[2,2],C:[2,4],"A'":[5,0]},poli:['A','B','C'],seta:[['A',"A'"]],alvo:[7,2]},
-   {pts:{A:[1,0],B:[3,2],C:[1,2],"A'":[4,3]},poli:['A','B','C'],seta:[['A',"A'"]],alvo:[4,5]},
-   {pts:{A:[0,0],B:[2,1],C:[1,3],"A'":[6,1]},poli:['A','B','C'],seta:[['A',"A'"]],alvo:[7,4]}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:["O triângulo ABC escorregou pelo plano até virar A'B'C'. Só sobrou a seta que mostra para onde o A foi.",'Na translação, todos os pontos andam igual.'],
- ajuda:`<p>Na <b>translação</b>, a figura desliza sem girar: <b>todos os pontos andam o mesmo tanto</b>.</p>
-  <div class="ex">Se A(1, 1) foi para A'(4, 3), o A andou +3 no x e +2 no y. Então C(2, 2) vai para (2 + 3, 2 + 2) = <b>C'(5, 4)</b>.</div>`,
- solucao:{portal:1}},
-
-{id:'abi9',mundo:3,nome:'Ampliação',ano:'7º ano',
+ "a .......",
+ ". .     .",
+ ". .eW...S",
+ "g   f d .",
+ "....S.. A"],
+ bips:{A:{d:'^',v:4}},k:{d:'+3',e:'+1',f:'+3',g:'impar'},saida:{a:'=13'},T:25,par:4,sol:[[2,1,3],[6,0,2],[8,2,0],[12,2,2]],
+ fala:'A porta ímpar só deixa passar números ímpares.'},
+{id:'t3_10',mundo:3,nome:'Prova: a fábrica',ano:'6º ano',
  mapa:[
- "###############",
- "#.............#",
- "#.............#",
- "#...vvvvvvvvv.#",
- "#.P.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.o.vvvvvvvvv.#",
- "#...vvvvvvvvv.#",
- "#.S.vvvvvvvvv.#",
- "#.............#",
- "###############"],
- plano:{c0:4,r0:8,xmin:0,xmax:8,ymin:0,ymax:5,titulo:'SAÍDA: o vértice do triângulo ampliado',
-  variantes:[{pts:{A:[1,1],B:[3,1],C:[1,2]},poli:['A','B','C'],titulo:"SAÍDA: B', com as coordenadas de B × 2",alvo:[6,2]},
-   {pts:{A:[1,1],B:[2,2],C:[4,1]},poli:['A','B','C'],titulo:"SAÍDA: C', com as coordenadas de C × 2",alvo:[8,2]},
-   {pts:{A:[2,1],B:[1,2],C:[3,2]},poli:['A','B','C'],titulo:"SAÍDA: C', com as coordenadas de C × 2",alvo:[6,4]},
-   {pts:{A:[1,1],B:[4,1],C:[2,2]},poli:['A','B','C'],titulo:"SAÍDA: C', com as coordenadas de C × 2",alvo:[4,4]}]},
- liga:{},estrelas:{tipo:'portais'},
- fala:['Vamos ampliar o triângulo. Para isso, multiplique as coordenadas por 2.','O título no plano diz qual vértice é a saída.'],
- ajuda:`<p>Multiplicar <b>as duas coordenadas por 2</b> amplia a figura: ela fica com o dobro do tamanho e a mesma forma.</p>
-  <div class="ex">B(3, 1) × 2 = <b>B'(6, 2)</b>. Cada vértice se afasta do zero o dobro.</div>`,
- solucao:{portal:1}},
-
-{id:'abi10',mundo:3,nome:'O grande abismo',ano:'7º ano',
+ "A ..Eg.",
+ ". . f .",
+ ". . W..",
+ ". d e",
+ "....W.a"],
+ bips:{A:{d:'v',v:5}},k:{d:'x3',e:'+3',f:'+1',g:'par'},saida:{a:'=12'},T:28,par:5,sol:[[8,2,0],[10,1,1],[16,0,2],[18,1,2],[20,2,1]],
+ fala:'A prova do mundo: multiplicação, divisão e portas.'},
+/* ============================ MUNDO 4 ============================ */
+{id:'t4_1',mundo:4,nome:'Dois Bips',ano:'7º ano',
  mapa:[
- "####r#############",
- "#P#..............#",
- "#G.....vvvvvvvvv.#",
- "#......vvvvvvvvv.#",
- "#.o....vvvvvvvvv.#",
- "#......vvvvvvvvv.#",
- "e...1..vvvvvvvvv.#",
- "#......vvvvvvvvv.#",
- "#.S....vvvvvvvvv.#",
- "#..m.............#",
- "##################"],
- itens:{m:{tipo:'espelho',yaw:0}},bases:{'1':{letra:'A'}},
- laser:{emissores:[{c:0,r:6,dir:0}],receptores:[{c:4,r:0}]},
- plano:{c0:11,r0:5,xmin:-4,xmax:4,ymin:-3,ymax:3,titulo:'SAÍDA: o ponto final do caminho de P',
-  variantes:[{pts:{P:[2,3]},titulo:'SAÍDA: P vai pelo espelho do eixo y e depois desce 4',alvo:[-2,-1]},
-   {pts:{P:[3,1]},titulo:'SAÍDA: P vai pelo espelho do eixo x e depois anda 2 para a esquerda',alvo:[1,-1]},
-   {pts:{P:[-3,2]},titulo:'SAÍDA: P dá meia-volta pela origem e depois sobe 1',alvo:[3,-1]},
-   {pts:{P:[1,-2]},titulo:'SAÍDA: P vai pelo espelho do eixo y e depois sobe 4',alvo:[-1,2]}]},
- liga:{G:['rec']},estrelas:{tipo:'portais'},
- fala:['Teste final do Abismo. O terminal está trancado, e quem tem a chave é um laser.','Depois, o ponto P faz duas viagens seguidas. Siga o caminho dele, uma etapa de cada vez.'],
- ajuda:`<p>Primeiro, abra o portão: leve o raio até o receptor com o espelho.</p>
-  <p>Depois, siga o ponto P em <b>duas etapas</b>, escrevendo a coordenada depois de cada uma.</p>
-  <div class="ex">P(1, 2) pelo espelho do eixo y: (−1, 2). Depois desce 3: (−1, 2 − 3) = <b>(−1, −1)</b>.</div>`,
- solucao:{mover:[['m',4,6]],yaw:{m:45},portal:1}},
+ "A.E...a",
+ "  .    ",
+ "B.N...b"],
+ bips:{A:{d:'>'},B:{d:'>'}},T:10,par:1,sol:[[2,1,1]],
+ fala:'Dois Bips! Cada um precisa chegar na saída da sua cor. Na saída da outra cor ele só passa por cima.'},
+{id:'t4_2',mundo:4,nome:'Cada um na sua',ano:'7º ano',
+ mapa:[
+ "A.. B",
+ "  . .",
+ "b ..S",
+ ".   .",
+ ". ...",
+ ". .",
+ "..W.a"],
+ bips:{A:{d:'>'},B:{d:'v'}},T:18,par:1,sol:[[12,1,1]],
+ fala:'Cada Bip tem sua saída. Uma seta pode ajudar um e atrapalhar o outro.'},
+{id:'t4_3',mundo:4,nome:'Trombada',ano:'7º ano',
+ mapa:[
+ "b B..",
+ ".   .",
+ "....N",
+ "  . .",
+ "a ...",
+ ". .",
+ "..N.A"],
+ bips:{A:{d:'<'},B:{d:'>'}},T:17,par:2,sol:[[4,0,3],[9,1,2]],
+ fala:'Quando dois Bips se encontram, os dois voltam. Use a trombada a seu favor.'},
+{id:'t4_4',mundo:4,nome:'Setas compartilhadas',ano:'7º ano',
+ mapa:[
+ "A.. a",
+ "  . .",
+ "B ..W",
+ ".   .",
+ ". ...",
+ ". .",
+ "..W.b"],
+ bips:{A:{d:'>'},B:{d:'v'}},T:11,par:2,sol:[[6,0,0],[6,1,1]],
+ fala:'Os dois Bips passam pelas mesmas setas, em turnos diferentes.'},
+{id:'t4_5',mundo:4,nome:'Troca de lugar',ano:'7º ano',
+ mapa:[
+ "A.. a..",
+ "  .   .",
+ "B S.S.N",
+ ". . . .",
+ "..S.. b"],
+ bips:{A:{d:'>'},B:{d:'v'}},T:25,par:3,sol:[[6,3,1],[10,1,0],[18,2,1]],
+ fala:'Os Bips precisam trocar de lado sem ficar presos.'},
+{id:'t4_6',mundo:4,nome:'Esperar a vez',ano:'7º ano',
+ mapa:[
+ "b B.S....",
+ ".   .   .",
+ "... . ...",
+ "  . . .",
+ "a.W.. ..A"],
+ bips:{A:{d:'<'},B:{d:'>'}},T:25,par:2,sol:[[12,1,0],[18,1,2]],
+ fala:'Gire a seta depois que o primeiro Bip passar.'},
+{id:'t4_7',mundo:4,nome:'Na hora certa',ano:'7º ano',
+ mapa:[
+ "A B..",
+ ".   .",
+ "..S.E",
+ "  . .",
+ "b W..",
+ ". .",
+ "..N.a"],
+ bips:{A:{d:'v'},B:{d:'>'}},T:18,par:3,sol:[[8,2,2],[10,3,2],[12,3,1]],
+ fala:'A mesma seta serve aos dois, em direções diferentes. O tempo decide.'},
+{id:'t4_8',mundo:4,nome:'Corrida',ano:'7º ano',
+ mapa:[
+ "b.. B..",
+ "  .   .",
+ "A . ..E",
+ ". . . .",
+ "..S.. a"],
+ bips:{A:{d:'v'},B:{d:'>'}},T:25,par:4,sol:[[4,0,3],[10,1,0],[12,1,1],[18,0,1]],
+ fala:'Os dois saem juntos. Planeje quem passa primeiro em cada cruzamento.'},
+{id:'t4_9',mundo:4,nome:'Ponte dupla',ano:'7º ano',
+ mapa:[
+ "A a.N.B",
+ ".   .",
+ "... ...",
+ "  .   .",
+ "b ....W",
+ ".     .",
+ "......."],
+ bips:{A:{d:'v'},B:{d:'<'}},T:23,par:4,sol:[[2,0,2],[8,1,1],[10,1,0],[16,0,3]],
+ fala:'Muitas setas, dois Bips. Resolva um de cada vez e volte no tempo.'},
+{id:'t4_10',mundo:4,nome:'Prova: a ponte',ano:'7º ano',
+ mapa:[
+ "b.. B.N.a",
+ "  .   .",
+ "A E.. ...",
+ ". . .   .",
+ "..E.N...."],
+ bips:{A:{d:'v'},B:{d:'>'}},T:33,par:5,sol:[[2,0,2],[10,1,2],[14,3,1],[16,1,0],[24,0,0]],
+ fala:'A prova do mundo: dois Bips, várias setas e o tempo certo.'},
 ];
 </script>
 <script>window.BIP_CFG={"url": "https://plxnximnaphzcfoazbpk.supabase.co", "key": "sb_publishable_wUTEKu_akkP0lR2uDm44vQ_i2rrtHPn"};</script>
@@ -1464,712 +1285,341 @@ const erroBip=e=>(e&&ERROS_BIP[e.code])||(e&&e.msg)||"Algo deu errado. Tente de 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const V3=THREE.Vector3,D2R=Math.PI/180;
 const TOQUE=matchMedia('(pointer:coarse)').matches||(('ontouchstart' in window)&&navigator.maxTouchPoints>0);
-if(TOQUE)document.body.classList.add('toque');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const ss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let PID=(location.hash.match(/^#p-([\w-]+)/)||[])[1]||null;if(!PID)try{PID=localStorage.getItem("bipsite-cur")}catch(e){}
-const LIBERA_TUDO=false;
+const LIBERA_TUDO=/[?&]todas\b/.test(location.search);
 const INFRAME=window.parent!==window;
 function voltar(e){if(INFRAME){e&&e.preventDefault();window.parent.postMessage({bip:"menu"},"*")}}
-/* o progresso fica na chave do Runner (sobe para a nuvem junto com ela): pz = {fase:{s:estrelas,m:melhor medida,d:data}} */
+/* o progresso fica na chave do Runner (sobe para a nuvem junto com ela): pz = {fase:{s:estrelas,m:menos giros,d:data}} */
 const RKEY=PID?BIPV.runKey(PID):'bipuzzle:local';
 const lePz=()=>{const r=ls(RKEY)||{};return (r.pz&&typeof r.pz==='object')?r.pz:{}};
 const SAVE={f:lePz()};
 function salvaFase(id,reg){const r=ls(RKEY)||(PID?{v:1,best:{}}:{});r.pz=(r.pz&&typeof r.pz==='object')?r.pz:{};r.pz[id]=reg;ss(RKEY,r);SAVE.f=r.pz;}
+const MUNDOS=TEMPO_MUNDOS,FASES=TEMPO_FASES;
+const SETA_TXT=['↑','→','↓','←'];
+const COR_BIP=[0xf2c230,0x4a90e2,0xee6fae],CSS_BIP=['#f2c230','#4a90e2','#ee6fae'],NOME_BIP=['amarelo','azul','rosa'],PINT=['p-amarelo','p-azul','p-rosa'];
 
-/* ---------- render e qualidade ---------- */
+/* ---------- render ---------- */
 const cv=$('cv');
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:!TOQUE,powerPreference:'high-performance',stencil:false});}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:auto 16px 16px;z-index:50" class="glass" >Este aparelho não conseguiu abrir o 3D.</p>');}
-const MODOS={auto:{min:.6,max:TOQUE?1.5:1.75},leve:{min:.5,max:.85},bonito:{min:1,max:2}};
-let modo=MODOS[ls('bipuzzle-modo')]?ls('bipuzzle-modo'):'auto';
-let PR=Math.min(devicePixelRatio||1,MODOS[modo].max);
-const cena=new THREE.Scene();cena.background=new THREE.Color(0x0b1030);
-const cam=new THREE.PerspectiveCamera(38,1,.1,200);
-cena.add(new THREE.HemisphereLight(0xdfe8ff,0x2a2f55,.85));
-const sol=new THREE.DirectionalLight(0xfff1d6,.75);sol.position.set(-6,14,9);cena.add(sol);
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',stencil:false});}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:auto 16px 16px;z-index:50;padding:12px" class="glass">Este aparelho não conseguiu abrir o 3D.</p>');}
+let PR=Math.min(devicePixelRatio||1,TOQUE?1.6:2);
+const cena=new THREE.Scene();cena.background=new THREE.Color(0x0b1030);cena.fog=new THREE.Fog(0x0b1030,26,60);
+const cam=new THREE.PerspectiveCamera(36,1,.1,200);
+cena.add(new THREE.HemisphereLight(0xe8eeff,0x2a2f55,.9));
+const sol=new THREE.DirectionalLight(0xfff1d6,.7);sol.position.set(-5,12,7);cena.add(sol);
+const W=new THREE.Group();cena.add(W);
+/* estrelinhas de fundo */
+{const g=new THREE.BufferGeometry(),p=[];for(let i=0;i<500;i++){const a=Math.random()*Math.PI*2,r=18+Math.random()*30;p.push(Math.cos(a)*r,-6-Math.random()*16,Math.sin(a)*r);}
+ g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));cena.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x9fb4ff,size:.12,transparent:true,opacity:.7})));}
 
-/* ---------- texturas ---------- */
-function tela(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());return t;}
+function tela(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
 const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+const GQ=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const TX={};
-const tileTex=cor=>tela(64,64,(g,w,h)=>{g.fillStyle=cor;g.fillRect(0,0,w,h);g.strokeStyle='rgba(94,240,224,.16)';g.lineWidth=2;g.strokeRect(3,3,58,58);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(3,3,58,2);});
-TX.pisoA=tileTex('#2c376a');TX.pisoB=tileTex('#27315c');
-TX.tampa=tela(64,64,(g,w,h)=>{g.fillStyle='#2a3566';g.fillRect(0,0,w,h);g.strokeStyle='rgba(94,240,224,.55)';g.lineWidth=3;rr(g,10,10,44,44,8);g.stroke();});
-TX.glow=tela(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);});
-TX.sombra=tela(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,.6)');r.addColorStop(.6,'rgba(0,0,0,.25)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);});
-TX.ao=tela(4,64,g=>{const r=g.createLinearGradient(0,0,0,64);r.addColorStop(0,'rgba(0,0,0,.45)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,4,64);});
-TX.coluna=tela(4,64,g=>{const r=g.createLinearGradient(0,0,0,64);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(1,'rgba(255,255,255,.8)');g.fillStyle=r;g.fillRect(0,0,4,64);});
-const ADD=THREE.AdditiveBlending;
-const M={
- pisoA:new THREE.MeshLambertMaterial({map:TX.pisoA}),pisoB:new THREE.MeshLambertMaterial({map:TX.pisoB}),
- pilar:new THREE.MeshLambertMaterial({color:0xffffff}),
- tampa:new THREE.MeshLambertMaterial({map:TX.tampa,emissive:0x2fb8c8,emissiveIntensity:.15}),
- metal:new THREE.MeshPhongMaterial({color:0x4a5680,shininess:60,specular:0x556699}),
- claro:new THREE.MeshPhongMaterial({color:0xdfe6ff,shininess:40,specular:0x334466}),
- escuro:new THREE.MeshLambertMaterial({color:0x1d2550}),
- ciano:new THREE.MeshBasicMaterial({color:0x5ef0e0}),
- ambar:new THREE.MeshBasicMaterial({color:0xffb03a}),
- vidro:new THREE.MeshPhongMaterial({color:0x9ffcf2,transparent:true,opacity:.2,shininess:100,specular:0xffffff,depthWrite:false}),
- sombra:new THREE.MeshBasicMaterial({map:TX.sombra,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),
- ao:new THREE.MeshBasicMaterial({map:TX.ao,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
-};
-const GLOWM={};
-function glowMat(cor,op=1){const k=cor+'_'+op;if(!GLOWM[k])GLOWM[k]=new THREE.SpriteMaterial({map:TX.glow,color:cor,blending:ADD,depthWrite:false,transparent:true,opacity:op});return GLOWM[k];}
-function brilho(x,y,z,s,cor,op=1,pai){const sp=new THREE.Sprite(glowMat(cor,op));sp.position.set(x,y,z);sp.scale.set(s,s,1);(pai||W).add(sp);return sp;}
-const COR={c:0x5ef0e0,m:0xff4fd8};
+function texSeta(fixa){const k='seta'+fixa;if(TX[k])return TX[k];return TX[k]=tela(128,128,(g,w,h)=>{
+ g.fillStyle=fixa?'#59607a':'#ffd24a';rr(g,8,8,112,112,26);g.fill();g.lineWidth=6;g.strokeStyle=fixa?'#3a3f55':'#fff6c8';rr(g,8,8,112,112,26);g.stroke();
+ g.fillStyle=fixa?'#cfd4e6':'#3a2600';g.beginPath();g.moveTo(64,20);g.lineTo(100,62);g.lineTo(76,62);g.lineTo(76,106);g.lineTo(52,106);g.lineTo(52,62);g.lineTo(28,62);g.closePath();g.fill();});}
+function texTexto(txt,fundo,cor,borda){const k='t|'+txt+fundo+cor;if(TX[k])return TX[k];return TX[k]=tela(256,256,(g,w,h)=>{
+ g.fillStyle=fundo;rr(g,10,10,236,236,44);g.fill();if(borda){g.lineWidth=10;g.strokeStyle=borda;rr(g,10,10,236,236,44);g.stroke();}
+ g.fillStyle=cor;g.textAlign='center';g.textBaseline='middle';const fs=txt.length<=3?120:txt.length<=5?84:62;g.font=`800 ${fs}px "Baloo 2",system-ui,sans-serif`;g.fillText(txt,128,140);});}
+function texPlaca(txt,cor){const k='p|'+txt+cor;if(TX[k])return TX[k];return TX[k]=tela(256,96,(g,w,h)=>{g.fillStyle='rgba(10,14,36,.92)';rr(g,4,4,248,88,28);g.fill();g.lineWidth=6;g.strokeStyle=cor;rr(g,4,4,248,88,28);g.stroke();
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`800 ${txt.length>6?44:56}px "Baloo 2",system-ui,sans-serif`;g.fillText(txt,128,52);});}
+const texGlow=tela(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);});
+const OPCOR={'+':['#1f8f55','#eafff2'],'-':['#b8323b','#fff0f0'],'x':['#c76a12','#fff4e6'],'/':['#2c62b8','#eaf2ff']};
 
-/* rótulos dos itens */
-const TEXP={};
-function texItem(tipo,txt){const k=tipo+'|'+txt;if(TEXP[k])return TEXP[k];
- return TEXP[k]=tela(128,128,(g,w,h)=>{
-  const P={peso:['#eef2ff','#1d2550','#f2c230','kg'],fixo:['#1b2250','#f2c230','#f2c230','kg · lacrado'],x:['#ff4fd8','#2a0830','#fff','kg?'],xfixo:['#b8389e','#fff','#ffd0f4','lacrada'],balao:['#d9fbff','#0d4a5a','#ff4fd8','kg']}[tipo];
-  g.fillStyle='#2a3566';g.fillRect(0,0,w,h);g.fillStyle=P[0];rr(g,8,8,112,112,14);g.fill();g.fillStyle=P[2];g.fillRect(8,8,112,9);
-  g.fillStyle=P[1];g.textAlign='center';g.textBaseline='middle';g.font='800 '+(String(txt).length>2?50:62)+'px "Baloo 2",sans-serif';g.fillText(txt,64,64);
-  g.font='700 17px "Atkinson Hyperlegible",sans-serif';g.fillStyle=P[1];g.globalAlpha=.7;g.fillText(P[3],64,103);});}
-function texAng(txt,trav){return tela(txt.length>8?380:160,64,(g,w,h)=>{g.fillStyle=trav?'rgba(80,40,0,.88)':'rgba(10,14,36,.85)';rr(g,4,8,w-8,h-16,16);g.fill();g.strokeStyle=trav?'#ffb03a':'#5ef0e0';g.lineWidth=3;g.stroke();g.fillStyle=trav?'#ffd24a':'#5ef0e0';g.font='800 34px "Baloo 2",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+2);});}
+/* ---------- estado ---------- */
+let F=null,faseI=0,P=null,EV=[],SIM=null,tf=0,tocando=false,estado='mapa',dicas=0,mostraN=false,acabou=false,somOn=ls('bipuzzle-som')!==false;
+let TILES=[],SETAS=[],BIPS=[],TRILHAS=[],CEL=[];
+const wx=c=>c-(P.W-1)/2,wz=r=>r-(P.H-1)/2;
 
-/* ---------- mundo ---------- */
-let W=null,F=null,MAP=[],NW=0,NH=0,faseI=0,REGRAS=[],SIG={},LIGA={};
-const ITENS=[],SOLIDOS=[],TEMP=[];
-function temp(o){TEMP.push(o);return o;}
-const wx=c=>c-NW/2+.5,wz=r=>r-NH/2+.5;
-const tile=(c,r)=>(r<0||c<0||r>=NH||c>=NW)?'#':MAP[r][c];
-const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const ehBase=t=>t>='1'&&t<='9';
-function itemEm(c,r){for(const it of ITENS)if(!it.carregado&&it.c===c&&it.r===r)return it;return null;}
-const GQ=new THREE.PlaneGeometry(1,1);GQ.rotateX(-Math.PI/2);GQ.userData.comp=true;
-function decal(x,z,s,mat,y=.012,rot=0,pai){const m=new THREE.Mesh(GQ,mat);m.position.set(x,y,z);m.scale.set(s,1,s);m.rotation.y=rot;(pai||W).add(m);return m;}
-function limpa(){
- if(W){cena.remove(W);W.traverse(o=>{if(o.geometry&&!o.geometry.userData.comp)o.geometry.dispose();});}
- for(const t of TEMP)t.dispose();TEMP.length=0;ITENS.length=0;SOLIDOS.length=0;REGRAS=[];SIG={};
- W=new THREE.Group();cena.add(W);
-}
-const ANDA_NAO='#=TUPZerLRJKv';
-const LASER_SOLIDO='#TUPZer';
-function livre(c,r){const t=tile(c,r);if(ANDA_NAO.includes(t))return false;
- if(t==='G'&&!estado_.gate)return false;if(t==='E'&&!porta.aberta)return false;if(t==='_'&&!estado_.ponte)return false;
- if(itemEm(c,r))return false;return true;}
-function podeSoltar(c,r){const t=tile(c,r);if(itemEm(c,r))return false;if(c===B.c&&r===B.r)return false;return '.SBQLRJK'.includes(t)||ehBase(t);}
-const estado_={gate:false,ponte:false};
+function limpa(){while(W.children.length){const o=W.children.pop();o.traverse&&o.traverse(x=>{if(x.geometry&&x.geometry!==GQ&&!x.geometry.__comp)x.geometry.dispose();});}
+ TILES=[];SETAS=[];BIPS=[];TRILHAS=[];$('nums').innerHTML='';}
 
+/* ---------- tabuleiro ---------- */
+const GTOP=new THREE.BoxGeometry(.96,.5,.96);GTOP.__comp=1;
+const GPED=new THREE.BoxGeometry(.86,.7,.86);GPED.__comp=1;
 function constroi(){
- const pa=[],pb=[];for(let r=0;r<NH;r++)for(let c=0;c<NW;c++){const t=MAP[r][c];if(!'#v_er'.includes(t))((c+r)%2?pa:pb).push([c,r]);}
- const m4=new THREE.Matrix4();
- for(const [lista,mat] of [[pa,M.pisoA],[pb,M.pisoB]]){if(!lista.length)continue;const im=new THREE.InstancedMesh(GQ,mat,lista.length);lista.forEach(([c,r],i)=>{m4.makeTranslation(wx(c),0,wz(r));im.setMatrixAt(i,m4);});W.add(im);}
- const ps=[];for(let r=0;r<NH;r++)for(let c=0;c<NW;c++)if(MAP[r][c]==='#')ps.push([c,r]);
- const gP=new THREE.BoxGeometry(.98,.9,.98);gP.translate(0,.45,0);const gT=new THREE.BoxGeometry(.98,.05,.98);gT.translate(0,.925,0);
- const ip=new THREE.InstancedMesh(gP,M.pilar,ps.length),it=new THREE.InstancedMesh(gT,M.tampa,ps.length),col=new THREE.Color();
- ps.forEach(([c,r],i)=>{m4.makeTranslation(wx(c),0,wz(r));ip.setMatrixAt(i,m4);it.setMatrixAt(i,m4);const borda=r==0||c==0||r==NH-1||c==NW-1;ip.setColorAt(i,col.setHex(borda?0x5a6690:0xb4c0e0));});
- W.add(ip,it);
- // sombra de contato
- for(let r=0;r<NH;r++)for(let c=0;c<NW;c++){if('#v_er'.includes(MAP[r][c]))continue;
-  DIRS.forEach(([dc,dr],k)=>{const n=tile(c+dc,r+dr);if('#=TUPZer'.includes(n)){const g=new THREE.Mesh(GQ,M.ao);g.position.set(wx(c)+dc*.32,.006,wz(r)+dr*.32);g.scale.set(1,1,.36);g.rotation.y=-k*Math.PI/2;W.add(g);}});}
- // sólidos para o laser
- for(let r=0;r<NH;r++)for(let c=0;c<NW;c++){const t=MAP[r][c];if(LASER_SOLIDO.includes(t)&&t!=='r'&&t!=='e')SOLIDOS.push({min:{x:wx(c)-.5,z:wz(r)-.5},max:{x:wx(c)+.5,z:wz(r)+.5},t,c,r});
-  if(t==='e'||t==='r')SOLIDOS.push({min:{x:wx(c)-.5,z:wz(r)-.5},max:{x:wx(c)+.5,z:wz(r)+.5},t:'#',c,r});
-  if(t==='='){const vert=(tile(c,r-1)==='='||tile(c,r+1)==='=')&&!(tile(c-1,r)==='='||tile(c+1,r)==='=');
-   const b=new THREE.Mesh(new THREE.BoxGeometry(1,.9,.1),M.vidro);b.position.set(wx(c),.45,wz(r));if(vert)b.rotation.y=Math.PI/2;
-   W.add(b);const fr=new THREE.Mesh(new THREE.BoxGeometry(1,.05,.14),M.metal);fr.position.set(wx(c),.92,wz(r));fr.rotation.y=b.rotation.y;W.add(fr);}}
- // abismo (vazio e ponte)
- const pos=[],cor=[],idx=[];const FUN=3,cT=[.10,.14,.31],cF=[.02,.03,.08];
- const quad=(a,b,c,d,ca,cb)=>{const i=pos.length/3;pos.push(...a,...b,...c,...d);cor.push(...ca,...ca,...cb,...cb);idx.push(i,i+1,i+2,i,i+2,i+3);};
- for(let r=0;r<NH;r++)for(let c=0;c<NW;c++){const t=MAP[r][c];if(t!=='v'&&t!=='_')continue;const x0=wx(c)-.5,x1=wx(c)+.5,z0=wz(r)-.5,z1=wz(r)+.5;
-  quad([x0,-FUN,z0],[x1,-FUN,z0],[x1,-FUN,z1],[x0,-FUN,z1],cF,cF);
-  const viz=(dc,dr)=>{const n=tile(c+dc,r+dr);return n==='v'||n==='_';};
-  if(!viz(0,-1))quad([x0,0,z0],[x1,0,z0],[x1,-FUN,z0],[x0,-FUN,z0],cT,cF);
-  if(!viz(0,1))quad([x1,0,z1],[x0,0,z1],[x0,-FUN,z1],[x1,-FUN,z1],cT,cF);
-  if(!viz(-1,0))quad([x0,0,z1],[x0,0,z0],[x0,-FUN,z0],[x0,-FUN,z1],cT,cF);
-  if(!viz(1,0))quad([x1,0,z0],[x1,0,z1],[x1,-FUN,z1],[x1,-FUN,z0],cT,cF);}
- if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));g.setIndex(idx);
-  W.add(new THREE.Mesh(g,temp(new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}))));}
-}
-
-/* ---------- porta de saída ---------- */
-const porta={aberta:false};
-function fazPorta(){
- porta.tick=null;porta.aberta=false;porta.c=-99;porta.r=-99;porta.a=0;
- let pc=-1,pr=-1;for(let r=0;r<NH;r++)for(let c=0;c<NW;c++)if(MAP[r][c]==='E'){pc=c;pr=r;}
- if(pc<0)return;const g=new THREE.Group();g.position.set(wx(pc),0,wz(pr));W.add(g);
- g.rotation.y=(tile(pc-1,pr)==='#'||tile(pc+1,pr)==='#')?0:Math.PI/2;
- for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.16,1.25,1),M.metal);p.position.set(s*.5,.62,0);g.add(p);}
- const top=new THREE.Mesh(new THREE.BoxGeometry(1.16,.16,1),M.metal);top.position.y=1.25;g.add(top);
- const fol=[-1,1].map(s=>{const f=new THREE.Mesh(new THREE.BoxGeometry(.44,1.1,.14),M.claro);f.position.set(s*.22,.55,0);g.add(f);return f;});
- const lm=temp(new THREE.MeshBasicMaterial({color:0xee5f2b}));const lamp=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,.06),lm);lamp.position.set(0,1.36,.52);g.add(lamp);
- const colM=temp(new THREE.MeshBasicMaterial({map:TX.coluna,color:0x5ef0e0,transparent:true,opacity:0,blending:ADD,depthWrite:false,side:THREE.DoubleSide}));
- const col=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.4,24,1,true),colM);col.position.y=.7;g.add(col);
- Object.assign(porta,{c:pc,r:pr,aberta:false,a:0});
- porta.tick=dt=>{porta.a+=((porta.aberta?1:0)-porta.a)*Math.min(1,dt*5);fol[0].position.x=-.22-porta.a*.42;fol[1].position.x=.22+porta.a*.42;lm.color.setHex(porta.aberta?0x2fd47a:0xee5f2b);colM.opacity=porta.a*(.35+.1*Math.sin(perf*3));};
-}
-function abrePorta(){if(porta.aberta)return;porta.aberta=true;som('porta');trilhas.forEach(t=>t.liga(true));}
-
-/* trilha de luz até a porta */
-const trilhas=[];
-function trilha(c0,r0,c1,r1,cor=0xffb03a){
- const key=(c,r)=>r*NW+c,prev=new Map([[key(c0,r0),null]]),q=[[c0,r0]];
- while(q.length){const [c,r]=q.shift();if(c===c1&&r===r1)break;for(const [dc,dr] of DIRS){const n=[c+dc,r+dr],k=key(...n),t=tile(...n);if(prev.has(k))continue;if(!(n[0]===c1&&n[1]===r1)&&'#vTUPZLRJKer=_'.includes(t))continue;prev.set(k,[c,r]);q.push(n);}}
- if(!prev.has(key(c1,r1)))return {liga(){}};
- const pts=[];let cur=[c1,r1];while(cur){pts.push(cur);cur=prev.get(key(...cur));}pts.reverse();
- const pos=[];for(let i=0;i<pts.length-1;i++)for(let k=0;k<3;k++){const t=k/3;pos.push([wx(pts[i][0])+(pts[i+1][0]-pts[i][0])*t,wz(pts[i][1])+(pts[i+1][1]-pts[i][1])*t]);}
- const mat=temp(new THREE.MeshBasicMaterial({color:0x3a4680}));const g=new THREE.CircleGeometry(.055,10);g.rotateX(-Math.PI/2);
- const im=new THREE.InstancedMesh(g,mat,pos.length),m4=new THREE.Matrix4();pos.forEach((p,i)=>{m4.makeTranslation(p[0],.016,p[1]);im.setMatrixAt(i,m4);});W.add(im);
- const o={liga(on){mat.color.setHex(on?cor:0x3a4680);}};return o;
-}
-
-/* ---------- itens ---------- */
-const GCUBO=new THREE.BoxGeometry(.7,.7,.7);GCUBO.userData.comp=true;
-function criaItem(k,def,c,r){
- const tipo=def.tipo||'peso';
- const it={k,tipo,peso:def.peso||0,nome:def.nome||'',c,r,yaw:(def.yaw||0)*D2R,yv:(def.yaw||0)*D2R,carregado:false,travado:!!def.travado,preso:!!(def.preso||def.fixo||tipo==='fixo'),anim:null};
- const g=new THREE.Group();W.add(g);it.g=g;
- if(tipo==='peso'||tipo==='fixo'||tipo==='x'||tipo==='balao'){
-  const s=tipo==='fixo'?.86:.7;it.h=s;
-  const txt=tipo==='x'?it.nome:(it.peso<0?'−'+(-it.peso):String(it.peso));
-  const tt=tipo==='x'?(it.preso?'xfixo':'x'):tipo;
-  const mat=temp(new THREE.MeshLambertMaterial({map:texItem(tt,txt)}));
-  const m=new THREE.Mesh(s===.7?GCUBO:new THREE.BoxGeometry(s,s,s),mat);m.position.y=s/2;g.add(m);
-  for(const sx of [-1,1])for(const sz of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.06,s+.01,.06),tipo==='fixo'?M.ambar:M.metal);p.position.set(sx*(s/2-.02),s/2,sz*(s/2-.02));g.add(p);}
-  if(tipo==='balao'){const b=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),temp(new THREE.MeshPhongMaterial({color:0xff4fd8,shininess:90,specular:0xffffff,emissive:0x40102e})));b.scale.y=1.15;b.position.y=1.35;g.add(b);it.balao=b;
-   const fio=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.62,4),M.claro);fio.position.y=1.0;g.add(fio);}
- }else{// espelho ou divisor
-  it.h=.62;
-  const base=new THREE.Mesh(new THREE.BoxGeometry(.72,.14,.72),it.preso?M.escuro:M.metal);base.position.y=.07;g.add(base);
-  if(it.preso){const an=new THREE.Mesh(new THREE.TorusGeometry(.38,.025,6,24),M.ambar);an.rotation.x=Math.PI/2;an.position.y=.15;g.add(an);}
-  const rot=new THREE.Group();g.add(rot);it.rot=rot;
-  const div=tipo==='divisor';
-  const pm=temp(new THREE.MeshPhongMaterial({color:div?0xffc6f5:0xd8fffb,emissive:div?0x4a1040:0x0d4a52,shininess:120,specular:0xffffff,transparent:div,opacity:div?.75:1}));
-  const pl=new THREE.Mesh(new THREE.BoxGeometry(.7,.46,.06),pm);pl.position.y=.38;rot.add(pl);
-  for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.1),it.travado?M.ambar:M.claro);p.position.set(s*.36,.38,0);rot.add(p);}
-  const tp=new THREE.Mesh(new THREE.BoxGeometry(.78,.04,.1),div?temp(new THREE.MeshBasicMaterial({color:0xff4fd8})):M.ciano);tp.position.y=.63;rot.add(tp);
-  const sm=temp(new THREE.SpriteMaterial({map:texAng('0°'),transparent:true,depthTest:false}));const sp=new THREE.Sprite(sm);sp.scale.set(.9,.36,1);sp.position.y=1.12;sp.renderOrder=40;g.add(sp);it.rotulo=sm;it.angAnt=null;
+ limpa();const m=MUNDOS[F.mundo-1];const base=new THREE.Color(m.cor);
+ const matLado=new THREE.MeshStandardMaterial({color:base.clone().multiplyScalar(.28),roughness:.85});
+ const matTopo=new THREE.MeshStandardMaterial({color:new THREE.Color(0xb9c1dc).lerp(base,.22),roughness:.75});
+ const matTopo2=new THREE.MeshStandardMaterial({color:new THREE.Color(0xa9b2d0).lerp(base,.26),roughness:.75});
+ const matPed=new THREE.MeshStandardMaterial({color:0x4a4f6a,roughness:.9,flatShading:true});
+ cena.background=new THREE.Color(0x0b1030).lerp(base,.08);cena.fog.color=cena.background;
+ for(let r=0;r<P.H;r++)for(let c=0;c<P.W;c++){const o=P.cel[r][c];if(o.t==='vazio')continue;
+  const x=wx(c),z=wz(r);
+  const cubo=new THREE.Mesh(GTOP,[matLado,matLado,(r+c)%2?matTopo:matTopo2,matLado,matLado,matLado]);cubo.position.set(x,-.25,z);W.add(cubo);
+  if(o.t==='pedra'){const p=new THREE.Mesh(GPED,matPed);p.position.set(x,.33,z);p.rotation.y=(r*7+c*3)%5*.13;W.add(p);continue;}
+  if(o.t==='seta'){const g=new THREE.Group();g.position.set(x,.012,z);
+   const pl=new THREE.Mesh(GQ,new THREE.MeshBasicMaterial({map:texSeta(o.fixa),transparent:true}));pl.scale.set(.86,1,.86);g.add(pl);
+   g.rotation.y=-o.d*Math.PI/2;W.add(g);
+   if(!o.fixa){const an=new THREE.Mesh(new THREE.RingGeometry(.47,.53,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9}));an.position.set(x,.016,z);W.add(an);
+    SETAS[o.i]={g,an,yaw:g.rotation.y,r,c};}
+   continue;}
+  if(o.t==='op'){const [f,t]=OPCOR[o.op];const d=new THREE.Mesh(GQ,new THREE.MeshBasicMaterial({map:texTexto(o.txt,f,t),transparent:true}));d.position.set(x,.012,z);d.scale.set(.86,1,.86);W.add(d);continue;}
+  if(o.t==='porta'){const g=new THREE.Group();g.position.set(x,0,z);
+   const hor=['vazio','pedra'].includes(((P.cel[r]||[])[c-1]||{t:'vazio'}).t)&&['vazio','pedra'].includes(((P.cel[r]||[])[c+1]||{t:'vazio'}).t);
+   const pm=new THREE.MeshStandardMaterial({color:0x8d97c4,roughness:.5,metalness:.3});
+   for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.1,.9,.1),pm);p.position.set(hor?0:s*.44,.45,hor?s*.44:0);g.add(p);}
+   const vid=new THREE.Mesh(new THREE.PlaneGeometry(.8,.7),new THREE.MeshBasicMaterial({color:0x7ce8ff,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));vid.position.y=.42;if(hor)vid.rotation.y=Math.PI/2;g.add(vid);
+   const pl=new THREE.Sprite(new THREE.SpriteMaterial({map:texPlaca(o.txt,'#7ce8ff'),depthTest:false}));pl.scale.set(.95,.36,1);pl.position.y=1.02;pl.renderOrder=5;g.add(pl);
+   W.add(g);CEL[r+','+c]={vid};continue;}
+  if(o.t==='saida'){const cor=COR_BIP[o.cor];
+   const an=new THREE.Mesh(new THREE.TorusGeometry(.33,.07,10,36).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:cor,emissive:cor,emissiveIntensity:.6}));an.position.set(x,.06,z);W.add(an);
+   const fu=new THREE.Mesh(new THREE.CircleGeometry(.3,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x0a0e24}));fu.position.set(x,.014,z);W.add(fu);
+   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:cor,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7}));gl.scale.set(1.5,1.5,1);gl.position.set(x,.3,z);W.add(gl);
+   const fx={gl,an,t:Math.random()*6};TILES.push(fx);
+   if(o.cond){const pl=new THREE.Sprite(new THREE.SpriteMaterial({map:texPlaca(o.cond.txt,CSS_BIP[o.cor]),depthTest:false}));pl.scale.set(.95,.36,1);pl.position.set(x,.95,z);pl.renderOrder=5;W.add(pl);}
+   continue;}
  }
- it.sombra=decal(0,0,1,M.sombra,.008);
- ITENS.push(it);return it;
-}
-const anguloDe=it=>{let a=Math.round(it.yaw/D2R)%180;if(a<0)a+=180;return a;};
-
-/* ---------- o Bip ---------- */
-const B={c:0,r:0,dir:2,x:0,z:0,y:0,mov:null,carrega:null,cai:0,vy:0,bump:0};
-let BIP=null;
-function criaBip(){let look=BIPV.DEFAULT;try{if(PID)look=BIPV.loja(PID).look;}catch(e){}
- BIP=BIPV.buildBody();BIPV.dress(BIP,look);BIP.g.scale.setScalar(.6);cena.add(BIP.g);
- BIP.sombra=new THREE.Mesh(GQ,M.sombra);BIP.sombra.scale.set(.95,1,.95);cena.add(BIP.sombra);}
-const yawDir=d=>[Math.PI,Math.PI/2,0,-Math.PI/2][d];
-let caminho=[],pendDir=-1,passos=0,giros=0,pegadas=0,t0=0;
-function querDir(){
- if(caminho.length){const [c,r]=caminho[0];for(let k=0;k<4;k++)if(DIRS[k][0]===c-B.c&&DIRS[k][1]===r-B.r)return k;caminho=[];}
- if(pendDir>=0){const d=pendDir;pendDir=-1;return d;}
- if(K.ArrowUp||K.KeyW)return 0;if(K.ArrowRight||K.KeyD)return 1;if(K.ArrowDown||K.KeyS)return 2;if(K.ArrowLeft||K.KeyA)return 3;
- if(Math.hypot(joyX,joyY)>.45)return Math.abs(joyX)>Math.abs(joyY)?(joyX>0?1:3):(joyY>0?0:2);return -1;}
-function passoBip(dt){
- if(B.cai){B.vy-=22*dt;B.y+=B.vy*dt;if(B.y<-4){B.cai=0;B.y=0;B.vy=0;for(const g of REGRAS)g.renasce&&g.renasce();}return;}
- if(B.mov){B.mov.t+=dt/.17;const t=Math.min(1,B.mov.t);B.x=wx(B.mov.c0)+(wx(B.c)-wx(B.mov.c0))*t;B.z=wz(B.mov.r0)+(wz(B.r)-wz(B.mov.r0))*t;
-  if(t>=1){B.mov=null;if(caminho.length&&caminho[0][0]===B.c&&caminho[0][1]===B.r)caminho.shift();entrou();}else return;}
- const d=querDir();if(d<0){if(B.alvoFace!=null&&!caminho.length){B.dir=B.alvoFace;B.alvoFace=null;}return;}
- B.dir=d;const nc=B.c+DIRS[d][0],nr=B.r+DIRS[d][1];
- if(livre(nc,nr)){B.mov={c0:B.c,r0:B.r,t:0};B.c=nc;B.r=nr;passos++;}else{caminho=[];if(B.bump<=0)B.bump=.18;}
-}
-function entrou(){if(tile(B.c,B.r)==='E'){concluir();return;}for(const g of REGRAS)g.entrou&&g.entrou(B.c,B.r);}
-const frente=()=>[B.c+DIRS[B.dir][0],B.r+DIRS[B.dir][1]];
-function acao(){
- if(estado!=='jogo'||B.mov||B.cai)return;const [fc,fr]=frente();
- if(B.carrega){if(podeSoltar(fc,fr)){const it=B.carrega;it.carregado=false;it.c=fc;it.r=fr;it.anim={t:0,de:it.g.position.clone()};B.carrega=null;som('solta');}else{som('erro');B.bump=.18;}return;}
- const it=itemEm(fc,fr);
- if(it){if(it.preso){falar(it.rot?'Este espelho está preso na base. Ele só gira.':(it.tipo==='x'?'Esta caixa está lacrada. Ela faz parte do teste.':'Esse bloco é lacrado. Ele faz parte do teste.'),0,1);return;}
-  it.carregado=true;it.anim={t:0,de:it.g.position.clone()};B.carrega=it;pegadas++;som('pega');return;}
- const t=tile(fc,fr);if(t==='P'||t==='Z'){for(const g of REGRAS)if(g.terminal&&g.terminal(t))return;}
-}
-function girar(s){
- if(estado!=='jogo')return;const [fc,fr]=frente();const it=B.carrega&&B.carrega.rot?B.carrega:itemEm(fc,fr);
- if(!it||!it.rot)return;if(it.travado){falar('Este espelho está travado neste ângulo. Mude a posição dele, não o ângulo.',0,1);som('erro');return;}
- it.yaw+=s*15*D2R;giros++;som('gira');}
-function irPara(c,r){
- if(estado!=='jogo'||B.cai)return;
- const alvoObj=!livre(c,r)&&(itemEm(c,r)||'PZELRJKTU'.includes(tile(c,r)));
- const key=(a,b)=>b*NW+a,prev=new Map([[key(B.c,B.r),null]]),q=[[B.c,B.r]];let fim=null;
- const ok=(a,b)=>alvoObj?(Math.abs(a-c)+Math.abs(b-r)===1):(a===c&&b===r);
- if(ok(B.c,B.r))fim=[B.c,B.r];
- while(q.length&&!fim){const [a,b]=q.shift();for(const [dc,dr] of DIRS){const n=[a+dc,b+dr],k=key(...n);if(prev.has(k)||!livre(...n))continue;prev.set(k,[a,b]);if(ok(...n)){fim=n;break;}q.push(n);}}
- if(!fim){som('erro');return;}
- const pts=[];let cur=fim;while(cur&&!(cur[0]===B.c&&cur[1]===B.r)){pts.push(cur);cur=prev.get(key(...cur));}caminho=pts.reverse();
- B.alvoFace=null;if(alvoObj)for(let k=0;k<4;k++)if(fim[0]+DIRS[k][0]===c&&fim[1]+DIRS[k][1]===r)B.alvoFace=k;
+ /* Bips */
+ P.bips.forEach((b,i)=>{const B=BIPV.buildBody();let look={pintura:PINT[b.cor]};if(b.cor===0&&PID){try{look=Object.assign({},BIPV.loja(PID).look,{pintura:PINT[0]});}catch(e){}}
+  BIPV.dress(B,look);B.g.scale.setScalar(.6);W.add(B.g);
+  const sombra=new THREE.Mesh(new THREE.CircleGeometry(.3,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));W.add(sombra);
+  const el=document.createElement('div');el.className='num';el.style.setProperty('--c',CSS_BIP[b.cor]);el.hidden=!mostraN;$('nums').appendChild(el);
+  BIPS.push({B,sombra,el,cor:b.cor,yaw:0,v:null});});
 }
 
-/* ---------- LUMA ---------- */
-const fila=[];let falaA=null,falaN=-1;
-const tec=t=>t.replace(/\{pegar\}/g,TOQUE?'toque em Pegar':'aperte Espaço').replace(/\{soltar\}/g,TOQUE?'toque em Soltar':'aperte Espaço').replace(/\{girar\}/g,TOQUE?'use os botões de girar':'aperte R ou Q');
-function falar(t,ms,urg){t=tec(t);const f={t,ms:ms||Math.max(2800,t.length*58)};if(urg){fila.length=0;falaA=null;}fila.push(f);}
-function passoFala(dt){
- if(!falaA&&fila.length){falaA=fila.shift();falaA.k=0;$('fala').hidden=false;falaN=-1;}
- if(!falaA)return;falaA.k+=dt*1000;const n=Math.min(falaA.t.length,falaA.k/22|0);
- if(n!==falaN){falaN=n;$('falaTxt').textContent=falaA.t.slice(0,n);}
- if(falaA.k>falaA.ms+falaA.t.length*22){falaA=null;if(!fila.length)$('fala').hidden=true;}}
-function calaTudo(){fila.length=0;falaA=null;$('fala').hidden=true;}
-
-/* ---------- som ---------- */
-let AC=null;
-function som(tipo){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
- const S={pega:[520,880,.12,'sine',.08],solta:[420,260,.12,'sine',.07],porta:[300,620,.6,'triangle',.06],acerto:[660,990,.35,'sine',.09],gira:[900,700,.06,'square',.03],portal:[220,880,.45,'sawtooth',.05],erro:[220,150,.2,'square',.035],cai:[500,90,.8,'sine',.07],clique:[700,500,.05,'square',.03],liga:[440,660,.18,'sine',.06]}[tipo];
- if(!S)return;o.type=S[3];o.frequency.setValueAtTime(S[0],t);o.frequency.exponentialRampToValueAtTime(S[1],t+S[2]);g.gain.setValueAtTime(S[4],t);g.gain.exponentialRampToValueAtTime(.0001,t+S[2]);o.start(t);o.stop(t+S[2]+.02);}
-
-/* =====================================================================
-   MÁQUINAS. Cada uma lê a fase e devolve ganchos: fis, vis, entrou, terminal, renasce.
-   Todas escrevem em SIG (sinais) e a regra de ligações abre portas, portões e pontes.
-   ===================================================================== */
-function achar(ch){const o=[];for(let r=0;r<NH;r++)for(let c=0;c<NW;c++)if(MAP[r][c]===ch)o.push([c,r]);return o;}
-const alturas=[];// funções (c,r)=>altura do chão (pratos e plataformas)
-function alturaChao(c,r){for(const f of alturas){const h=f(c,r);if(h!==null)return h;}return 0;}
-
-/* botão e placa exata */
-function mqBotoes(){
- const bts=achar('B'),qs=achar('Q');if(!bts.length&&!qs.length)return;
- const bt=bts.map(([c,r])=>{const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,.05,28),M.metal);base.position.set(wx(c),.025,wz(r));W.add(base);
-  const m=temp(new THREE.MeshPhongMaterial({color:0xee5f2b,emissive:0x3a1000,shininess:60}));const top=new THREE.Mesh(new THREE.CylinderGeometry(.32,.33,.06,28),m);top.position.set(wx(c),.07,wz(r));W.add(top);return {c,r,m,top};});
- let placa=null;
- if(qs.length){const alvo=F.placas.Q;const xs=qs.map(p=>wx(p[0])),zs=qs.map(p=>wz(p[1]));const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
-  for(const [c,r] of qs){const p=new THREE.Mesh(new THREE.BoxGeometry(.94,.05,.94),M.metal);p.position.set(wx(c),.025,wz(r));W.add(p);}
-  const visor=document.createElement('canvas');visor.width=256;visor.height=96;const vt=temp(new THREE.CanvasTexture(visor));const vm=temp(new THREE.SpriteMaterial({map:vt,transparent:true,depthTest:false}));
-  const sp=new THREE.Sprite(vm);sp.scale.set(1.5,.56,1);sp.position.set(cx,1.0,cz-.1);sp.renderOrder=41;W.add(sp);
-  const borda=new THREE.Mesh(new THREE.BoxGeometry(Math.max(...xs)-Math.min(...xs)+1.04,.03,Math.max(...zs)-Math.min(...zs)+1.04),temp(new THREE.MeshBasicMaterial({color:0xee5f2b})));borda.position.set(cx,.01,cz);W.add(borda);
-  placa={qs,alvo,vt,visor,borda,ult:null};}
- const g={fis(){
-  let p=false;for(const b of bt)if(itemEm(b.c,b.r)||(B.c===b.c&&B.r===b.r&&!B.cai))p=true;
-  if(bt.length){if(p!==SIG.B){if(SIG.B!==undefined)som(p?'liga':'erro');}SIG.B=p;}
-  if(placa){let s=0,n=0;for(const [c,r] of placa.qs){const it=itemEm(c,r);if(it){s+=it.peso;n++;}}SIG.Q=n>0&&s===placa.alvo;
-   const k=s+'|'+SIG.Q;if(k!==placa.ult){if(placa.ult!==null&&SIG.Q)som('liga');placa.ult=k;const c=placa.visor.getContext('2d');c.clearRect(0,0,256,96);c.fillStyle=SIG.Q?'rgba(20,90,50,.92)':'rgba(10,14,36,.88)';rr(c,4,4,248,88,22);c.fill();c.strokeStyle=SIG.Q?'#2fd47a':'#ee5f2b';c.lineWidth=5;c.stroke();
-    c.fillStyle='#fff';c.font='800 46px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(`${n?(s<0?'−'+(-s):s):0} / ${placa.alvo} kg`,128,52);placa.vt.needsUpdate=true;placa.borda.material.color.setHex(SIG.Q?0x2fd47a:0xee5f2b);}}},
-  vis(){for(const b of bt){const on=SIG.B;b.top.position.y=on?.045:.07;b.m.color.setHex(on?0xf2c230:0xee5f2b);}}};
- REGRAS.push(g);
+/* trilhas: o caminho que cada Bip vai fazer, para o aluno ver o efeito de cada giro */
+const MTRI=[0,1,2].map(i=>new THREE.LineDashedMaterial({color:COR_BIP[i],dashSize:.16,gapSize:.12,transparent:true,opacity:.95}));
+function trilhas(){
+ for(const l of TRILHAS){W.remove(l);l.geometry.dispose();}TRILHAS=[];
+ const fim=SIM.fim>=0?SIM.fim:P.T;
+ P.bips.forEach((b,i)=>{const pts=[];const off=(P.bips.length>1?(b.cor-1)*.1:0);
+  for(let t=0;t<=fim;t++){const e=SIM.estados[t][i];pts.push(new THREE.Vector3(wx(e.c)+off,.05+b.cor*.004,wz(e.r)+off));if(e.salvo)break;}
+  if(pts.length<2)return;const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,MTRI[b.cor]);l.computeLineDistances();W.add(l);TRILHAS.push(l);});
 }
-
-/* balança (uma ou duas) */
-function mqBalanca(Lc,Rc,Tc,id){
- const Lt=achar(Lc),Rt=achar(Rc),Tt=achar(Tc);if(!Tt.length)return;
- const cx=t=>t.reduce((s,p)=>s+wx(p[0]),0)/t.length;
- const Lx=cx(Lt),Rx=cx(Rt),Bz=Tt.reduce((s,p)=>s+wz(p[1]),0)/Tt.length,Tx=cx(Tt),ARM=(Rx-Lx)/2,PIV=1.7,Y0=.3;
- const pans=[Lt,Rt].map((ts,i)=>{const g=new THREE.Group();W.add(g);const xs=ts.map(p=>wx(p[0])),zs=ts.map(p=>wz(p[1]));
-  const w=Math.max(...xs)-Math.min(...xs)+1,d=Math.max(...zs)-Math.min(...zs)+1;
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w-.06,.12,d-.06),M.claro);m.position.y=-.06;g.add(m);
-  const b=new THREE.Mesh(new THREE.BoxGeometry(w,.05,d),temp(new THREE.MeshBasicMaterial({color:i?0x5ef0e0:0xf2c230})));b.position.y=-.14;g.add(b);
-  const fio=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,8),M.metal);W.add(fio);
-  return {g,ts,x:(Math.min(...xs)+Math.max(...xs))/2,y:Y0,fio,s:i?1:-1};});
- for(const [c,r] of Tt){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,PIV,.5),M.metal);m.position.set(wx(c),PIV/2,wz(r));W.add(m);}
- const viga=new THREE.Group();viga.position.set(Tx,PIV+.05,Bz);W.add(viga);
- viga.add(new THREE.Mesh(new THREE.BoxGeometry(ARM*2+.3,.13,.22),M.claro));
- const pon=new THREE.Mesh(new THREE.BoxGeometry(.05,.44,.05),M.ambar);pon.position.y=.25;viga.add(pon);
- const eixo=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.4,16),M.metal);eixo.rotation.x=Math.PI/2;viga.add(eixo);
- const arco=new THREE.Mesh(new THREE.RingGeometry(.4,.48,32,1,Math.PI*.3,Math.PI*.4),temp(new THREE.MeshBasicMaterial({color:0xdfe6ff,side:THREE.DoubleSide})));arco.position.set(Tx,PIV+.05,Bz+.2);W.add(arco);
- const okM=temp(new THREE.MeshBasicMaterial({color:0x3a4680}));const okL=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),okM);okL.position.set(Tx,PIV+.62,Bz);W.add(okL);
- let th=0,tv=0,ok=0,cheio=false;
- const noPrato=(it,p)=>p.ts.some(([c,r])=>c===it.c&&r===it.r);
- const massa=p=>ITENS.reduce((s,it)=>s+(!it.carregado&&noPrato(it,p)?it.peso:0),0);
- const algum=p=>ITENS.some(it=>!it.carregado&&noPrato(it,p));
- alturas.push((c,r)=>{for(const p of pans)if(p.ts.some(t=>t[0]===c&&t[1]===r))return p.y;return null;});
- const bal={id,pans,cubos:()=>ITENS.filter(it=>(it.tipo==='peso'||it.tipo==='balao')&&!it.carregado&&(noPrato(it,pans[0])||noPrato(it,pans[1]))).length};
- BALS[id]=bal;
- {const mL=massa(pans[0]),mR=massa(pans[1]);th=clamp(.035*(mR-mL),-.26,.26);}
- REGRAS.push({
-  fis(dt){const mL=massa(pans[0]),mR=massa(pans[1]);const alvo=clamp(.035*(mR-mL),-.26,.26);tv+=((alvo-th)*9-tv*2.6)*dt;th+=tv*dt;
-   pans[0].y=Y0+ARM*Math.sin(th)*.55;pans[1].y=Y0-ARM*Math.sin(th)*.55;
-   const reta=algum(pans[0])&&algum(pans[1])&&mL===mR;
-   if(reta&&Math.abs(th)<.012&&Math.abs(tv)<.03){ok+=dt;}else ok=0;
-   const s=ok>.6;if(s&&!SIG[id])som('liga');SIG[id]=s;},
-  vis(){viga.rotation.z=-th*.55;okM.color.setHex(SIG[id]?0x2fd47a:0x3a4680);
-   for(const p of pans){p.g.position.set(p.x,p.y,Bz);const ex=Tx+p.s*ARM*Math.cos(th*.55),ey=PIV+.05-p.s*ARM*Math.sin(th*.55),L=ey-p.y;p.fio.position.set((ex+p.x)/2,(ey+p.y)/2,Bz);p.fio.scale.y=L;p.fio.rotation.z=Math.atan2(p.x-ex,L);}}});
-}
-const BALS={};
-
-/* cofre (incógnitas) */
-function mqCofre(){
- const zs=achar('Z');if(!zs.length)return;const [c,r]=zs[0];const cf=F.cofre;
- const tb=new THREE.Mesh(new THREE.BoxGeometry(.62,.8,.5),M.metal);tb.position.set(wx(c),.4,wz(r));W.add(tb);
- const cnv=document.createElement('canvas');cnv.width=256;cnv.height=160;const vt=temp(new THREE.CanvasTexture(cnv));
- const desenha=ok=>{const g=cnv.getContext('2d');g.fillStyle=ok?'#0d3a22':'#1a1030';g.fillRect(0,0,256,160);g.strokeStyle=ok?'#2fd47a':'#ff4fd8';g.lineWidth=6;g.strokeRect(6,6,244,148);
-  g.fillStyle=ok?'#2fd47a':'#ff4fd8';g.font='800 30px "Baloo 2",sans-serif';g.textAlign='center';g.fillText(ok?'ABERTO':'COFRE',128,52);g.fillStyle='#fff';g.font='800 46px "Baloo 2",sans-serif';g.fillText(ok?'✓':cf.nomes.map(n=>n+' = ?').join('  '),128,118);vt.needsUpdate=true;};desenha(false);
- const tl=new THREE.Mesh(new THREE.BoxGeometry(.8,.5,.05),[M.metal,M.metal,M.metal,M.metal,temp(new THREE.MeshBasicMaterial({map:vt})),M.metal]);tl.position.set(wx(c),.95,wz(r)+.08);tl.rotation.x=-.75;W.add(tl);
- brilho(wx(c),.95,wz(r)+.25,1.1,0xff4fd8,.25);
- let tent=0;SIG.cofre=false;
- const g={tent:()=>tent,
-  terminal(t){if(t!=='Z')return false;if(SIG.cofre){falar('O cofre já está aberto. A porta espera por você.',0,1);return true;}
-   abreTerm({rot:'Cofre',tit:'Quanto vale?',txt:cf.nomes.length>1?'Digite o valor de cada incógnita. Cada tentativa conta.':'Digite o valor da incógnita. Cada tentativa conta.',
-    eixos:cf.nomes.map(n=>({nome:n,min:0,max:cf.max,v:0})),ok:'Abrir o cofre',
-    fn:vals=>{tent++;const certo=vals.every((v,i)=>v===cf.resp[i]);
-     if(certo){SIG.cofre=true;desenha(true);som('acerto');falar(tent===1?'Cofre aberto na primeira tentativa. Você não chutou. Eu percebo essas coisas.':`Cofre aberto, na tentativa ${tent}.`,0,1);}
-     else{som('erro');falar(cf.nomes.length>1?'Não abriu. Pelo menos um dos valores está errado. A balança não mente.':'Não abriu. Pese de novo e confira a conta.',0,1);}}});return true;}};
- REGRAS.push(g);COFRE=g;
-}
-let COFRE=null;
-
-/* laser: emissores, receptores, espelhos, divisores, vidro */
-function texTransf(letra,marcas){return tela(256,256,(g,w)=>{const c=128;
- g.fillStyle='rgba(13,20,60,.7)';g.beginPath();g.arc(c,c,120,0,Math.PI*2);g.fill();
- g.strokeStyle='rgba(94,240,224,.9)';g.lineWidth=3;g.beginPath();g.arc(c,c,118,0,Math.PI*2);g.stroke();
- for(let a=0;a<360;a+=15){const r=a*D2R,L=a%45?9:18;g.lineWidth=a%45?1.5:3;g.beginPath();g.moveTo(c+Math.cos(r)*(118-L),c-Math.sin(r)*(118-L));g.lineTo(c+Math.cos(r)*118,c-Math.sin(r)*118);g.stroke();}
- g.fillStyle='#e9f6ff';g.font='800 18px "Baloo 2",sans-serif';g.textAlign='center';g.textBaseline='middle';
- for(const a of [0,45,90,135,180]){const r=a*D2R;g.fillText(a+'°',c+Math.cos(r)*88,c-Math.sin(r)*88);}
- for(const a of marcas||[]){const r=a*D2R;g.setLineDash([8,7]);g.strokeStyle='#ff4fd8';g.lineWidth=4;g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(r)*116,c-Math.sin(r)*116);g.stroke();g.setLineDash([]);
-  g.fillStyle='#ff4fd8';g.font='800 20px "Baloo 2",sans-serif';g.fillText(a+'° receptor',c+Math.cos(r)*58+30,c-Math.sin(r)*58);}
- g.font='800 34px "Baloo 2",sans-serif';g.fillStyle='rgba(242,194,48,.95)';g.fillText(letra,c,c+60);});}
-function mqLaser(){
- const L=F.laser;if(!L)return;const FY=.42;
- for(const [ch,b] of Object.entries(F.bases||{})){for(const [c,r] of achar(ch)){const m=temp(new THREE.MeshBasicMaterial({map:temp(texTransf(b.letra,b.marcas)),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));decal(wx(c),wz(r),1.3,m,.01);
-  for(const a of b.marcas||[]){const L=2.6,ang=a*D2R;const lt=temp(tela(256,16,g=>{g.fillStyle='#ff4fd8';for(let x=0;x<256;x+=22)g.fillRect(x,4,13,8);}));
-   const lm=temp(new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));const ln=new THREE.Mesh(new THREE.PlaneGeometry(L,.09),lm);ln.rotation.x=-Math.PI/2;
-   const g=new THREE.Group();g.add(ln);ln.position.x=L/2+.5;g.position.set(wx(c),.02,wz(r));g.rotation.y=ang;W.add(g);
-   const sm=temp(new THREE.SpriteMaterial({map:temp(texAng(a+'° até o receptor',false)),transparent:true,depthTest:false}));const sp=new THREE.Sprite(sm);sp.scale.set(1.9,.5,1);sp.position.set(wx(c)+Math.cos(ang)*(L+.9),.45,wz(r)-Math.sin(ang)*(L+.9));sp.renderOrder=41;W.add(sp);}}}
- const caixa=(c,r)=>{let d=[0,0];for(const [dc,dr] of DIRS)if(!ANDA_NAO.replace('v','').includes(tile(c+dc,r+dr))||tile(c+dc,r+dr)==='v'){d=[dc,dr];break;}return d;};
- const ems=L.emissores.map(e=>{const cor=COR[e.cor||'c'];const dir=e.dir*D2R,D=[Math.cos(dir),-Math.sin(dir)];
-  const bx=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.5),M.metal);bx.position.set(wx(e.c)+D[0]*.6,FY,wz(e.r)+D[1]*.6);bx.rotation.y=-dir+Math.PI/2;W.add(bx);
-  const len=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.04,20),temp(new THREE.MeshBasicMaterial({color:cor})));len.rotation.x=Math.PI/2;len.position.z=.26;bx.add(len);
-  brilho(wx(e.c)+D[0]*.86,FY,wz(e.r)+D[1]*.86,.8,cor,.8);
-  return {x:wx(e.c)+D[0]*.86,z:wz(e.r)+D[1]*.86,dx:D[0],dz:D[1],cor:e.cor||'c'};});
- const recs=L.receptores.map(q=>{const d=caixa(q.c,q.r);const cor=COR[q.cor||'c'];const off=q.desl||0;const ox=d[0]===0?off:0,oz=d[1]===0?off:0;
-  const bx=new THREE.Mesh(new THREE.BoxGeometry(.52,.52,.5),M.metal);bx.position.set(wx(q.c)+ox+d[0]*.6,FY,wz(q.r)+oz+d[1]*.6);bx.rotation.y=Math.atan2(d[0],d[1]);W.add(bx);
-  const anel=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,8,24),temp(new THREE.MeshBasicMaterial({color:cor})));anel.position.z=.26;bx.add(anel);
-  const m=temp(new THREE.MeshBasicMaterial({color:0x1d2550}));const cen=new THREE.Mesh(new THREE.CircleGeometry(.16,20),m);cen.position.z=.27;bx.add(cen);
-  const gl=brilho(wx(q.c)+ox+d[0]*.95,FY,wz(q.r)+oz+d[1]*.95,1.2,cor,.0001);
-  const box={min:{x:wx(q.c)+ox-.5,z:wz(q.r)+oz-.5},max:{x:wx(q.c)+ox+.5,z:wz(q.r)+oz+.5}};if(d[0]>0)box.max.x+=.4;if(d[0]<0)box.min.x-=.4;if(d[1]>0)box.max.z+=.4;if(d[1]<0)box.min.z-=.4;
-  return {q,box,m,gl,cor:q.cor||'c',corH:cor,aceso:0,hit:false,c:q.c+d[0],r:q.r+d[1]};});
- // trilhas dos receptores até a porta
- if(F.liga.E&&F.liga.E.includes('rec')&&porta.c>=0)for(const rc of recs)trilhas.push(trilha(rc.c,rc.r,porta.c,porta.r,0x5ef0e0));
- // feixes
- const coreG=new THREE.CylinderGeometry(.018,.018,1,6,1,true);coreG.rotateZ(Math.PI/2);const haloG=new THREE.CylinderGeometry(.065,.065,1,8,1,true);haloG.rotateZ(Math.PI/2);
- const coreM=temp(new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,blending:ADD,depthWrite:false}));
- const haloMs={c:temp(new THREE.MeshBasicMaterial({color:COR.c,transparent:true,opacity:.42,blending:ADD,depthWrite:false})),m:temp(new THREE.MeshBasicMaterial({color:COR.m,transparent:true,opacity:.42,blending:ADD,depthWrite:false}))};
- const segs=[];for(let i=0;i<28;i++){const c=new THREE.Mesh(coreG,coreM),h=new THREE.Mesh(haloG,haloMs.c);c.visible=h.visible=false;W.add(c,h);segs.push({c,h,sp:brilho(0,-9,0,.5,0xbff8ff,.8)});}
- const cross=(ax,az,bx,bz)=>ax*bz-az*bx;
- function raioCaixa(ox,oz,dx,dz,b){let tn=-1e9,tx=1e9;
-  if(Math.abs(dx)<1e-9){if(ox<b.min.x||ox>b.max.x)return 1e9;}else{let a=(b.min.x-ox)/dx,c=(b.max.x-ox)/dx;if(a>c)[a,c]=[c,a];tn=Math.max(tn,a);tx=Math.min(tx,c);}
-  if(Math.abs(dz)<1e-9){if(oz<b.min.z||oz>b.max.z)return 1e9;}else{let a=(b.min.z-oz)/dz,c=(b.max.z-oz)/dz;if(a>c)[a,c]=[c,a];tn=Math.max(tn,a);tx=Math.min(tx,c);}
-  if(tx<tn||tn<1e-4)return 1e9;return tn;}
- let ns=0,espelhos=new Set();
- function seg(ox,oz,hx,hz,cor){if(ns>=segs.length)return;const s=segs[ns++];const L=Math.hypot(hx-ox,hz-oz);s.c.visible=s.h.visible=s.sp.visible=true;s.c.position.set((ox+hx)/2,FY,(oz+hz)/2);s.h.position.copy(s.c.position);s.c.rotation.y=s.h.rotation.y=Math.atan2(-(hz-oz),hx-ox);s.c.scale.x=s.h.scale.x=Math.max(.001,L);s.h.material=haloMs[cor];s.sp.position.set(hx,FY,hz);s.sp.material=glowMat(cor==='m'?0xffc0f2:0xbff8ff,.8);}
- function trace(){
-  ns=0;espelhos=new Set();for(const rc of recs)rc.hit=false;
-  const pilha=ems.map(e=>({ox:e.x,oz:e.z,dx:e.dx,dz:e.dz,cor:e.cor,ult:null,n:0}));let guard=0;
-  while(pilha.length&&guard++<40){const b=pilha.pop();if(b.n>10)continue;
-   let best=1e9,tipo=null,alvo=null;
-   for(const s of SOLIDOS){const t=raioCaixa(b.ox,b.oz,b.dx,b.dz,s);if(t<best){best=t;tipo='p';}}
-   for(const rc of recs){const t=raioCaixa(b.ox,b.oz,b.dx,b.dz,rc.box);if(t<best){best=t;tipo='rec';alvo=rc;}}
-   if(!porta.aberta&&porta.c>=0){const t=raioCaixa(b.ox,b.oz,b.dx,b.dz,{min:{x:wx(porta.c)-.5,z:wz(porta.r)-.5},max:{x:wx(porta.c)+.5,z:wz(porta.r)+.5}});if(t<best){best=t;tipo='p';}}
-   if(!B.cai){const t=raioCaixa(b.ox,b.oz,b.dx,b.dz,{min:{x:B.x-.25,z:B.z-.25},max:{x:B.x+.25,z:B.z+.25}});if(t<best){best=t;tipo='p';}}
-   for(const it of ITENS){if(it.carregado||it===b.ult)continue;const x=wx(it.c),z=wz(it.r);
-    if(!it.rot){if(alturaChao(it.c,it.r)>.2)continue;const t=raioCaixa(b.ox,b.oz,b.dx,b.dz,{min:{x:x-.35,z:z-.35},max:{x:x+.35,z:z+.35}});if(t<best){best=t;tipo='p';}continue;}
-    const ux=Math.cos(it.yaw),uz=-Math.sin(it.yaw),den=cross(b.dx,b.dz,ux,uz);if(Math.abs(den)<1e-6)continue;
-    const qx=x-b.ox,qz=z-b.oz,t=cross(qx,qz,ux,uz)/den,s=cross(qx,qz,b.dx,b.dz)/den;if(t>1e-3&&Math.abs(s)<=.35&&t<best){best=t;tipo='e';alvo=it;}}
-   if(best>80)best=80;const hx=b.ox+b.dx*best,hz=b.oz+b.dz*best;seg(b.ox,b.oz,hx,hz,b.cor);
-   if(tipo==='rec'){if(alvo.cor===b.cor)alvo.hit=true;continue;}
-   if(tipo==='e'){espelhos.add(alvo);const nx=Math.sin(alvo.yaw),nz=Math.cos(alvo.yaw),d=b.dx*nx+b.dz*nz;
-    pilha.push({ox:hx,oz:hz,dx:b.dx-2*d*nx,dz:b.dz-2*d*nz,cor:b.cor,ult:alvo,n:b.n+1});
-    if(alvo.tipo==='divisor')pilha.push({ox:hx,oz:hz,dx:b.dx,dz:b.dz,cor:b.cor,ult:alvo,n:b.n+1});}
-  }
-  for(let i=ns;i<segs.length;i++){const s=segs[i];if(s.c.visible){s.c.visible=s.h.visible=false;s.sp.visible=false;}}
- }
- REGRAS.push({espelhos:()=>espelhos.size,
-  fis(dt){trace();let todos=true;for(const rc of recs){rc.aceso=rc.hit?Math.min(1,rc.aceso+dt*3):Math.max(0,rc.aceso-dt*3);if(rc.aceso<1)todos=false;}
-   if(todos&&!SIG.rec)som('liga');SIG.rec=todos;},
-  vis(){for(const rc of recs){const a=rc.aceso;rc.m.color.setRGB(.11+a*.8,.15+a*.8,.31+a*.6);if(a>0)rc.m.color.lerp(new THREE.Color(rc.corH),a*.6);rc.gl.material=glowMat(rc.corH,Math.max(.0001,Math.round(a*10)/10));}
-   for(const k in haloMs)haloMs[k].opacity=.38+.06*Math.sin(perf*23);}});
-}
-
-/* ponte de luz */
-function mqPonte(){
- const ps=achar('_');if(!ps.length)return;
- const mat=temp(new THREE.MeshBasicMaterial({color:0x5ef0e0,transparent:true,opacity:0,blending:ADD,depthWrite:false}));
- const bordaM=temp(new THREE.MeshBasicMaterial({color:0x3a4680}));
- for(const [c,r] of ps){const p=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.98),mat);p.position.set(wx(c),-.03,wz(r));W.add(p);
-  for(const s of [-1,1]){const t=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,1),bordaM);t.position.set(wx(c)+s*.47,.0,wz(r));W.add(t);}}
- let a=0;REGRAS.push({vis(dt){a+=((estado_.ponte?1:0)-a)*Math.min(1,dt*6);mat.opacity=a*(.55+.08*Math.sin(perf*6));bordaM.color.setHex(estado_.ponte?0x5ef0e0:0x3a4680);}});
-}
-
-/* portões */
-function mqPortao(){
- const gs=achar('G');if(!gs.length)return;const fol=[];let a=0;
- for(const [c,r] of gs){const hor=('#='.includes(tile(c-1,r)))||('#='.includes(tile(c+1,r)));
-  for(const s of [-1,1]){const f=new THREE.Mesh(new THREE.BoxGeometry(.5,.9,.1),M.vidro);const e=new THREE.Mesh(new THREE.BoxGeometry(.04,.9,.12),M.ambar);e.position.x=-s*.23;f.add(e);
-   const g=new THREE.Group();g.position.set(wx(c),.45,wz(r));g.rotation.y=hor?0:Math.PI/2;W.add(g);g.add(f);f.position.x=s*.25;fol.push({f,s});}}
- REGRAS.push({vis(dt){a+=((estado_.gate?1:0)-a)*Math.min(1,dt*5);for(const o of fol)o.f.position.x=o.s*(.25+a*.5);}});
-}
-
-/* plano cartesiano + portais */
-const PFS=`uniform float t,abre;uniform vec3 cor;varying vec2 vUv;
-void main(){vec2 p=vUv*2.-1.;float r=length(p),a=atan(p.y,p.x);float rr=r/max(abre,.001);if(rr>1.)discard;
- float s=sin(a*3.-r*12.+t*4.)*.5+.5;vec3 c=mix(cor*.2,cor*.95,s*(1.-r*.5));c=mix(c,cor*1.3,smoothstep(.8,1.,rr));gl_FragColor=vec4(c,1.);}`;
-const PVS=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-function fazPortal(cor){const mat=temp(new THREE.ShaderMaterial({uniforms:{t:{value:0},abre:{value:0},cor:{value:new THREE.Color(cor)}},vertexShader:PVS,fragmentShader:PFS}));
- const g=new THREE.Group();const m=new THREE.Mesh(GQ,mat);m.scale.set(.86,1,.86);m.position.y=.02;g.add(m);const an=new THREE.Mesh(new THREE.TorusGeometry(.44,.035,6,40),temp(new THREE.MeshBasicMaterial({color:cor})));an.rotation.x=Math.PI/2;an.position.y=.03;g.add(an);
- const col=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.2,24,1,true),temp(new THREE.MeshBasicMaterial({map:TX.coluna,color:cor,transparent:true,opacity:.28,blending:ADD,depthWrite:false,side:THREE.DoubleSide})));col.position.y=.6;g.add(col);
- W.add(g);return {g,mat,an,abre:0};}
-const fmtN=n=>n<0?'−'+(-n):String(n);
-function texPlano(pl,V,x0,z0,cw,ch){
- const PX=64;return tela(cw*PX,ch*PX,(g,w,h)=>{const gx=n=>(wx(pl.c0+n)-x0)*PX,gy=n=>(wz(pl.r0-n)-z0)*PX;
-  g.clearRect(0,0,w,h);g.strokeStyle='rgba(94,240,224,.32)';g.lineWidth=2;
-  for(let i=pl.xmin;i<=pl.xmax;i++){g.beginPath();g.moveTo(gx(i),gy(pl.ymin));g.lineTo(gx(i),gy(pl.ymax));g.stroke();}
-  for(let j=pl.ymin;j<=pl.ymax;j++){g.beginPath();g.moveTo(gx(pl.xmin),gy(j));g.lineTo(gx(pl.xmax),gy(j));g.stroke();}
-  g.strokeStyle='#e9f6ff';g.lineWidth=4;g.beginPath();
-  if(pl.ymin<=0&&pl.ymax>=0){g.moveTo(gx(pl.xmin-.4),gy(0));g.lineTo(gx(pl.xmax+.45),gy(0));}
-  if(pl.xmin<=0&&pl.xmax>=0){g.moveTo(gx(0),gy(pl.ymin-.4));g.lineTo(gx(0),gy(pl.ymax+.45));}g.stroke();
-  if(V.eixo){g.setLineDash([12,9]);g.strokeStyle='#f2c230';g.lineWidth=6;g.beginPath();if(V.eixo==='y'){g.moveTo(gx(0),gy(pl.ymin-.4));g.lineTo(gx(0),gy(pl.ymax+.45));}else{g.moveTo(gx(pl.xmin-.4),gy(0));g.lineTo(gx(pl.xmax+.45),gy(0));}g.stroke();g.setLineDash([]);}
-  g.fillStyle='#e9f6ff';g.font='800 26px "Baloo 2",sans-serif';g.textAlign='center';g.textBaseline='middle';
-  for(let i=pl.xmin;i<=pl.xmax;i++)g.fillText(fmtN(i),gx(i),gy(pl.ymin)+PX*.62);for(let j=pl.ymin;j<=pl.ymax;j++)if(j!==pl.ymin||pl.xmin!==0)g.fillText(fmtN(j),gx(pl.xmin)-PX*.62,gy(j));
-  g.font='italic 800 30px "Baloo 2",sans-serif';g.fillStyle='#5ef0e0';g.fillText('x',gx(pl.xmax+.8),gy(Math.max(pl.ymin,Math.min(0,pl.ymax))));g.fillText('y',gx(Math.max(pl.xmin,Math.min(0,pl.xmax))),gy(pl.ymax+.8));
-  if(V.origem){g.fillStyle='#f2c230';g.beginPath();g.arc(gx(0),gy(0),8,0,Math.PI*2);g.fill();}
-  const P=V.pts||{};const xy=n=>[gx(P[n][0]),gy(P[n][1])];
-  g.setLineDash([10,8]);g.strokeStyle='rgba(242,194,48,.9)';g.lineWidth=4;
-  for(const [a,b] of V.seg||[]){g.beginPath();g.moveTo(...xy(a));g.lineTo(...xy(b));g.stroke();}
-  if(V.poli){g.setLineDash([]);g.fillStyle='rgba(242,194,48,.16)';g.beginPath();V.poli.forEach((n,i)=>i?g.lineTo(...xy(n)):g.moveTo(...xy(n)));g.closePath();g.fill();g.stroke();}
-  g.setLineDash([]);
-  for(const [a,b] of V.seta||[]){const [x1,y1]=xy(a),[x2,y2]=xy(b);g.strokeStyle='#ff4fd8';g.lineWidth=5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const an=Math.atan2(y2-y1,x2-x1);g.fillStyle='#ff4fd8';g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-18*Math.cos(an-.45),y2-18*Math.sin(an-.45));g.lineTo(x2-18*Math.cos(an+.45),y2-18*Math.sin(an+.45));g.closePath();g.fill();}
-  for(const n in P){const [x,y]=xy(n);const pr=n.includes("'");g.fillStyle=pr?'#ff4fd8':'#f2c230';g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();
-   g.font='800 24px "Baloo 2",sans-serif';g.textAlign='left';g.textBaseline='bottom';const tx=`${n}(${fmtN(P[n][0])}, ${fmtN(P[n][1])})`;g.lineWidth=6;g.strokeStyle='#070a1a';g.strokeText(tx,x+10,y-6);g.fillStyle=pr?'#ffd0f6':'#ffe7a8';g.fillText(tx,x+10,y-6);}
-  if(V.estrela){const [x,y]=[gx(V.alvo[0]),gy(V.alvo[1])];g.fillStyle='#f2c230';g.beginPath();for(let i=0;i<10;i++){const r=i%2?9:22,a=-Math.PI/2+i*Math.PI/5;g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));}g.closePath();g.fill();}});}
-function mqPlano(){
- const pl=F.plano;if(!pl)return;const V=pl.variantes[(Math.random()*pl.variantes.length)|0];PLANO.V=V;
- const x0=wx(pl.c0+pl.xmin)-1.5,z0=wz(pl.r0-pl.ymax)-1.5,cw=pl.xmax-pl.xmin+3,ch=pl.ymax-pl.ymin+3;
- const hm=temp(new THREE.MeshBasicMaterial({map:temp(texPlano(pl,V,x0,z0,cw,ch)),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
- const holo=new THREE.Mesh(GQ,hm);holo.scale.set(cw,1,ch);holo.position.set(x0+cw/2,.02,z0+ch/2);holo.renderOrder=3;W.add(holo);
- PLANO.titulo=V.titulo||pl.titulo;
- let tp=achar('P')[0],op=achar('o')[0],st=achar('S')[0];
- const tb=new THREE.Mesh(new THREE.BoxGeometry(.62,.8,.5),M.metal);tb.position.set(wx(tp[0]),.4,wz(tp[1]));W.add(tb);
- const scr=temp(tela(256,160,(g,w,h)=>{g.fillStyle='#08151f';g.fillRect(0,0,w,h);g.strokeStyle='#5ef0e0';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#5ef0e0';g.font='800 26px "Baloo 2",sans-serif';g.textAlign='center';g.fillText('COORDENADAS',w/2,48);g.font='800 54px "Baloo 2",sans-serif';g.fillStyle='#fff';g.fillText('(x, y)',w/2,118);}));
- const tl=new THREE.Mesh(new THREE.BoxGeometry(.8,.5,.05),[M.metal,M.metal,M.metal,M.metal,temp(new THREE.MeshBasicMaterial({map:scr})),M.metal]);tl.position.set(wx(tp[0]),.95,wz(tp[1])+.08);tl.rotation.x=-.75;W.add(tl);
- brilho(wx(tp[0]),.95,wz(tp[1])+.25,1.1,0x5ef0e0,.25);
- const pA=fazPortal(0xffb03a);pA.g.position.set(wx(op[0]),0,wz(op[1]));pA.abre=1;const pC=fazPortal(0x5ef0e0);pC.g.visible=false;
- const D=V.alvo,dc=pl.c0+D[0],dr=pl.r0-D[1],FUN=3;
- const plat=new THREE.Group();plat.position.set(wx(dc),-FUN,wz(dr));plat.visible=false;W.add(plat);
- const pil=new THREE.Mesh(new THREE.BoxGeometry(.96,FUN,.96),M.claro);pil.position.y=-FUN/2;plat.add(pil);
- const tpo=new THREE.Mesh(new THREE.BoxGeometry(.98,.04,.98),M.tampa);plat.add(tpo);
- const anel=new THREE.Mesh(new THREE.TorusGeometry(.32,.025,6,32),M.ciano);anel.rotation.x=Math.PI/2;anel.position.y=.04;plat.add(anel);
- let ext=0,extA=0,tent=0,quedas=0,ultimo=null,venceu=false,tw=0;
- alturas.push((c,r)=>(c===dc&&r===dr)?(-FUN+FUN*extA):null);
- PLANO.tent=()=>tent;PLANO.quedas=()=>quedas;
- PLANO.abrir=(gx,gy)=>{tent++;ultimo=[gx,gy];pC.g.position.set(wx(pl.c0+gx),0,wz(pl.r0-gy));pC.g.visible=true;pC.abre=0;som('portal');ext=(gx===D[0]&&gy===D[1])?1:0;
-  if(ext)setTimeout(()=>{if(estado==='jogo')falar('Ouviu isso? Alguma coisa subiu do abismo.',0,1);},700);};
- REGRAS.push({
-  terminal(t){if(t!=='P')return false;abreTerm({rot:'Terminal de coordenadas',tit:'Onde abrir o portal?',txt:PLANO.titulo.replace('SAÍDA: ','Saída: ')+'.',eixos:[{nome:'x',min:pl.xmin,max:pl.xmax,v:ultimo?ultimo[0]:0},{nome:'y',min:pl.ymin,max:pl.ymax,v:ultimo?ultimo[1]:0}],ok:'Abrir portal',fn:v=>PLANO.abrir(v[0],v[1])});return true;},
-  entrou(c,r){if(c===op[0]&&r===op[1]&&pC.g.visible){som('portal');const gx=ultimo[0],gy=ultimo[1];B.c=pl.c0+gx;B.r=pl.r0-gy;B.x=wx(B.c);B.z=wz(B.r);B.dir=2;caminho=[];
-    if(B.carrega){const it=B.carrega;B.carrega=null;it.carregado=false;it.c=it.c0;it.r=it.r0;}
-    if(ext&&extA>.95){venceu=true;tw=0;falar('Coordenada certa'+(tent===1?' na primeira tentativa.':`, na tentativa ${tent}.`),0,1);BIPV.setMood(BIP,'festa');}
-    else{B.cai=1;B.vy=0;quedas++;som('cai');falar(`O ponto (${fmtN(gx)}, ${fmtN(gy)}) não era a saída. A gravidade concorda comigo.`,0,1);}}},
-  renasce(){B.c=st[0];B.r=st[1];B.x=wx(B.c);B.z=wz(B.r);B.dir=0;},
-  fis(dt){extA+=(ext-extA)*Math.min(1,dt*1.6);if(venceu){tw+=dt;if(tw>1.4){venceu=false;concluir();}}},
-  vis(){plat.position.y=-FUN+FUN*extA;plat.visible=extA>.03;
-   for(const p of [pA,pC]){p.abre+=((p.g.visible?1:0)-p.abre)*Math.min(1,.08);p.mat.uniforms.abre.value=p.abre;p.mat.uniforms.t.value=perf;p.an.scale.setScalar(Math.max(.01,p.abre));}}});
-}
-const PLANO={};
-
-/* ligações: porta, portão e ponte */
-function ligacoes(){
- const l=F.liga||{};const tudo=ks=>(ks||[]).every(k=>SIG[k]);const GS=achar('G'),PS=achar('_');
- REGRAS.push({fis(){
-  if(l.E&&!porta.aberta&&tudo(l.E)){abrePorta();falarAbriu();}
-  if(l.G){const on=tudo(l.G);const g=GS;const emCima=g.some(([c,r])=>B.c===c&&B.r===r);estado_.gate=on||(estado_.gate&&emCima);}
-  if(l._){const on=tudo(l._);const p=PS;const emCima=p.some(([c,r])=>B.c===c&&B.r===r);estado_.ponte=on||(estado_.ponte&&emCima);}}});
- if(!l.E&&porta.c>=0)abrePorta();
-}
-function falarAbriu(){const e=F.estrelas||{};if(e.tipo==='cubos'){const b=BALS[e.bal||'bal1'];const n=b?b.cubos():0;FINAL.cubos=n;
-  falar(`Equilíbrio perfeito com ${n} cubo${n>1?'s':''}.`+(n>e.min?' Dá para equilibrar com menos. Só estou comentando.':' Não dá para fazer com menos. Impressionante, para um robô.'),0,1);}
- else if(e.tipo==='giros'||e.tipo==='pegadas'){falar('Receptor aceso. A porta está aberta.',0,1);}
- else if(e.tipo==='cofre'){}}
-const FINAL={};
-
-/* ---------- terminal genérico (coordenadas e cofre) ---------- */
-let TERM=null;
-function abreTerm(o){TERM=o;estado='term';$('tRot').textContent=o.rot;$('tTit').textContent=o.tit;$('tTxt').textContent=o.txt;
- const box=$('tEixos');box.innerHTML='';o.eixos.forEach((e,i)=>{const d=document.createElement('div');d.className='eixo';d.innerHTML=`<span>${e.nome}</span><div class="passo"><button aria-label="diminuir ${e.nome}">−</button><output>${fmtN(e.v)}</output><button aria-label="aumentar ${e.nome}">+</button></div>`;
-  const [bm,bp]=d.querySelectorAll('button');const out=d.querySelector('output');const muda=s=>{e.v=clamp(e.v+s,e.min,e.max);out.textContent=fmtN(e.v);parTerm();som('clique');};bm.onclick=()=>muda(-1);bp.onclick=()=>muda(1);e.muda=muda;box.appendChild(d);});
- $('tOk').textContent=o.ok;parTerm();$('term').hidden=false;}
-function parTerm(){const o=TERM;$('tPar').textContent=o.eixos.length===2&&o.eixos[0].nome==='x'&&o.eixos[1].nome==='y'&&o.rot.includes('coord')?`(${fmtN(o.eixos[0].v)}, ${fmtN(o.eixos[1].v)})`:o.eixos.map(e=>`${e.nome} = ${fmtN(e.v)}`).join('   ');}
-function fechaTerm(){$('term').hidden=true;if(estado==='term')estado='jogo';}
-$('tOk').onclick=()=>{const o=TERM;fechaTerm();o.fn(o.eixos.map(e=>e.v));};$('tFecha').onclick=fechaTerm;
-
-/* ---------- estudo ---------- */
-function abreAjuda(){if(estado!=='jogo')return;estado='ajuda';$('ajTit').textContent=F.nome;$('ajTxt').innerHTML=F.ajuda;$('ajuda').hidden=false;}
-function fechaAjuda(){$('ajuda').hidden=true;estado='jogo';}
-$('bAjuda').onclick=abreAjuda;$('ajOk').onclick=fechaAjuda;
 
 /* ---------- câmera ---------- */
 function enquadra(){
- const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.fov=cam.aspect<1?50:36;const pa=TOQUE&&cam.aspect>=1;
- const topo=pa?14:(TOQUE?120:96),baixo=pa?14:(TOQUE?250:96),ladoE=pa?175:16,ladoD=pa?150:16;
- cam.setViewOffset(w,h,(ladoD-ladoE)/2,(baixo-topo)/2,w,h);cam.updateProjectionMatrix();
- const e=58*D2R,mx=NW/2,mz=NH/2,pts=[[-mx,0,-mz],[mx,0,-mz],[-mx,0,mz],[mx,0,mz],[-mx,1,-mz],[mx,1,-mz]],v=new V3();
- const fx=1-(ladoE+ladoD)/w,fy=1-(topo+baixo)/h;let lo=4,hi=140;
- for(let i=0;i<26;i++){const d=(lo+hi)/2;cam.position.set(0,d*Math.sin(e),d*Math.cos(e)+.3);cam.lookAt(0,0,.3);cam.updateMatrixWorld();let ok=true;
-  for(const p of pts){v.set(...p).project(cam);if(Math.abs(v.x)>fx*.98||Math.abs(v.y)>fy*.98){ok=false;break;}}if(ok)hi=d;else lo=d;}
- CAMD=hi;cam.position.set(0,hi*Math.sin(e),hi*Math.cos(e)+.3);cam.lookAt(0,0,.3);cam.updateMatrixWorld();camAlvo.set(0,0,.3);camDist=hi;}
-let CAMD=20,ZOOM=false,camDist=20;const camAlvo=new V3();
-function camera(dt){const e=58*D2R,k=Math.min(1,dt*4);const ax=ZOOM?B.x:0,az=ZOOM?B.z+.3:.3,dd=ZOOM?Math.max(7,CAMD*.5):CAMD;
- camAlvo.x+=(ax-camAlvo.x)*k;camAlvo.z+=(az-camAlvo.z)*k;camDist+=(dd-camDist)*k;cam.position.set(camAlvo.x,camDist*Math.sin(e),camAlvo.z+camDist*Math.cos(e));cam.lookAt(camAlvo);}
-$('bZoom').onclick=()=>{ZOOM=!ZOOM;$('bZoom').setAttribute('aria-pressed',ZOOM);$('bZoom').style.background=ZOOM?'rgba(94,240,224,.35)':'';};
-function tamanho(){if(!R)return;R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);if(F)enquadra();}
+ if(!P)return;const asp=innerWidth/innerHeight;cam.aspect=asp;
+ const el=58*Math.PI/180;const topo=TOQUE&&innerHeight<520?70:96,baixo=(innerHeight<520?84:118)+(!$('fala').hidden?70:0);
+ const pts=[];for(const [r,c] of [[0,0],[0,P.W-1],[P.H-1,0],[P.H-1,P.W-1]])for(const y of [0,1]){pts.push(new THREE.Vector3(wx(c)+(c?.5:-.5),y,wz(r)+(r?.5:-.5)));}
+ const cy=(baixo-topo)/innerHeight;/* desloca o centro para fugir do HUD */
+ let lo=4,hi=80;
+ for(let i=0;i<28;i++){const d=(lo+hi)/2;cam.position.set(0,d*Math.sin(el),d*Math.cos(el));cam.lookAt(0,0,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  let ok=true;for(const p of pts){const q=p.clone().project(cam);const sx=(q.x+1)/2*innerWidth,sy=(1-q.y)/2*innerHeight;
+   if(sx<16||sx>innerWidth-16||sy<topo||sy>innerHeight-baixo){ok=false;break;}}
+  if(ok)hi=d;else lo=d;}
+ const d=hi;cam.position.set(0,d*Math.sin(el),d*Math.cos(el));
+ /* centraliza a área útil entre o topo e a linha do tempo */
+ cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+ const meio=(topo+(innerHeight-baixo))/2,dy=(meio-innerHeight/2)/innerHeight;
+ cam.setViewOffset(innerWidth,innerHeight,0,-dy*innerHeight,innerWidth,innerHeight);
+ /* busca de novo com o deslocamento aplicado */
+ lo=4;hi=80;for(let i=0;i<28;i++){const dd=(lo+hi)/2;cam.position.set(0,dd*Math.sin(el),dd*Math.cos(el));cam.lookAt(0,0,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  let ok=true;for(const p of pts){const q=p.clone().project(cam);const sx=(q.x+1)/2*innerWidth,sy=(1-q.y)/2*innerHeight;if(sx<16||sx>innerWidth-16||sy<topo||sy>innerHeight-baixo){ok=false;break;}}
+  if(ok)hi=dd;else lo=dd;}
+ cam.position.set(0,hi*Math.sin(el),hi*Math.cos(el));cam.lookAt(0,0,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+}
+function tamanho(){if(!R)return;R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);enquadra();}
 addEventListener('resize',tamanho);
 
-/* ---------- carregar fase ---------- */
-let estado='mapa',perf=0,ITENS_INI=[];
-function carrega(i){
- faseI=i;F=BPZ_FASES[i];limpa();calaTudo();alturas.length=0;trilhas.length=0;for(const k in BALS)delete BALS[k];COFRE=null;for(const k in PLANO)delete PLANO[k];for(const k in FINAL)delete FINAL[k];
- estado_.gate=false;estado_.ponte=false;
- MAP=F.mapa.map(l=>l.split(''));NH=MAP.length;NW=MAP[0].length;ITENS_INI=[];
- for(let r=0;r<NH;r++)for(let c=0;c<NW;c++){const ch=MAP[r][c];if(F.itens&&F.itens[ch]){ITENS_INI.push([ch,c,r]);MAP[r][c]=F.itens[ch].chao||'.';}}
- constroi();fazPorta();
- mqBotoes();mqBalanca('L','R','T','bal1');mqBalanca('J','K','U','bal2');mqCofre();mqLaser();mqPonte();mqPortao();mqPlano();
- for(const [ch,c,r] of ITENS_INI){const it=criaItem(ch,F.itens[ch],c,r);it.c0=c;it.r0=r;}
- ligacoes();
- // trilhas da balança e do cofre até a porta
- if(porta.c>=0&&F.liga.E){for(const s of F.liga.E){if(s==='bal1'||s==='bal2'){const t=achar(s==='bal1'?'T':'U');if(t.length)trilhas.push(trilha(t[0][0],t[0][1],porta.c,porta.r));}if(s==='cofre'){const z=achar('Z')[0];trilhas.push(trilha(z[0],z[1],porta.c,porta.r,0xff4fd8));}}}
- if(F.liga.G){const g=achar('G')[0],b=achar('B')[0],q=achar('Q')[0];const src=F.liga.G[0]==='B'?b:F.liga.G[0]==='Q'?q:null;if(src&&g){const tr=trilha(src[0],src[1],g[0],g[1]);REGRAS.push({vis(){tr.liga(estado_.gate);}});}}
- const s=achar('S')[0]||[1,1];
- Object.assign(B,{c:s[0],r:s[1],x:wx(s[0]),z:wz(s[1]),y:0,dir:0,mov:null,carrega:null,cai:0,vy:0,bump:0,alvoFace:null});caminho=[];
- BIPV.setMood(BIP,'feliz');
- passos=0;giros=0;pegadas=0;t0=perf;
- const mu=BPZ_MUNDOS[F.mundo-1],n=BPZ_FASES.filter(f=>f.mundo===F.mundo).indexOf(F)+1;
- $('hMundo').textContent=`Mundo ${F.mundo} · Fase ${n}`;$('hNome').textContent=F.nome;medHTML='';
- $('hObj').textContent=objetivo();
- for(const t of F.fala||[])falar(t);
- enquadra();
-}
+/* ---------- som ---------- */
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function som(tipo){if(!AC||!somOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+ const S={passo:[520,.03,.05,'triangle'],volta:[380,.03,.05,'triangle'],giro:[880,.08,.09,'square'],conta:[700,.12,.12,'sine'],bate:[140,.14,.18,'sawtooth'],salvo:[990,.2,.3,'sine'],erro:[200,.22,.12,'sawtooth'],vitoria:[660,.5,.16,'sine']}[tipo]||[440,.1,.1,'sine'];
+ o.type=S[3];o.frequency.setValueAtTime(S[0],t);if(tipo==='salvo'||tipo==='vitoria')o.frequency.exponentialRampToValueAtTime(S[0]*2,t+S[1]);if(tipo==='bate'||tipo==='erro')o.frequency.exponentialRampToValueAtTime(S[0]*.5,t+S[1]);
+ g.gain.setValueAtTime(S[2],t);g.gain.exponentialRampToValueAtTime(.001,t+S[1]+.05);o.start(t);o.stop(t+S[1]+.08);
+ if(tipo==='vitoria'){[880,1100,1320].forEach((f,i)=>{const o2=AC.createOscillator(),g2=AC.createGain();o2.connect(g2);g2.connect(AC.destination);o2.frequency.value=f;g2.gain.setValueAtTime(.12,t+.12*(i+1));g2.gain.exponentialRampToValueAtTime(.001,t+.12*(i+1)+.3);o2.start(t+.12*(i+1));o2.stop(t+.12*(i+1)+.32);});}}
+function marcaSom(){$('bSom').textContent=somOn?'🔊':'🔈';$('bSom').setAttribute('aria-label',somOn?'Som ligado':'Som desligado');}
+$('bSom').onclick=()=>{somOn=!somOn;ss('bipuzzle-som',somOn);marcaSom();};marcaSom();
 
-function objetivo(){if(F.objetivo)return F.objetivo;if(PLANO.titulo)return PLANO.titulo.replace('SAÍDA: ','Saída: ');const E=(F.liga&&F.liga.E)||[];
- if(E.includes('cofre'))return F.cofre.nomes.length>1?'Descubra x e y e abra o cofre':'Descubra o valor de x e abra o cofre';
- if(E.includes('rec'))return F.laser.receptores.length>1?'Acenda todos os receptores':'Acenda o receptor';
- if(E.includes('bal1')||E.includes('bal2'))return 'Equilibre a balança';return '';}
-/* ---------- estrelas ---------- */
-function estrelasDe(){
- const e=F.estrelas||{tipo:'nada'};let n=3,txt='',lin=[];
- const tempoS=perf-t0;
- if(e.tipo==='cubos'){const c=FINAL.cubos!=null?FINAL.cubos:(BALS[e.bal||'bal1']?BALS[e.bal||'bal1'].cubos():0);n=c<=e.min?3:c<=e.min+1?2:1;txt=`★★★ com ${e.min} cubos na balança`;lin=[['Cubos na balança',c],['Mínimo possível',e.min],['Passos',passos]];FINAL.med=c;}
- else if(e.tipo==='cofre'){const t=COFRE?COFRE.tent():1;n=t<=1?3:t<=2?2:1;txt='★★★ abrindo o cofre na primeira tentativa';lin=[['Tentativas no cofre',t],['Passos',passos]];FINAL.med=t;}
- else if(e.tipo==='giros'){n=giros<=e.par+2?3:giros<=e.par+8?2:1;txt=`★★★ com até ${e.par+2} giros`;const esp=REGRAS.find(g=>g.espelhos);lin=[['Giros',giros],['Espelhos no caminho',esp?esp.espelhos():0],['Passos',passos]];FINAL.med=giros;}
- else if(e.tipo==='pegadas'){n=pegadas<=e.min?3:pegadas<=e.min+2?2:1;txt=`★★★ pegando os espelhos só ${e.min} vezes`;lin=[['Vezes que pegou um espelho',pegadas],['Passos',passos]];FINAL.med=pegadas;}
- else if(e.tipo==='portais'){const t=PLANO.tent?PLANO.tent():1;n=t<=1?3:t<=2?2:1;txt='★★★ acertando o portal de primeira';lin=[['Portais abertos',t],['Quedas no abismo',PLANO.quedas?PLANO.quedas():0],['Passos',passos]];FINAL.med=t;}
- lin.push(['Tempo',Math.floor(tempoS/60)+':'+String(Math.round(tempoS)%60).padStart(2,'0')]);
- return {n,txt,lin};}
-function concluir(){
- if(estado!=='jogo')return;estado='card';som('acerto');BIPV.setMood(BIP,'festa');
- SAVE.f=lePz();const r=estrelasDe();const ant=SAVE.f[F.id]||{};const antS=+ant.s||0;const recorde=ant.m!=null&&FINAL.med<ant.m;
- salvaFase(F.id,{s:Math.max(antS,r.n),m:ant.m!=null?Math.min(ant.m,FINAL.med):FINAL.med,d:ant.d||Date.now()});
- const ganho=[];const moedas=antS?BIPV.POR_ESTRELA*Math.max(0,r.n-antS):BIPV.POR_FASE+BIPV.POR_ESTRELA*r.n;
- if(PID&&moedas)ganho.push(`+${moedas} Bipcoins`);
- if(PID&&BIPV.focoDe(PID)){if(!antS)ganho.push(`⚡+${BIPV.FOCO_AULA} de energia`);else{try{const e=BIPV.focoAula(PID,'z:'+F.id,antS,r.n);if(e)ganho.push(`⚡+${e} de energia`);}catch(x){}}}
- $('fade').style.opacity=.5;$('cTit').textContent=F.nome;$('cRot').textContent=`Mundo ${F.mundo} · fase concluída`;
- $('cEst').innerHTML=[1,2,3].map(i=>`<span class="${i<=r.n?'on':''}">★</span>`).join('');$('cEst').setAttribute('aria-label',r.n+' de 3 estrelas');
- $('cEstR').textContent=r.n<3?r.txt:'Solução enxuta!';
- $('cMed').innerHTML=r.lin.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
- $('cRec').hidden=!recorde;$('cTxt').textContent='';$('cGanho').textContent=ganho.join(' · ');$('cGanho').hidden=!ganho.length;
- const prox=BPZ_FASES[faseI+1];const ultDoMundo=!prox||prox.mundo!==F.mundo;
- $('cProx').textContent=ultDoMundo?'Voltar ao mapa':'Próxima fase';$('cProx').dataset.mapa=ultDoMundo?'1':'';
- if(ultDoMundo)$('cTxt').textContent=`Você terminou o mundo ${BPZ_MUNDOS[F.mundo-1].nome}!`;
- $('card').hidden=false;
+/* ---------- fala ---------- */
+function falar(t,aviso){$('falaTxt').innerHTML=t;$('fala').hidden=false;$('fala').classList.toggle('aviso',!!aviso);enquadra();}
+function calar(){if($('fala').hidden)return;$('fala').hidden=true;enquadra();}
+$('falaX').onclick=calar;
+
+/* ---------- fase ---------- */
+function objetivo(){const n=P.bips.length;const num=P.F.saida&&Object.keys(P.F.saida).length;
+ if(n>1)return 'Leve cada Bip até a saída da sua cor';return num?`Leve o Bip até a saída com o número ${P.cel[P.saidas.a[0]][P.saidas.a[1]].cond.txt.replace('= ','')}`:'Leve o Bip até a saída';}
+function carrega(i){
+ faseI=i;F=FASES[i];P=TEMPO.prepara(F);mostraN=!!MUNDOS[F.mundo-1].num;
+ document.documentElement.style.setProperty('--mc',MUNDOS[F.mundo-1].cor);
+ EV=[];dicas=0;acabou=false;tf=0;tocando=false;
+ constroi();resimula();
+ const j=FASES.filter(f=>f.mundo===F.mundo).indexOf(F)+1;
+ $('hRot').textContent=`Mundo ${F.mundo} · Fase ${j}`;$('hNome').textContent=F.nome;$('hObj').textContent=objetivo();
+ $('tSl').max=P.T;$('bDica').classList.remove('usada');
+ falar(F.fala||'');tamanho();atualizaTempo(true);
 }
-function vaiFase(i){$('card').hidden=true;$('sMapa').hidden=true;$('fade').style.opacity=1;
- setTimeout(()=>{carrega(i);estado='jogo';$('hud').hidden=false;$('fade').style.opacity=0;},360);}
+function resimula(){SIM=TEMPO.simula(P,EV);trilhas();marcas();medidas();}
+function marcas(){const T=P.T;let h='';for(const e of EV)h+=`<i style="left:${e.t/T*100}%"></i>`;if(SIM.fim>=0)h+=`<i class="fim" style="left:${SIM.fim/T*100}%" title="Todos salvos"></i>`;$('marcas').innerHTML=h;}
+function estrelasPor(g){if(!F.par)return 3;const n=g<=F.par?3:g<=F.par+2?2:1;return dicas>1?Math.min(2,n):n;}
+function medidas(){const g=TEMPO.toques(P,EV);const s=SAVE.f[F.id];
+ $('medidas').innerHTML=(F.par?`giros <b>${g}</b> · <span class="st">★★★</span> com ${F.par}`:'sem giros nesta fase')+(s?`<br>melhor <span class="st">${'★'.repeat(s.s)}</span>`:'');}
+
+/* ---------- tempo ---------- */
+let tAnt=0;
+function atualizaTempo(forca){
+ const t=Math.floor(tf+1e-6);$('tSl').value=t;$('tSl').style.setProperty('--p',(t/P.T*100)+'%');
+ $('tLbl').innerHTML=`turno<b>${t}<span style="font-size:.8rem;color:var(--muted)"> / ${P.T}</span></b>`;
+ $('tPlay').textContent=tocando?'⏸':'▶';$('tPlay').setAttribute('aria-label',tocando?'Pausar':'Tocar');
+ if(t!==tAnt&&!forca){
+  const fwd=t>tAnt;
+  if(Math.abs(t-tAnt)===1){const i=fwd?t:tAnt;
+   SIM.estados[i].forEach((b,k)=>{const ev=b.ev;if(!ev)return;
+    if(ev==='bate'){if(fwd)som('bate');return;}
+    if(ev.op&&mostraN){const inv={'+':'−','-':'+','x':'÷','/':'×'}[ev.op.op];pop(b.r,b.c,fwd?`${ev.op.txt}`:`${inv}${ev.op.n}`,fwd?`${ev.de} → ${b.v}`:`${b.v} → ${ev.de}`,fwd?'#ffd24a':'#ff8a3d');if(fwd)som('conta');}
+    if(ev.salvo&&fwd)som('salvo');});
+   if(!SIM.estados[i].some(b=>b.ev))som(fwd?'passo':'volta');}
+  if(fwd&&SIM.fim>=0&&t===SIM.fim&&!acabou){acabou=true;tocando=false;setTimeout(concluir,650);}
+  if(fwd&&t===P.T&&SIM.fim<0){tocando=false;som('erro');falar('O tempo acabou e '+(P.bips.length>1?'nem todos os Bips chegaram':'o Bip não chegou')+'. <b>Volte no tempo</b> e mude uma seta. A linha pontilhada mostra o caminho.',true);}
+ }
+ tAnt=t;
+}
+function vaiPara(t){tocando=false;tf=clamp(Math.round(t),0,P.T);atualizaTempo();}
+function toca(){audio();if(tocando){tocando=false;tf=Math.floor(tf);atualizaTempo();return;}
+ if(Math.floor(tf)>=P.T||(SIM.fim>=0&&Math.floor(tf)>=SIM.fim)){tf=0;tAnt=0;acabou=false;}
+ tocando=true;fechaPk();atualizaTempo();}
+$('tPlay').onclick=toca;$('tMenos').onclick=()=>{audio();vaiPara(Math.floor(tf)-1);};$('tMais').onclick=()=>{audio();vaiPara(Math.floor(tf)+1);};$('tIni').onclick=()=>{vaiPara(0);acabou=false;};
+$('tSl').addEventListener('input',()=>{audio();fechaPk();vaiPara(+$('tSl').value);});
+$('tSl').addEventListener('pointerdown',e=>e.stopPropagation());
+
+/* ---------- giros ---------- */
+let pkSeta=-1;
+function abrePk(s){const S=SETAS[s];const t=Math.floor(tf+1e-6);tf=t;tocando=false;atualizaTempo(true);
+ pkSeta=s;const v=new THREE.Vector3(wx(S.c),0,wz(S.r)).project(cam);
+ $('pk').style.left=clamp((v.x+1)/2*innerWidth,84,innerWidth-84)+'px';$('pk').style.top=clamp((1-v.y)/2*innerHeight,90,innerHeight-90)+'px';
+ const d=SIM.setasT[t][s];$('pk').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));
+ $('pkTxt').textContent=`turno ${t}`;$('pk').hidden=false;som('passo');}
+function fechaPk(){$('pk').hidden=true;pkSeta=-1;}
+$('pk').querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+ if(pkSeta<0)return;const t=Math.floor(tf+1e-6);EV=TEMPO.gira(P,EV,pkSeta,t,+b.dataset.d);acabou=false;som('giro');fechaPk();resimula();atualizaTempo(true);}));
+$('bLimpa').onclick=()=>{if(estado!=='jogo')return;EV=[];acabou=false;fechaPk();resimula();vaiPara(0);};
+
+/* ---------- dica: mostra o primeiro giro da solução que ainda não foi feito ---------- */
+function dica(){
+ if(estado!=='jogo'||!F.sol||!F.sol.length){falar(F.par?'Esta fase não tem dica.':'Aqui não precisa girar nada: aperte ▶ e veja.');return;}
+ const falta=F.sol.map(([t,s,d])=>({t,s,d})).find(e=>!EV.some(x=>x.t===e.t&&x.s===e.s&&x.d===e.d));
+ if(!falta){falar('Seus giros já estão iguais aos da solução. Aperte ▶!');return;}
+ dicas++;$('bDica').classList.add('usada');
+ const S=SETAS[falta.s];S.pisca=2.5;
+ if(dicas===1)falar(`Dica: preste atenção na <b>seta que está piscando</b>. Algo precisa mudar nela no <b>turno ${falta.t}</b>.`);
+ else{falar(`Dica: no <b>turno ${falta.t}</b>, aponte a seta que pisca para <b>${SETA_TXT[falta.d]}</b>. (Com duas dicas, a fase vale no máximo 2 estrelas.)`);vaiPara(falta.t);}
+}
+$('bDica').onclick=dica;
+
+/* ---------- fim da fase ---------- */
+function concluir(){
+ if(estado!=='jogo')return;estado='card';som('vitoria');BIPS.forEach(b=>BIPV.setMood(b.B,'festa'));
+ SAVE.f=lePz();const g=TEMPO.toques(P,EV);const n=estrelasPor(g);const ant=SAVE.f[F.id]||{};const antS=+ant.s||0;
+ salvaFase(F.id,{s:Math.max(antS,n),m:ant.m!=null?Math.min(ant.m,g):g,d:ant.d||Date.now()});
+ const ganho=[];const moedas=antS?BIPV.POR_ESTRELA*Math.max(0,n-antS):BIPV.POR_FASE+BIPV.POR_ESTRELA*n;
+ if(PID&&moedas)ganho.push(`+${moedas} Bipcoins`);
+ if(PID&&BIPV.focoDe&&BIPV.focoDe(PID)){if(!antS)ganho.push(`⚡+${BIPV.FOCO_AULA} de energia`);else{try{const e=BIPV.focoAula(PID,'z:'+F.id,antS,n);if(e)ganho.push(`⚡+${e} de energia`);}catch(x){}}}
+ const j=FASES.filter(f=>f.mundo===F.mundo).indexOf(F)+1;
+ $('fade').style.opacity=.45;$('cTit').textContent=F.nome;$('cRot').textContent=`Mundo ${F.mundo} · fase ${j} concluída`;
+ $('cEst').innerHTML=[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('');$('cEst').setAttribute('aria-label',n+' de 3 estrelas');
+ $('cEstR').textContent=!F.par?'Muito bem!':n===3?(g<F.par?'Você achou uma solução ainda menor que a nossa!':'Solução com o menor número de giros!'):(dicas>1&&g<=F.par?'Com duas dicas, a fase vale até 2 estrelas.':`★★★ com ${F.par} ${F.par>1?'giros':'giro'}. Dá para resolver com menos?`);
+ $('cMed').innerHTML=(F.par?`<span>Giros usados</span><b>${g}</b><span>Menor número possível</span><b>${F.par}</b>`:'')+`<span>Turnos até todos chegarem</span><b>${SIM.fim}</b>`+(dicas?`<span>Dicas</span><b>${dicas}</b>`:'');
+ $('cGanho').textContent=ganho.join(' · ');$('cGanho').hidden=!ganho.length;
+ const prox=FASES[faseI+1];const ult=!prox||prox.mundo!==F.mundo;
+ $('cProx').textContent=ult?'Voltar ao mapa':'Próxima fase';$('cProx').dataset.mapa=ult?'1':'';
+ $('cDe').hidden=!F.par||n===3;$('cMapa').hidden=ult;
+ $('cTxt').textContent=ult?(prox?`Você terminou o mundo ${MUNDOS[F.mundo-1].nome}! O próximo mundo está liberado.`:`Você terminou todos os mundos do Bipuzzle!`):'';
+ $('card').hidden=false;fechaPk();calar();
+}
+function vaiFase(i){$('card').hidden=true;$('sMapa').hidden=true;$('fade').style.opacity=1;fechaPk();
+ setTimeout(()=>{carrega(i);estado='jogo';$('hud').hidden=false;$('fade').style.opacity=0;},340);}
 $('cProx').onclick=()=>{if($('cProx').dataset.mapa)abreMapa();else vaiFase(faseI+1);};
-$('cMapa').onclick=()=>abreMapa();$('cDe').onclick=()=>vaiFase(faseI);
-$('bMapa').onclick=()=>abreMapa();$('bRe').onclick=()=>{if(estado==='jogo')vaiFase(faseI);};
+$('cMapa').onclick=()=>abreMapa();
+$('cDe').onclick=()=>{$('card').hidden=true;$('fade').style.opacity=0;estado='jogo';BIPS.forEach(b=>BIPV.setMood(b.B,'normal'));acabou=false;vaiPara(0);falar('Tente de novo com menos giros. Seus giros continuam lá: volte no tempo e troque.');};
+$('bMapa').onclick=()=>abreMapa();
 
 /* ---------- mapa de fases ---------- */
-function liberada(i){if(LIBERA_TUDO)return true;const f=BPZ_FASES[i];const ant=BPZ_FASES[i-1];return !ant||ant.mundo!==f.mundo||!!SAVE.f[ant.id];}
-function abreMapa(){estado='mapa';$('card').hidden=true;$('fade').style.opacity=0;$('hud').hidden=true;calaTudo();montaMapa();$('sMapa').hidden=false;}
+function liberada(i){if(LIBERA_TUDO)return true;const f=FASES[i];const ant=FASES[i-1];if(!ant)return true;
+ if(ant.mundo===f.mundo)return !!SAVE.f[ant.id];
+ return !!SAVE.f[ant.id];}
+function abreMapa(){estado='mapa';tocando=false;$('card').hidden=true;$('fade').style.opacity=0;$('hud').hidden=true;fechaPk();montaMapa();$('sMapa').hidden=false;$('nums').innerHTML='';}
 function montaMapa(){
- let tot=0,est=0;for(const f of BPZ_FASES){const s=SAVE.f[f.id];if(s){tot++;est+=s.s||0;}}
- $('resumo').innerHTML=`<div><b>${tot}</b><span>de ${BPZ_FASES.length} fases</span></div><div><b>${est}</b><span>de ${BPZ_FASES.length*3} estrelas</span></div>`;
+ SAVE.f=lePz();let tot=0,est=0;for(const f of FASES){const s=SAVE.f[f.id];if(s){tot++;est+=s.s||0;}}
+ $('resumo').innerHTML=`<div><b>${tot}</b><span>de ${FASES.length} fases</span></div><div><b>${est}</b><span>de ${FASES.length*3} estrelas</span></div>`;
  let h='';
- for(const m of BPZ_MUNDOS){const fs=BPZ_FASES.map((f,i)=>[f,i]).filter(([f])=>f.mundo===m.n);const feitas=fs.filter(([f])=>SAVE.f[f.id]).length;
+ for(const m of MUNDOS){const fs=FASES.map((f,i)=>[f,i]).filter(([f])=>f.mundo===m.n);const feitas=fs.filter(([f])=>SAVE.f[f.id]).length;
   let prox=-1;for(const [f,i] of fs)if(!SAVE.f[f.id]&&liberada(i)){prox=i;break;}
-  h+=`<section class="mundo" style="--mc:${m.cor}"><header><span class="n">MUNDO ${m.n}</span><h2>${m.nome}</h2><span>${m.area} · ${m.sub}</span><em>${feitas}/${fs.length}</em></header><div class="fases">`;
-  fs.forEach(([f,i],j)=>{const s=SAVE.f[f.id];const lib=liberada(i);const st=s?s.s:0;
-   h+=`<button class="fase${s?' feita':''}${i===prox?' prox':''}" data-f="${i}" ${lib?'':'disabled'} title="${f.nome} · ${f.ano}" aria-label="Fase ${j+1}: ${f.nome}${s?', '+st+' estrelas':''}${lib?'':', bloqueada'}"><b>${lib?j+1:'🔒'}</b><i>${[1,2,3].map(k=>`<span class="${k<=st?'on':''}">★</span>`).join('')}</i></button>`;});
+  const tranca=!liberada(fs[0][1]);
+  h+=`<section class="mundo${tranca?' tranca':''}" style="--mc:${m.cor}"><header><span class="n">MUNDO ${m.n}</span><h2>${m.nome}</h2><span>${m.area} · ${m.sub}</span><em>${tranca?'🔒 termine o mundo anterior':feitas+'/'+fs.length}</em></header><div class="fases">`;
+  fs.forEach(([f,i],j)=>{const s=SAVE.f[f.id];const lib=liberada(i);const st=s?s.s:0;const prova=j===fs.length-1;
+   h+=`<button class="fase${s?' feita':''}${i===prox?' prox':''}${prova?' prova':''}" data-f="${i}" ${lib?'':'disabled'} title="${f.nome}" aria-label="Fase ${j+1}: ${f.nome}${s?', '+st+' estrelas':''}${lib?'':', bloqueada'}"><b>${lib?(prova?'🏆':j+1):'🔒'}</b><i>${[1,2,3].map(k=>`<span class="${k<=st?'on':''}">★</span>`).join('')}</i></button>`;});
   h+='</div></section>';}
  $('mundos').innerHTML=h;
- $('mundos').querySelectorAll('.fase:not([disabled])').forEach(b=>b.onclick=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();vaiFase(+b.dataset.f);});
+ $('mundos').querySelectorAll('.fase:not([disabled])').forEach(b=>b.onclick=()=>{audio();vaiFase(+b.dataset.f);});
 }
-$('ctrl').innerHTML=TOQUE?'<span>Joystick: andar</span><span>Toque no chão: ir até lá</span><span>Botão amarelo: pegar, soltar e usar</span><span>↺ ↻: girar espelhos</span>':
- '<span><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> ou <kbd>WASD</kbd> andar</span><span><kbd>Espaço</kbd> pegar, soltar e usar</span><span><kbd>R</kbd> <kbd>Q</kbd> girar espelho</span><span><kbd>H</kbd> estudar</span><span>clique no chão para ir até lá</span>';
-function marcaQ(){document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.q===modo));}
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{modo=b.dataset.q;ss('bipuzzle-modo',modo);PR=Math.min(devicePixelRatio||1,MODOS[modo].max);marcaQ();tamanho();});marcaQ();
-$('voltar').onclick=voltar;
+$('ctrl').innerHTML=TOQUE?'<span>Toque numa seta amarela para escolher a direção</span><span>Arraste a linha do tempo ou o dedo no tabuleiro para ir e voltar</span><span>▶ toca a fase</span>':
+ '<span>Clique numa seta amarela para escolher a direção</span><span><kbd>←</kbd><kbd>→</kbd> turno a turno</span><span><kbd>Espaço</kbd> tocar e pausar</span><span>rodinha do mouse: ir e voltar no tempo</span><span><kbd>H</kbd> dica</span><span><kbd>R</kbd> desfazer giros</span>';
+$('voltar').onclick=voltar;$('aClassico').href='puzzle-classico.html'+location.hash;
 
 /* ---------- entrada ---------- */
-const K={};let joyX=0,joyY=0;const TECLA_DIR={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
 addEventListener('keydown',e=>{
- if(estado==='term'){if(e.code==='Escape')fechaTerm();else if(e.code==='Enter'){e.preventDefault();$('tOk').click();}
-  else{const o=TERM;const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowDown:[1,-1],ArrowUp:[1,1]}[e.code];if(m&&o.eixos[m[0]]){e.preventDefault();o.eixos[m[0]].muda(m[1]);}}return;}
- if(estado==='ajuda'){if(e.code==='Escape'||e.code==='KeyH')fechaAjuda();return;}
  if(estado==='card'){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();$('cProx').click();}return;}
  if(estado!=='jogo')return;
- if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
- if(!K[e.code]&&e.code in TECLA_DIR){caminho=[];pendDir=TECLA_DIR[e.code];}K[e.code]=true;
- if(e.code==='Space'||e.code==='KeyE'||e.code==='Enter')acao();if(e.code==='KeyR')girar(1);if(e.code==='KeyQ')girar(-1);
- if(e.code==='KeyH')abreAjuda();if(e.code==='KeyF')$('fps').hidden=!$('fps').hidden;if(e.code==='Escape')abreMapa();});
-addEventListener('keyup',e=>{K[e.code]=false;});addEventListener('blur',()=>{for(const k in K)K[k]=false;});
-const rc=new THREE.Raycaster(),_p=new THREE.Vector2(),_pl=new THREE.Plane(new V3(0,1,0),0),_hit=new V3();
-cv.addEventListener('pointerdown',e=>{if(estado!=='jogo')return;_p.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(_p,cam);
- if(rc.ray.intersectPlane(_pl,_hit)){const c=Math.round(_hit.x+NW/2-.5),r=Math.round(_hit.z+NH/2-.5);if(c>=0&&r>=0&&c<NW&&r<NH)irPara(c,r);}});
-{const J=$('joy'),Kn=$('joyK');let id=null,ox=0,oy=0;
- J.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;J.setPointerCapture(id);const b=J.getBoundingClientRect();ox=b.left+b.width/2;oy=b.top+b.height/2;mv(e);caminho=[];});
- const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-ox,dy=e.clientY-oy;const L=Math.hypot(dx,dy),m=48;if(L>m){dx*=m/L;dy*=m/L;}joyX=dx/m;joyY=-dy/m;Kn.style.transform=`translate(${dx}px,${dy}px)`;};
- J.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;joyX=joyY=0;Kn.style.transform='';};J.addEventListener('pointerup',up);J.addEventListener('pointercancel',up);}
-const tb=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f();});
-tb('tAcao',acao);tb('tGh',()=>girar(-1));tb('tGa',()=>girar(1));
+ if(!$('pk').hidden){const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.code];if(m!=null){e.preventDefault();$('pk').querySelector(`[data-d="${m}"]`).dispatchEvent(new Event('pointerdown'));return;}if(e.code==='Escape'){fechaPk();return;}}
+ if(e.code==='Space'){e.preventDefault();toca();}
+ else if(e.code==='ArrowRight'){e.preventDefault();audio();vaiPara(Math.floor(tf)+1);}
+ else if(e.code==='ArrowLeft'){e.preventDefault();audio();vaiPara(Math.floor(tf)-1);}
+ else if(e.code==='Home'){vaiPara(0);acabou=false;}
+ else if(e.code==='KeyH')dica();else if(e.code==='KeyR')$('bLimpa').click();else if(e.code==='Escape')abreMapa();});
+const rc=new THREE.Raycaster(),_p=new THREE.Vector2(),_pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),_hit=new THREE.Vector3();
+function celEm(x,y){_p.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);rc.setFromCamera(_p,cam);if(!rc.ray.intersectPlane(_pl,_hit))return null;
+ const c=Math.round(_hit.x+(P.W-1)/2),r=Math.round(_hit.z+(P.H-1)/2);if(c<0||r<0||c>=P.W||r>=P.H)return null;return [r,c];}
+let arr=null;
+cv.addEventListener('pointerdown',e=>{if(estado!=='jogo')return;audio();arr={x:e.clientX,y:e.clientY,t0:tf,mov:false,id:e.pointerId};});
+cv.addEventListener('pointermove',e=>{if(!arr||e.pointerId!==arr.id)return;const dx=e.clientX-arr.x;if(!arr.mov&&Math.abs(dx)>14){arr.mov=true;fechaPk();try{cv.setPointerCapture(arr.id)}catch(x){}}
+ if(arr.mov){const t=clamp(Math.round(arr.t0+dx/30),0,P.T);if(t!==Math.floor(tf))vaiPara(t);}});
+cv.addEventListener('pointerup',e=>{if(!arr||e.pointerId!==arr.id)return;const foi=arr.mov;arr=null;if(foi)return;
+ const q=celEm(e.clientX,e.clientY);if(!q){fechaPk();return;}const o=P.cel[q[0]][q[1]];
+ if(o.t==='seta'&&!o.fixa){if(pkSeta===o.i)fechaPk();else abrePk(o.i);}
+ else if(o.t==='seta'){fechaPk();falar('Esta seta é <b>fixa</b> (cinzenta): ela não gira.');}
+ else fechaPk();});
+cv.addEventListener('pointercancel',()=>{arr=null;});
+let roda=0;cv.addEventListener('wheel',e=>{if(estado!=='jogo')return;e.preventDefault();roda+=e.deltaY;if(Math.abs(roda)>40){fechaPk();vaiPara(Math.floor(tf)+(roda>0?1:-1));roda=0;}},{passive:false});
+document.addEventListener('pointerdown',e=>{if(!$('pk').hidden&&!e.target.closest('#pk')&&e.target!==cv)fechaPk();});
 
-/* ---------- dica ---------- */
-let dicaAnt='';
-function dica(){
- let t='';const [fc,fr]=frente();const it=itemEm(fc,fr);const k=(a,b)=>TOQUE?'':`<kbd>${b}</kbd> `;
- const nome=i=>i.tipo==='x'?`caixa ${i.nome}`:i.tipo==='balao'?`balão de ${fmtN(i.peso)} kg`:i.tipo==='divisor'?'divisor':i.tipo==='espelho'?'espelho':`cubo de ${i.peso} kg`;
- if(B.carrega){const c=B.carrega;t=podeSoltar(fc,fr)?`${k('Soltar','Espaço')}soltar ${nome(c)}`:'não dá para soltar aqui';if(c.rot&&!c.travado)t+=` · ${k('','R')}girar (${anguloDe(c)}°)`;}
- else if(it){if(it.preso&&!it.rot)t=it.tipo==='x'?`caixa ${it.nome} lacrada`:`bloco lacrado · ${it.peso} kg`;else if(it.rot)t=(it.preso?'espelho preso':`${k('Pegar','Espaço')}pegar ${nome(it)}`)+(it.travado?` · travado em ${anguloDe(it)}°`:` · ${k('','R')}girar (${anguloDe(it)}°)`);else t=`${k('Pegar','Espaço')}pegar ${nome(it)}`;}
- else if(tile(fc,fr)==='P')t=`${k('Usar','Espaço')}usar o terminal de coordenadas`;else if(tile(fc,fr)==='Z')t=`${k('Usar','Espaço')}usar o cofre`;
- if(t!==dicaAnt){dicaAnt=t;$('dica').innerHTML=t;$('dica').classList.toggle('on',!!t);}
- if(TOQUE){const lbl=B.carrega?'Soltar':('PZ'.includes(tile(fc,fr))?'Usar':'Pegar');if($('tAcao').textContent!==lbl)$('tAcao').textContent=lbl;
-  const ve=!!((B.carrega&&B.carrega.rot&&!B.carrega.travado)||(it&&it.rot&&!it.travado));if($('tGa').hidden===ve){$('tGa').hidden=$('tGh').hidden=!ve;}}
-}
-let medHTML='';
-function medidas(){const e=F.estrelas||{};let h='';
- if(e.tipo==='cubos'){const b=BALS[e.bal||'bal1'];h=`cubos na balança <b>${b?b.cubos():0}</b>`;}
- else if(e.tipo==='cofre')h=`tentativas no cofre <b>${COFRE?COFRE.tent():0}</b>`;
- else if(e.tipo==='giros')h=`giros <b>${giros}</b>`;else if(e.tipo==='pegadas')h=`espelhos pegos <b>${pegadas}</b>`;
- else if(e.tipo==='portais')h=`portais abertos <b>${PLANO.tent?PLANO.tent():0}</b>`;
- const s=SAVE.f[F.id];if(s)h+=`<br>melhor <b>${'★'.repeat(s.s)}</b>`;
- if(h!==medHTML){medHTML=h;$('medidas').innerHTML=h;}}
+/* ---------- contas que flutuam ---------- */
+function pop(r,c,txt,sub,cor){const v=new THREE.Vector3(wx(c),.9,wz(r)).project(cam);const el=document.createElement('div');el.className='pop';el.style.setProperty('--c',cor);
+ el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight)+'px';el.innerHTML=`${txt}<small>${sub}</small>`;document.body.appendChild(el);setTimeout(()=>el.remove(),1150);}
 
 /* ---------- visual ---------- */
+const yawDir=d=>[Math.PI,Math.PI/2,0,-Math.PI/2][d];
+let perf=0;
 function visual(dt){
- const hc=alturaChao(B.c,B.r);
- let d=yawDir(B.dir)-BIP.g.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;BIP.g.rotation.y+=d*Math.min(1,dt*16);
- B.bump=Math.max(0,B.bump-dt);const bp=Math.sin(B.bump/.18*Math.PI)*.08;
- BIP.g.position.set(B.x+DIRS[B.dir][0]*bp,(B.cai?B.y:hc)+(B.mov?Math.abs(Math.sin(B.mov.t*Math.PI))*.05:0),B.z+DIRS[B.dir][1]*bp);
- if(B.cai)BIP.g.rotation.z+=dt*4;else BIP.g.rotation.z=0;
- const sw=B.mov?Math.sin(perf*16)*.6:0;BIP.legs[0].rotation.x=sw;BIP.legs[1].rotation.x=-sw;
- if(B.carrega){BIP.arms[0].rotation.x=BIP.arms[1].rotation.x=Math.PI;}else{BIP.arms[0].rotation.x=-sw*.7;BIP.arms[1].rotation.x=sw*.7;}
- BIPV.tick(BIP,perf,dt);BIP.sombra.visible=!B.cai;BIP.sombra.position.set(B.x,hc+.01,B.z);
- for(const it of ITENS){let tx,ty,tz;
-  if(it.carregado){tx=BIP.g.position.x;ty=BIP.g.position.y+1.12;tz=BIP.g.position.z;}else{tx=wx(it.c);tz=wz(it.r);ty=alturaChao(it.c,it.r);}
-  if(it.anim){it.anim.t+=dt/.2;const t=Math.min(1,it.anim.t);it.g.position.set(it.anim.de.x+(tx-it.anim.de.x)*t,it.anim.de.y+(ty-it.anim.de.y)*t+Math.sin(t*Math.PI)*.35,it.anim.de.z+(tz-it.anim.de.z)*t);if(t>=1)it.anim=null;}else it.g.position.set(tx,ty,tz);
-  if(it.balao){it.balao.position.x=Math.sin(perf*1.3+it.c)*.05;}
-  if(it.rot){it.yv+=(it.yaw-it.yv)*Math.min(1,dt*14);it.rot.rotation.y=it.yv;const a=anguloDe(it);if(a!==it.angAnt){it.angAnt=a;const o=it.rotulo.map;it.rotulo.map=texAng(a+'°'+(it.travado?' fixo':''),it.travado);if(o)o.dispose();}}
-  it.sombra.visible=!it.carregado;if(!it.carregado){it.sombra.position.set(it.g.position.x,ty+.009,it.g.position.z);it.sombra.scale.set(1.05,1,1.05);}}
- if(porta.tick)porta.tick(dt);
+ perf+=dt;
+ const t0=Math.floor(tf+1e-6),t1=Math.min(P.T,t0+1),fr=tocando?tf-t0:0;
+ const E0=SIM.estados[t0],E1=SIM.estados[t1];
+ /* setas giratórias: direção no turno atual */
+ const ds=SIM.setasT[t0];
+ SETAS.forEach((S,i)=>{if(!S)return;const alvo=-ds[i]*Math.PI/2;let d=alvo-S.g.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;S.g.rotation.y+=d*Math.min(1,dt*14);
+  if(S.pisca>0){S.pisca-=dt;S.an.material.opacity=.5+.5*Math.abs(Math.sin(perf*8));S.an.scale.setScalar(1+.15*Math.abs(Math.sin(perf*8)));}else{S.an.material.opacity=.9;S.an.scale.setScalar(1);}
+  S.an.material.color.setHex(pkSeta===i?0xffffff:0xffd24a);});
+ for(const fx of TILES){fx.t+=dt;fx.gl.material.opacity=.5+.25*Math.sin(fx.t*2.2);}
+ BIPS.forEach((b,i)=>{const a=E0[i],z=E1[i];let x=wx(a.c),zz=wz(a.r),y=0,esc=.6,vis=true;
+  if(a.salvo){vis=false;}
+  else{let fz=fr;if(z.salvo){/* entrando na saída */x+=(wx(z.c)-x)*fz;zz+=(wz(z.r)-zz)*fz;y=-fz*.25;esc=.6*(1-fz*.85);}
+   else if(z.r!==a.r||z.c!==a.c){x+=(wx(z.c)-x)*fz;zz+=(wz(z.r)-zz)*fz;y=Math.abs(Math.sin(fz*Math.PI))*.07;}
+   else if(z.ev==='bate'){const k=Math.sin(fz*Math.PI)*.18;x+=[0,1,0,-1][a.d]*k;zz+=[-1,0,1,0][a.d]*k;}
+   const dirAlvo=fr>.05&&!(z.r===a.r&&z.c===a.c)?z.d:a.d;let yaw=yawDir(dirAlvo),d=yaw-b.B.g.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;b.B.g.rotation.y+=d*Math.min(1,dt*(tocando?16:30));}
+  b.B.g.visible=vis;b.sombra.visible=vis;b.B.g.position.set(x,y,zz);b.B.g.scale.setScalar(esc);b.sombra.position.set(x,.02,zz);
+  const sw=tocando&&vis?Math.sin(perf*14)*.5:0;b.B.legs[0].rotation.x=sw;b.B.legs[1].rotation.x=-sw;b.B.arms[0].rotation.x=-sw*.6;b.B.arms[1].rotation.x=sw*.6;
+  BIPV.tick(b.B,perf,dt);
+  if(mostraN&&vis){const v=new THREE.Vector3(x,y+1.7*esc,zz).project(cam);b.el.hidden=false;b.el.style.transform=`translate(${((v.x+1)/2*innerWidth).toFixed(1)}px,${((1-v.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
+   const val=fr>.5&&!z.salvo?z.v:a.v;if(b.v!==val){b.v=val;b.el.textContent=val;}}
+  else b.el.hidden=true;});
 }
 
 /* ---------- laço ---------- */
-let ult=performance.now(),acc=0,nq=0,cF=0,tF=0;
-function qualidade(dt){acc+=dt;nq++;tF+=dt;cF++;
- if(tF>.5){if(!$('fps').hidden)$('fps').textContent=`${Math.round(cF/tF)} fps · ${PR.toFixed(2)}x`;tF=0;cF=0;}
- if(acc<1.5)return;const ms=acc/nq*1000;acc=0;nq=0;const md=MODOS[modo];
- if(ms>21&&PR>md.min){PR=Math.max(md.min,PR-.12);tamanho();}else if(ms<13.5&&PR<Math.min(md.max,devicePixelRatio||1)){PR=Math.min(md.max,PR+.06);tamanho();}}
+const VEL=3.2;let ult=performance.now();
 function quadro(t){
  requestAnimationFrame(quadro);const dt=Math.min(.05,(t-ult)/1000)*(window.ACEL||1);ult=t;
- if(!R||!F||estado==='mapa')return;
- qualidade(dt);
- if(estado==='jogo'){perf+=dt;const n=Math.ceil(dt/.0167),h=dt/n;for(let i=0;i<n;i++){for(const g of REGRAS)g.fis&&g.fis(h);passoBip(h);}passoFala(dt);dica();medidas();}
- visual(dt);for(const g of REGRAS)g.vis&&g.vis(dt);
- camera(dt);R.render(cena,cam);}
-if(R){criaBip();montaMapa();tamanho();requestAnimationFrame(quadro);}
-window.BPZ={B,ITENS,get SIG(){return SIG},carrega,vaiFase,get F(){return F},get estado(){return estado},acao,girar,irPara,PLANO,porta,estado_,get R(){return R},get PR(){return PR},abreTerm,get TERM(){return TERM},BALS};
+ if(!R||!P||estado==='mapa')return;
+ if(tocando&&estado==='jogo'){const lim=SIM.fim>=0?SIM.fim:P.T;tf=Math.min(lim,tf+dt*VEL);if(tf>=lim)tf=lim;
+  if(Math.floor(tf+1e-6)!==tAnt)atualizaTempo();if(tf>=lim){tocando=false;atualizaTempo();}}
+ visual(dt);R.render(cena,cam);}
+if(R){montaMapa();tamanho();requestAnimationFrame(quadro);}
+window.BPZ={cam,get F(){return F},get P(){return P},get SIM(){return SIM},get EV(){return EV},set EV(v){EV=v;resimula();},get estado(){return estado},get tf(){return tf},vaiFase,vaiPara,toca,abrePk,resimula,concluir,dica,FASES,SAVE};
 </script>
 
 </body>

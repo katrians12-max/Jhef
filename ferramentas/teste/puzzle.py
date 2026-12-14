@@ -1,4 +1,4 @@
-"""Bipuzzle: o card no menu, as 30 fases resolvidas pela solução esperada, estrelas, Bipcoins, energia do Modo foco,
+"""Bipuzzle (o novo, da linha do tempo, abre pelo menu; o Clássico fica em puzzle-classico.html): o card no menu, as 30 fases do Clássico resolvidas pela solução esperada, estrelas, Bipcoins, energia do Modo foco,
 fases travadas em ordem e o progresso subindo para a nuvem (dentro da chave do Runner)."""
 import asyncio,sys,subprocess,json
 from playwright.async_api import async_playwright
@@ -44,33 +44,33 @@ async def main():
         await A.goto(B+'/');await A.click('#bTurma');await A.click('#bTurmaNova')
         await A.fill('#nCod',code);await A.fill('#nApe','Bia');await A.fill('#nPin','1234');await A.fill('#nPin2','1234');await A.click('#bNovaOk')
         await A.wait_for_selector('#scrMenu:not([hidden])',timeout=12000);await A.wait_for_timeout(400)
-        check('menu tem o card do Bipuzzle com 0 de 30 fases',await A.is_visible('#zGo') and '0 de 30 fases' in await A.inner_text('#zTxt'),await A.inner_text('#zTxt'))
+        check('menu tem o card do Bipuzzle com 0 de 70 fases (40 novas + 30 do Clássico)',await A.is_visible('#zGo') and '0 de 70 fases' in await A.inner_text('#zTxt'),await A.inner_text('#zTxt'))
         check('o Bipuzzle fica livre mesmo sem energia (é de aprender)',not await A.is_disabled('#zGo'))
         coins0=int((await A.inner_text('#coinN')).replace('.',''))
         await A.screenshot(path=OUT+'pz-menu.png')
         await A.click('#zGo');await A.wait_for_timeout(1800);f=A.frames[1]
-        check('o Bipuzzle abre dentro do site com o mapa dos 3 mundos',await f.locator('.mundo').count()==3 and await f.locator('.fase').count()==30)
-        check('só a 1ª fase de cada mundo está aberta no começo',await f.locator('.fase:not([disabled])').count()==3,await f.locator('.fase:not([disabled])').count())
-        await f.evaluate('window.ACEL=3');await f.click('.fase[data-f="0"]');await f.wait_for_timeout(1200)
-        r=await f.evaluate(SOL)
-        check('fase 1 resolvida pela solução esperada',r=='card' and await f.is_visible('#card'),r)
+        check('o Bipuzzle abre dentro do site com o mapa dos 4 mundos',await f.locator('.mundo').count()==4 and await f.locator('.fase').count()==40)
+        check('só a 1ª fase está aberta no começo',await f.locator('.fase:not([disabled])').count()==1,await f.locator('.fase:not([disabled])').count())
+        await f.evaluate('window.ACEL=4');await f.click('.fase[data-f="0"]');await f.wait_for_timeout(1200)
+        await f.click('#tPlay');await f.wait_for_selector('#card:not([hidden])',timeout=15000)
+        check('fase 1 resolvida apertando ▶',await f.is_visible('#card'))
         g=await f.inner_text('#cGanho') if await f.is_visible('#cGanho') else ''
         est=(await f.locator('#cEst .on').count())
         check('o cartão mostra os Bipcoins e a energia ganhos',f'+{10+5*est} Bipcoins' in g and '⚡+2' in g,g)
         await A.screenshot(path=OUT+'pz-card.png')
         pz=await f.evaluate("JSON.parse(localStorage.getItem('bipsite-runner:'+location.hash.slice(3))).pz")
-        check('progresso salvo na chave do Runner (pz)',pz and pz.get('eq1',{}).get('s')==est,pz)
+        check('progresso salvo na chave do Runner (pz)',pz and pz.get('t1_1',{}).get('s')==est,pz)
         await f.click('#cMapa');await f.wait_for_timeout(400)
         check('depois da fase 1, a fase 2 abre e a 3 continua travada',not await f.is_disabled('.fase[data-f="1"]') and await f.is_disabled('.fase[data-f="2"]'))
         await f.click('#voltar');await A.wait_for_timeout(1500)
         check('o botão voltar fecha o jogo e volta ao menu',await A.is_hidden('#play'))
-        check('menu mostra 1 de 30 fases e as estrelas',('1 de 30 fases' in await A.inner_text('#zTxt')) and f'{est} ★' in await A.inner_text('#zStar'))
+        check('menu mostra 1 de 70 fases e as estrelas',('1 de 70 fases' in await A.inner_text('#zTxt')) and f'{est} ★' in await A.inner_text('#zStar'))
         coins1=int((await A.inner_text('#coinN')).replace('.',''))
         check(f'Bipcoins subiram {10+5*est}',coins1-coins0==10+5*est,(coins0,coins1))
         e=await A.evaluate("BIPV.energia(cur)")
         check('fase nova do Bipuzzle dá ⚡2 no Modo foco',e['energia']==2,e)
         await A.wait_for_timeout(2500)
-        v=db("select dados->'pz'->'eq1'->>'s' from progresso where jogo='runner'")
+        v=db("select dados->'pz'->'t1_1'->>'s' from progresso where jogo='runner'")
         check('o progresso do Bipuzzle sobe para a nuvem',v==str(est),v)
         m=await A.evaluate("JSON.stringify(mergePz({a:{s:1,m:5,d:10},b:{s:3,m:2,d:5}},{a:{s:2,m:7,d:8},c:{s:1,m:1,d:1}}))")
         check('juntar progresso de dois aparelhos: maior estrela, menor medida',json.loads(m)=={'a':{'s':2,'m':5,'d':8},'b':{'s':3,'m':2,'d':5},'c':{'s':1,'m':1,'d':1}},m)
@@ -84,9 +84,9 @@ async def main():
         await P.screenshot(path=OUT+'pz-prof.png',full_page=True)
         check('sem erros de página',not(eP+e1),eP+e1)
         if TODAS:
-            print('AS 30 FASES')
+            print('AS 30 FASES DO CLÁSSICO')
             c2,Z,e2=await ctx(b)
-            await Z.goto(B+'/puzzle.html');await Z.wait_for_timeout(800);await Z.evaluate('window.ACEL=3')
+            await Z.goto(B+'/puzzle-classico.html');await Z.wait_for_timeout(800);await Z.evaluate('window.ACEL=3')
             n=await Z.evaluate('BPZ_FASES.length');falhas=[]
             for i in range(n):
                 await Z.evaluate(f'BPZ.vaiFase({i})');await Z.wait_for_timeout(900)
