@@ -80,7 +80,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .tempos .v{background:rgba(60,110,40,.85)}
 .palp{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:3;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:700;pointer-events:none;white-space:nowrap}
 .palp b{color:var(--ouro)}
-.cmds{position:fixed;left:16px;bottom:16px;display:flex;gap:8px;z-index:3}.cmds button{min-height:40px}
+.cmds{position:fixed;left:126px;bottom:16px;display:flex;gap:8px;z-index:3}/* à direita do botão Som */.cmds button{min-height:40px}
 .proxc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;text-align:center;pointer-events:none;background:var(--glass);border:3px solid var(--ouro);border-radius:22px;padding:18px 34px;animation:surge .35s ease}
 .proxc small{display:block;font-family:"Rye",serif;color:var(--ouro);font-size:1.2rem}
 .proxc b{display:block;font:800 clamp(2rem,5vw,3.6rem)/1.1 "Baloo 2",sans-serif}
@@ -357,7 +357,7 @@ function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRI
   $("tDest").innerHTML=(rap?`<div><small>⚡ Saque mais rápido</small><b>${esc(rap.nome)}</b> · ${seg(rap.melhor)}</div>`:"")+(pals[0]&&pals[0].pal?`<div><small>🔮 Melhor palpiteiro</small><b>${esc(pals[0].nome)}</b> · ${pals[0].pal} de ${pals[0].palN}</div>`:"")+`<div><small>⏱ Tempo médio dos vencedores</small><b>${med?seg(med):"—"}</b></div>`;
   OLIMP.registra(SALA,[...alunos.values()].filter(a=>naChave.has(a.id)||a.palN).map(a=>{const k=rk.indexOf(a);const m=k==0?"o":k==1?"p":k==2?"b":null;return {id:a.id,nome:a.nome,pts:a.vit*3+a.pal+(m=="o"?15:m=="p"?10:m=="b"?6:0),m}}));
   OLIMP.botoes($("tPod").querySelector(".acts"),RT,SALA,COD,modo);
-  limpaRua();const C=alunos.get(campeao);if(C){const D=boneco(C);if(!D.braco)armaNaMao(D,0);D.alvo.set(0,0,2);D.pos.copy(D.alvo);D.G.position.copy(D.pos);D.olha=0;D.alvoId=null;D.cai=0;D.saca=0;D.ch.visible=true;D.P.inner.rotation.set(0,0,0);D.P.inner.position.set(0,0,0);D.venceu=1;D.G.visible=true;ativos=[D]}
+  limpaRua();const C=alunos.get(campeao);if(C){const D=boneco(C);if(!D.braco)armaNaMao(D,0);D.alvo.set(0,0,2);D.pos.copy(D.alvo);D.G.position.copy(D.pos);D.olha=0;D.alvoId=null;D.cai=0;D.saca=0;D.ch.visible=true;D.fis=null;D.P.inner.rotation.set(0,0,0);D.P.inner.position.set(0,0,0);D.P.inner.scale.setScalar(.68);D.venceu=1;D.G.visible=true;ativos=[D]}
   $("tPod").hidden=false;manda()}
  $("tFim").onclick=()=>{if(fase!="fim")fim()};
  $("tVerCh").onclick=()=>{$("tPod").hidden=true;$("tChv").hidden=false;desenhaChaves();setTimeout(()=>{if(fase=="fim"){$("tChv").hidden=true;$("tPod").hidden=false}},9000)};
@@ -462,18 +462,21 @@ function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRI
  function limpaRua(){for(const D of Object.values(bonecos)){D.G.visible=false;if(D.solto){cena.remove(D.solto.g);D.ch.visible=true;D.solto=null}D.estrelas.forEach(s=>cena.remove(s));D.estrelas=[]}ativos=[]}
  /* posições: duelo = frente a frente na rua; impasse = triângulo */
  function montaDuelistas(){limpaRua();const n=du.ids.length;
-  du.ids.forEach((id,i)=>{const a=alunos.get(id),D=boneco(a);D.G.visible=true;D.saca=0;D.cai=0;D.venceu=0;D.trava=0;D.alvoId=null;D.ch.visible=true;D.P.inner.rotation.set(0,0,0);D.P.inner.position.set(0,0,0);D.G.rotation.set(0,0,0);
+  du.ids.forEach((id,i)=>{const a=alunos.get(id),D=boneco(a);D.G.visible=true;D.saca=0;D.cai=0;D.venceu=0;D.trava=0;D.alvoId=null;D.ch.visible=true;D.fis=null;D.P.inner.rotation.set(0,0,0);D.P.inner.position.set(0,0,0);D.P.inner.scale.setScalar(.68);D.G.rotation.set(0,0,0);
    D.cm.color.setHex(CHAPEU[i%3]).convertSRGBToLinear();D.lm.color.copy(corT(a.cor)).convertSRGBToLinear();D.et.material.map=etiqueta(a);D.et.material.needsUpdate=true;
    if(n==2){const sd=i?1:-1;D.alvo.set(sd*4.4,0,0);D.pos.set(sd*8,0,-6.5);D.olha=sd>0?-Math.PI/2:Math.PI/2;armaNaMao(D,sd>0?1:0)}
    else{const an=Math.PI/2+i*Math.PI*2/3,r=3.4;D.alvo.set(Math.cos(an)*r,0,Math.sin(an)*r-.6);D.pos.set(Math.cos(an)*8,0,Math.sin(an)*8-5);D.olha=Math.atan2(-D.alvo.x,-.6-D.alvo.z);armaNaMao(D,1);D.alvoId=du.ids[(i+1)%3]}
    D.G.position.copy(D.pos);ativos.push(D)})}
- /* o tiro: clarão, fumaça, o chapéu do outro voa e ele cai sentado, tonto */
+ /* o tiro: clarão, fumaça, o chapéu do outro voa e ele tomba para trás, quica no chão e fica deitado, tonto */
  const luzTiro=new THREE.PointLight(0xffc070,0,14,2);cena.add(luzTiro);let lento=0,treme=0;
  function disparo(v,p){const A=bonecos[v],B=bonecos[p];if(!A||!B)return;A.saca=1;A.alvoId=p;A.virar=1;TRILHA.efeito("revolver");
   setTimeout(()=>{const bp=new THREE.Vector3();A.arma.userData.boca.getWorldPosition(bp);for(let i=0;i<5;i++)solta(fumacaT,bp,new THREE.Vector3(rnd(-.4,.4),rnd(.2,.8),rnd(-.3,.3)),rnd(1,1.8),rnd(.5,.9),2.5,false);
    solta(clT,bp,new THREE.Vector3(),.12,1.6,1,true);luzTiro.position.copy(bp);luzTiro.intensity=8;
    /* o chapéu do perdedor sai voando */B.ch.updateMatrixWorld(true);const wp=new THREE.Vector3();B.ch.getWorldPosition(wp);const voa=B.ch.clone(true);voa.position.copy(wp);voa.quaternion.setFromRotationMatrix(B.ch.matrixWorld);voa.scale.setScalar(.68);cena.add(voa);B.ch.visible=false;
    const dir=new THREE.Vector3().subVectors(B.pos,A.pos).setY(0).normalize();B.solto={g:voa,v:new THREE.Vector3(dir.x*3.5,6.5,dir.z*3.5+rnd(-.5,.5)),r:new THREE.Vector3(rnd(4,8),rnd(-3,3),rnd(6,10))};
+   /* a queda: vira de frente para quem atirou e cai de costas (física em anima) */
+   B.alvoId=v;B.G.rotation.y=Math.atan2(A.pos.x-B.pos.x,A.pos.z-B.pos.z);
+   B.fis={th:.04,w:3.2,vs:2.6,dir:dir.clone(),noChao:false,tc:0,quica:0,br:{x:B.braco.rotation.x,v:-6},ou:{x:0,v:-4},pe:{x:0,v:0},am:0};
    B.cai=.001;TRILHA.efeito("chapeu");lento=.9;treme=.25;
    for(let i=0;i<3;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:estrelaT,transparent:true,depthWrite:false}));s.scale.setScalar(.4);cena.add(s);B.estrelas.push(s)}
    setTimeout(()=>{if(du&&du.sub=="tiro"&&du.vivos.length<2){A.venceu=1;TRILHA.efeito("torcida")}},900)},120)}
@@ -503,13 +506,38 @@ function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRI
   D.braco.rotation.x+=(alvoBraco-D.braco.rotation.x)*Math.min(1,dt*(sacando?22:6));D.braco.rotation.z=D.trava>0?Math.sin(t*40)*.15:0;
   outro.rotation.x=anda?Math.sin(t*9+1)*.5:D.venceu?0:-.15;outro.rotation.z=(D.braco===P.arms[0]?1:-1)*.12;
   if(anda){P.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*9+i*Math.PI)*.5);P.inner.position.y=Math.abs(Math.sin(t*9))*.05}
-  else if(D.cai>0){D.cai=Math.min(1,D.cai+dt*2.2);const u=D.cai;P.inner.rotation.x=-.9*u;P.inner.position.y=-.55*u;P.legs.forEach(l=>l.rotation.x=-1.4*u);D.braco.rotation.x=-1.6*u;outro.rotation.x=-1.6*u;
-   D.estrelas.forEach((s,i)=>{const a=t*4+i*Math.PI*2/3,h=D.G.localToWorld(new THREE.Vector3(0,2.2,0));s.position.set(h.x+Math.cos(a)*.75,h.y+.2+Math.sin(t*6+i)*.08,h.z+Math.sin(a)*.75);s.visible=u>.6})}
-  else{P.legs.forEach(l=>l.rotation.x=0);P.inner.position.y=Math.sin(t*2+D.ph)*.015;P.inner.rotation.x=0}
+  else if(D.cai>0&&D.fis){quedaFisica(D,t,dt,outro)}
+  else{P.legs.forEach(l=>{l.rotation.x=0;l.rotation.z=0});P.inner.position.y=Math.sin(t*2+D.ph)*.015;P.inner.rotation.x=0}
   if(D.solto){const s=D.solto;s.v.y-=14*dt;s.g.position.addScaledVector(s.v,dt);s.g.rotation.x+=s.r.x*dt;s.g.rotation.z+=s.r.z*dt;if(s.g.position.y<.05){s.g.position.y=.05;s.v.set(s.v.x*.4,Math.abs(s.v.y)*.25,s.v.z*.4);s.r.multiplyScalar(.4)}}
   D.et.visible=!!du&&["intro","entrada"].includes(du.sub)&&!D.cai;
   let h="normal";if(D.cai>0)h="ops";else if(D.venceu)h="festa";else if(D.trava>0)h="ops";else if(du&&["olhares","espera","saque"].includes(du.sub))h="pensa";else if(fase=="fim")h="festa";
   if(h!==D.humor){try{BIPV.setMood(P,h)}catch(e){}D.humor=h}}
+ /* ---- a queda de costas: o corpo gira no calcanhar como um pêndulo invertido (a gravidade acelera o tombo),
+    bate no chão e quica duas ou três vezes; ao mesmo tempo escorrega para trás com atrito.
+    Braços e pernas são molas com amortecimento, então ficam "moles": atrasam no tombo e chacoalham na batida. ---- */
+ const VQ=new THREE.Vector3(),DEITADO=Math.PI/2;
+ const mola=(m,alvo,k,c,dt)=>{m.v+=((alvo-m.x)*k-m.v*c)*dt;m.x+=m.v*dt};
+ function quedaFisica(D,t,dt,outro){const F=D.fis,P=D.P;D.cai+=dt;
+  if(!F.noChao){F.w+=10.5*Math.sin(F.th)*dt;F.th+=F.w*dt;
+   if(F.th>=DEITADO){F.th=DEITADO;if(F.w>1.1){F.w=-F.w*.32;F.quica++;F.am=1;F.br.v-=10;F.ou.v-=9;F.pe.v-=12;batida(D,F.quica==1)}else{F.w=0;F.noChao=true}}}
+  else F.tc+=dt;
+  F.am=Math.max(0,F.am-dt*3);
+  const atr=F.th>1.35?9:2.5;F.vs=Math.max(0,F.vs-atr*dt);D.pos.addScaledVector(F.dir,F.vs*dt);D.alvo.copy(D.pos);D.G.position.copy(D.pos);
+  const u=F.th/DEITADO,deit=F.noChao;
+  /* braços: no tombo ficam para a frente (atrasam), deitado vão para cima da cabeça, abertos */
+  mola(F.br,deit?-2.75:-1-u*1.4,50,6,dt);mola(F.ou,deit?-2.55:-.8-u*1.3,46,6,dt);
+  /* pernas: sobem um pouco no tombo e chutam no ar quando bate no chão */
+  mola(F.pe,deit?-.42+Math.sin(F.tc*2.5)*.03*Math.max(0,1-F.tc):-.15-u*.35,60,7,dt);
+  P.inner.rotation.x=-F.th;P.inner.position.y=.28*Math.sin(F.th)+F.am*.06;P.inner.position.z=-.22*Math.sin(F.th);
+  /* achata um pouquinho na batida */const q=F.am*.08;P.inner.scale.set(.68*(1+q),.68*(1-q*1.4),.68*(1+q));
+  P.legs.forEach((l,i)=>{l.rotation.x=F.pe.x+(i?.14:-.1)*u;l.rotation.z=(i?1:-1)*.16*u});
+  const ab=D.braco===P.arms[0]?-1:1;D.braco.rotation.x=F.br.x;D.braco.rotation.z=ab*.55*u;outro.rotation.x=F.ou.x;outro.rotation.z=-ab*.55*u;
+  /* estrelinhas girando em volta da cabeça (que agora está perto do chão) */
+  P.body.updateMatrixWorld(true);const h=P.body.localToWorld(VQ.set(0,1.98,0));
+  D.estrelas.forEach((s,i)=>{const a=t*4+i*Math.PI*2/3;s.position.set(h.x+Math.cos(a)*.62,h.y+.55+Math.sin(t*6+i)*.06,h.z+Math.sin(a)*.62);s.visible=deit})}
+ function batida(D,forte){const F=D.fis,c=D.pos.clone().addScaledVector(F.dir,1.1).setY(.25);
+  for(let i=0;i<(forte?9:4);i++)solta(poeiraT,c.clone().add(new THREE.Vector3(rnd(-.7,.7),0,rnd(-.5,.5))),new THREE.Vector3(rnd(-1.3,1.3),rnd(.3,1.1),rnd(-.6,.6)),rnd(.9,1.5),rnd(1,1.7),1.6,false);
+  if(forte){TRILHA.efeito("impacto");treme=Math.max(treme,.18)}}
  /* ---- laço ---- */
  let last=performance.now();
  function loop(now){requestAnimationFrame(loop);let real=Math.min(.25,Math.max(0,(now-last)/1000));last=now;let dt=Math.min(.05,real);
