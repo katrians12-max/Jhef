@@ -1,4 +1,4 @@
-"""Bipuzzle (o novo, da linha do tempo, abre pelo menu; o Clássico fica em puzzle-classico.html): o card no menu, as 30 fases do Clássico resolvidas pela solução esperada, estrelas, Bipcoins, energia do Modo foco,
+"""Bipuzzle pelo menu do site (as fases uma a uma ficam em tempo.py): o card no menu, pela solução esperada, estrelas, Bipcoins, energia do Modo foco,
 fases travadas em ordem e o progresso subindo para a nuvem (dentro da chave do Runner)."""
 import asyncio,sys,subprocess,json
 from playwright.async_api import async_playwright
@@ -44,7 +44,7 @@ async def main():
         await A.goto(B+'/');await A.click('#bTurma');await A.click('#bTurmaNova')
         await A.fill('#nCod',code);await A.fill('#nApe','Bia');await A.fill('#nPin','1234');await A.fill('#nPin2','1234');await A.click('#bNovaOk')
         await A.wait_for_selector('#scrMenu:not([hidden])',timeout=12000);await A.wait_for_timeout(400)
-        check('menu tem o card do Bipuzzle com 0 de 70 fases (40 novas + 30 do Clássico)',await A.is_visible('#zGo') and '0 de 70 fases' in await A.inner_text('#zTxt'),await A.inner_text('#zTxt'))
+        check('menu tem o card do Bipuzzle com 0 de 40 fases',await A.is_visible('#zGo') and '0 de 40 fases' in await A.inner_text('#zTxt'),await A.inner_text('#zTxt'))
         check('o Bipuzzle fica livre mesmo sem energia (é de aprender)',not await A.is_disabled('#zGo'))
         coins0=int((await A.inner_text('#coinN')).replace('.',''))
         await A.screenshot(path=OUT+'pz-menu.png')
@@ -64,7 +64,7 @@ async def main():
         check('depois da fase 1, a fase 2 abre e a 3 continua travada',not await f.is_disabled('.fase[data-f="1"]') and await f.is_disabled('.fase[data-f="2"]'))
         await f.click('#voltar');await A.wait_for_timeout(1500)
         check('o botão voltar fecha o jogo e volta ao menu',await A.is_hidden('#play'))
-        check('menu mostra 1 de 70 fases e as estrelas',('1 de 70 fases' in await A.inner_text('#zTxt')) and f'{est} ★' in await A.inner_text('#zStar'))
+        check('menu mostra 1 de 40 fases e as estrelas',('1 de 40 fases' in await A.inner_text('#zTxt')) and f'{est} ★' in await A.inner_text('#zStar'))
         coins1=int((await A.inner_text('#coinN')).replace('.',''))
         check(f'Bipcoins subiram {10+5*est}',coins1-coins0==10+5*est,(coins0,coins1))
         e=await A.evaluate("BIPV.energia(cur)")
@@ -83,18 +83,6 @@ async def main():
         check('placar do professor tem o Bipuzzle',('Bipuzzle' in t),t[:200])
         await P.screenshot(path=OUT+'pz-prof.png',full_page=True)
         check('sem erros de página',not(eP+e1),eP+e1)
-        if TODAS:
-            print('AS 30 FASES DO CLÁSSICO')
-            c2,Z,e2=await ctx(b)
-            await Z.goto(B+'/puzzle-classico.html');await Z.wait_for_timeout(800);await Z.evaluate('window.ACEL=3')
-            n=await Z.evaluate('BPZ_FASES.length');falhas=[]
-            for i in range(n):
-                await Z.evaluate(f'BPZ.vaiFase({i})');await Z.wait_for_timeout(900)
-                fid=await Z.evaluate('BPZ.F.id');r=await Z.evaluate(SOL)
-                if r!='card':falhas.append((fid,r))
-                else:await Z.click('#cMapa')
-            check(f'as {n} fases se resolvem com a solução esperada',not falhas,falhas)
-            check('sem erros nas 30 fases',not e2,e2[:3])
         await b.close()
     print(f'\n{len(ok)} passaram, {len(bad)} falharam');sys.exit(1 if bad else 0)
 asyncio.run(main())

@@ -1,6 +1,6 @@
 """Bipuzzle (linha do tempo): mapa dos 4 mundos, as 40 fases resolvidas com a solução guardada (e 3 estrelas),
 girar uma seta pelo tabuleiro, linha do tempo, dica, aviso quando o tempo acaba, travas em ordem,
-link para o Clássico e o layout no celular."""
+o Clássico fora do ar e o layout no celular."""
 import asyncio,sys,json
 from playwright.async_api import async_playwright
 B='http://localhost:8767';OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/'
@@ -24,8 +24,10 @@ async def main():
         check('o mapa tem 4 mundos e 40 fases',await Z.locator('.mundo').count()==4 and await Z.locator('.fase').count()==40)
         check('no começo só a fase 1 está aberta',await Z.locator('.fase:not([disabled])').count()==1)
         check('os mundos 2 a 4 aparecem trancados',await Z.locator('.mundo.tranca').count()==3)
-        check('tem o link para o Bipuzzle Clássico',await Z.is_visible('#aClassico'))
+        check('não tem mais link para o Clássico',await Z.locator('#aClassico').count()==0)
         await Z.screenshot(path=OUT+'tempo-mapa.png')
+        r=await Z.evaluate("(()=>{const run={pz:{eq1:{s:3},m3_5:{s:2},t1_1:{s:2}}};return [BIPV.puzzleFeitas(run),BIPV.puzzleEstrelas(run),BIPV.ganhosPuzzle(run)==3*BIPV.POR_FASE+7*BIPV.POR_ESTRELA]})()")
+        check('fases do Clássico não contam mais em fases e estrelas, mas as moedas ganhas lá continuam',r==[1,2,True],r)
         # fase 2: girar a seta clicando no tabuleiro
         await Z.evaluate('window.ACEL=6');await Z.evaluate('BPZ.vaiFase(1)');await Z.wait_for_timeout(900)
         check('a fase abre com a missão na fala',await Z.is_visible('#fala') and 'seta' in await Z.inner_text('#falaTxt'))
@@ -83,12 +85,10 @@ async def main():
         await Z.click('#bMapa');await Z.wait_for_timeout(300)
         check('depois de tudo, as 40 fases estão abertas no mapa',await Z.locator('.fase:not([disabled])').count()==40)
         check('sem erros de página',not errs,errs[:3])
-        # Clássico
+        # Clássico fora do ar
         c2,K,e2=await ctx(b)
-        await K.goto(B+'/puzzle-classico.html');await K.wait_for_timeout(900)
-        check('o Clássico abre com as 30 fases',await K.locator('.fase').count()==30)
-        check('o Clássico tem o link de volta para o Bipuzzle',await K.get_attribute('#paraNovo','href')=='puzzle.html')
-        check('sem erros no Clássico',not e2,e2[:3])
+        r=await K.goto(B+'/puzzle-classico.html')
+        check('a página do Clássico não existe mais',r.status==404,r.status)
         # celular
         c3,M,e3=await ctx(b,390,780,True)
         await M.goto(B+'/puzzle.html?todas');await M.wait_for_timeout(900)

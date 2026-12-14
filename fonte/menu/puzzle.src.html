@@ -106,10 +106,6 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .fase[disabled]{opacity:.35;cursor:not-allowed}
 .fase:not([disabled]):hover{transform:translateY(-2px)}
 @keyframes pulsa{50%{box-shadow:0 0 0 3px rgba(255,255,255,.05),0 0 6px var(--mc)}}
-.classico{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border-radius:20px;border:1px dashed var(--line);background:rgba(255,255,255,.03)}
-.classico div{flex:1;min-width:220px}
-.classico b{font-family:var(--display);font-size:1.2rem}
-.classico p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
 .ctrl{margin:16px 0 0;color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 16px}
 .breve{margin-top:14px;color:var(--muted);font-size:.9rem}
 @media (max-width:760px){.fases{grid-template-columns:repeat(5,minmax(0,1fr))}.mundo header em{margin-left:0;width:100%}.titf{max-width:56vw}.titf b{font-size:1.08rem}#tLbl{min-width:60px}.tl{gap:6px;padding:8px 10px 10px}.tl button{width:40px}.tl .so-pc{display:none}}
@@ -175,7 +171,6 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
   <div class="resumo" id="resumo"></div>
   <div class="mundos" id="mundos"></div>
   <p class="breve">Em breve: Laboratório dos Botões, Cavernas de Cristal, Portais do Tempo e Torre das Equações.</p>
-  <div class="classico"><div><b>Bipuzzle Clássico</b><p>As 30 fases do laboratório: balanças, laser e coordenadas. O seu progresso continua lá.</p></div><a class="btn" id="aClassico" href="puzzle-classico.html">Abrir o Clássico</a></div>
   <div class="ctrl" id="ctrl"></div>
  </div>
 </div>
@@ -453,7 +448,7 @@ function montaMapa(){
 }
 $('ctrl').innerHTML=TOQUE?'<span>Toque numa seta amarela para escolher a direção</span><span>Arraste a linha do tempo ou o dedo no tabuleiro para ir e voltar</span><span>▶ toca a fase</span>':
  '<span>Clique numa seta amarela para escolher a direção</span><span><kbd>←</kbd><kbd>→</kbd> turno a turno</span><span><kbd>Espaço</kbd> tocar e pausar</span><span>rodinha do mouse: ir e voltar no tempo</span><span><kbd>H</kbd> dica</span><span><kbd>R</kbd> desfazer giros</span>';
-$('voltar').onclick=voltar;$('aClassico').href='puzzle-classico.html'+location.hash;
+$('voltar').onclick=voltar;
 
 /* ---------- entrada ---------- */
 addEventListener('keydown',e=>{

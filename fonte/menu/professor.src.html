@@ -455,7 +455,7 @@ const CRIT={
  ativ:{n:"Atividades",v:S=>S.ativ,tie:S=>S.est+S.pzE,fmt:S=>pl(S.ativ,"atividade","atividades"),note:"Atividades = fases do Robô Programador + aulas da Academia + fases do Bipuzzle concluídas. Empate: quem tem mais estrelas."},
  coins:{n:"Bipcoins ganhos",v:S=>S.ganhos-BIPV.BONUS,tie:S=>S.ativ,fmt:S=>`${nf(S.ganhos)} ${COIN}`,note:"Conta tudo o que o aluno já ganhou, e não o saldo: gastar na loja não faz ninguém cair no ranking."},
  est:{n:"Estrelas",v:S=>S.est,tie:S=>S.fases,fmt:S=>`${nf(S.est)} ★`,note:"Estrelas do Robô Programador: até 3 por fase."},
- puzzle:{n:"Bipuzzle",v:S=>S.pzE,tie:S=>S.pzF,fmt:S=>`${pl(S.pzF,"fase","fases")} · ${nf(S.pzE)} ★`,note:"Estrelas no Bipuzzle (até 3 por fase): a linha do tempo (setas, contas e portas) e o Clássico (balanças, laser e plano cartesiano). A estrela máxima vem de resolver com o mínimo (menos cubos, menos giros, portal certo na primeira). Empate: quem resolveu mais fases."},
+ puzzle:{n:"Bipuzzle",v:S=>S.pzE,tie:S=>S.pzF,fmt:S=>`${pl(S.pzF,"fase","fases")} · ${nf(S.pzE)} ★`,note:"Estrelas no Bipuzzle (até 3 por fase): setas, contas, portas e linha do tempo. A estrela máxima vem de resolver com o mínimo (menos cubos, menos giros, portal certo na primeira). Empate: quem resolveu mais fases."},
  aulas:{n:"Aulas",v:S=>S.aulas,tie:S=>S.ganhos,fmt:S=>pl(S.aulas,"aula","aulas"),note:"Aulas concluídas na Academia do Bip."},
  run:{n:"Bip Runner",v:S=>S.run,tie:S=>S.runs,fmt:S=>`${nf(S.run)} pontos`,note:"Recorde de cada aluno no Bip Runner (trilha da tabuada)."},
  run2:{n:"Runner + e −",v:S=>S.run2,tie:S=>S.runs,fmt:S=>`${nf(S.run2)} pontos`,note:"Recorde de cada aluno no Bip Runner, trilha de adição e subtração."},

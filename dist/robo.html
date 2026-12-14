@@ -23,8 +23,10 @@ function ganhos(robo,acad,run){let c=BONUS;const st=(robo&&robo.stars)||{};for(c
    Cada fase resolvida vale como uma fase do Robô: POR_FASE + POR_ESTRELA por estrela. */
 const pzDe=run=>(run&&run.pz&&typeof run.pz=="object")?run.pz:{};
 function ganhosPuzzle(run){let c=0;const z=pzDe(run);for(const k in z){const s=+(z[k]&&z[k].s)||0;if(s>0)c+=POR_FASE+POR_ESTRELA*Math.min(3,s)}return c}
-const puzzleFeitas=run=>{const z=pzDe(run);return Object.keys(z).filter(k=>+(z[k]&&z[k].s)>0).length};
-const puzzleEstrelas=run=>{const z=pzDe(run);let n=0;for(const k in z)n+=Math.min(3,+(z[k]&&z[k].s)||0);return n};
+/* fases e estrelas contam só as fases que existem hoje (as do Bipuzzle Clássico saíram do ar; as moedas ganhas nelas continuam) */
+const pzAtual=k=>!CONTEUDO.puzzle.length||CONTEUDO.puzzle.includes(k);
+const puzzleFeitas=run=>{const z=pzDe(run);return Object.keys(z).filter(k=>pzAtual(k)&&+(z[k]&&z[k].s)>0).length};
+const puzzleEstrelas=run=>{const z=pzDe(run);let n=0;for(const k in z)if(pzAtual(k))n+=Math.min(3,+(z[k]&&z[k].s)||0);return n};
 /* Bip Runner: o jogo guarda quanto rendeu em cada dia; cada dia vale no máximo RUN_DIA */
 const RUN_DIA=60,runKey=pid=>"bipsite-runner:"+pid;
 function ganhosRunner(run){let c=0;const m=(run&&run.coins)||{};for(const k in m)c+=Math.max(0,Math.min(RUN_DIA,Math.floor(+m[k]||0)));return c}
