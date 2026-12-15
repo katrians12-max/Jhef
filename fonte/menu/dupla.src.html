@@ -1,0 +1,415 @@
+<title>Bip Dupla</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* BIP DUPLA (jogo rápido cooperativo): dois alunos, cada um no seu aparelho, entram na mesma
+   sala por um código de 4 dígitos. Um é o PILOTO (troca a nave de pista), o outro é o NAVEGADOR
+   (só ele vê a conta; acertando, o portal certo acende para o piloto). A cada 5 portais os papéis
+   trocam. Tempo real pelo Supabase Realtime (broadcast); com ?local usa BroadcastChannel (testes).
+   Quem cria a sala é o "anfitrião": ele roda o jogo e manda o estado; o colega manda as jogadas. */
+:root{--display:"Baloo 2",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;
+ --ink:#fff;--muted:#c9d3f5;--glass:rgba(8,12,34,.76);--line:rgba(255,255,255,.18);--pil:#5ef0e0;--nav:#ffd24a;--good:#2fd47a;--bad:#ff5a64;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#050818;color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{touch-action:none;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+#cv{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px}
+.btn{border:1px solid var(--line);border-radius:16px;padding:10px 22px;min-height:48px;font-family:var(--display);font-weight:800;font-size:1.15rem;background:rgba(255,255,255,.1)}
+.btn:hover{background:rgba(255,255,255,.18)}
+.btn.go{background:linear-gradient(180deg,#ffe45c,#f5b70f);color:#3a2600;border:none;box-shadow:0 6px 0 #a87000,0 14px 30px rgba(245,183,15,.3);font-size:1.3rem}
+.btn.go:active{transform:translateY(3px);box-shadow:0 3px 0 #a87000}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.tec button:focus-visible,.pista:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid var(--line);font-weight:700;text-align:center}
+/* telas */
+.scr{position:fixed;inset:0;z-index:5;overflow:auto;touch-action:pan-y;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:radial-gradient(ellipse at 50% 0%,rgba(40,60,160,.55),rgba(5,8,24,.92) 70%)}
+.cx{width:min(620px,100%);padding:22px;display:flex;flex-direction:column;gap:14px}
+.topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topo .sp{flex:1}
+.brandrow{display:flex;align-items:center}.brandrow svg{width:120px;height:auto}
+.back{color:var(--muted);font-weight:700;text-decoration:none}.back:hover{color:#fff}
+.hero h1{font-size:clamp(2.6rem,8vw,3.8rem);background:linear-gradient(90deg,var(--pil),#fff 50%,var(--nav));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:6px 0 0;color:var(--muted);line-height:1.5}
+.papeis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.papeis div{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:.92rem;line-height:1.4;color:var(--muted)}
+.papeis b{display:block;font-family:var(--display);font-size:1.15rem;color:#fff}
+.papeis .p b{color:var(--pil)}.papeis .n b{color:var(--nav)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cod{font-family:var(--display);font-weight:800;font-size:clamp(3rem,14vw,4.6rem);letter-spacing:.18em;text-align:center;line-height:1;padding:8px 0 2px;color:#fff;text-shadow:0 0 24px rgba(94,240,224,.5)}
+#eCod{width:8.2ch;text-align:center;font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:.2em;padding:6px 10px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.35)}
+.aviso{color:#ffb3b8;font-weight:700;min-height:1.3em}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jog{padding:10px 12px;border-radius:14px;border:2px dashed var(--line);text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.jog.on{border-style:solid;border-color:var(--pil);background:rgba(94,240,224,.08)}
+.jog b{font-family:var(--display);font-size:1.2rem}
+.jog small{color:var(--muted)}
+.modos{display:flex;gap:8px;flex-wrap:wrap}
+.modos button{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:8px 14px;font-weight:700}
+.modos button[aria-pressed="true"]{background:var(--nav);color:#3a2600;border-color:var(--nav)}
+.rec{color:var(--muted);font-size:.92rem}
+.rec b{color:#fff}
+.mini{color:var(--muted);font-size:.85rem;line-height:1.5}
+/* HUD */
+.hud{position:fixed;inset:0;pointer-events:none;z-index:2;padding:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 12px max(14px,env(safe-area-inset-left,0px))}
+.hud .pe{pointer-events:auto}
+.htop{display:flex;gap:10px;align-items:flex-start}
+.htop .sp{flex:1}
+.placa{padding:8px 14px;display:flex;gap:16px;align-items:center}
+.placa div{line-height:1.1}
+.placa small{display:block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.placa b{font-family:var(--display);font-size:1.45rem}
+#hEsc{letter-spacing:2px;font-size:1.2rem}
+.eu{padding:8px 14px;text-align:right}
+.eu small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eu b{font-family:var(--display);font-size:1.3rem}
+.eu.p b{color:var(--pil)}.eu.n b{color:var(--nav)}
+#sair{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-weight:800}
+/* painel de baixo */
+.baixo{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));width:min(640px,calc(100vw - 24px));padding:12px 14px;pointer-events:auto}
+.conta{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#cTxt{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,2.8rem);line-height:1}
+#cRes{min-width:4ch;font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,2.8rem);line-height:1;padding:2px 12px;border-radius:12px;border:2px solid var(--nav);background:rgba(0,0,0,.35);text-align:center}
+#cRes.vazio{color:rgba(255,255,255,.3)}
+.tec{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.tec button{height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-family:var(--display);font-weight:800;font-size:1.35rem}
+.tec button:active{transform:translateY(2px)}
+.tec .ok{background:var(--good);border:none;color:#04210f}
+.estado{text-align:center;font-weight:700;color:var(--muted);margin-top:6px;min-height:1.3em}
+.estado.bom{color:var(--good)}.estado.mau{color:#ffb3b8}
+.treme{animation:treme .35s}
+@keyframes treme{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pilot{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.pista{height:64px;border-radius:16px;border:1px solid var(--line);background:rgba(94,240,224,.14);font-size:2rem;font-weight:800}
+.pista:active{background:rgba(94,240,224,.3)}
+.pilot .meio{text-align:center;color:var(--muted);font-size:.9rem;line-height:1.35;max-width:220px}
+.pilot .meio b{color:var(--pil)}
+/* avisos grandes */
+#grande{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;font-family:var(--display);font-weight:800;font-size:clamp(2rem,7vw,3.4rem);text-align:center;line-height:1.05;text-shadow:0 4px 18px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+#grande.on{opacity:1}
+#grande small{display:block;font-size:.45em;color:var(--muted)}
+#queda{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(5,8,24,.6)}
+#queda div{padding:18px 22px;text-align:center;max-width:360px}
+.fimg{display:grid;grid-template-columns:1fr auto;gap:4px 14px;color:var(--muted)}
+.fimg b{color:#fff;text-align:right}
+.ganho{align-self:flex-start;padding:3px 12px;border-radius:99px;background:rgba(47,212,122,.16);border:1px solid rgba(47,212,122,.5);color:#bff5d6;font-weight:800}
+@media (max-width:760px){.baixo{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 54px)}}
+@media (max-width:560px){.papeis,.dupla{grid-template-columns:1fr}.placa{gap:10px}.placa b{font-size:1.15rem}.tec button{height:42px}.pista{height:58px}}
+@media (prefers-reduced-motion:reduce){.treme{animation:none}}
+</style>
+
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<div class="hud" id="hud" hidden>
+ <div class="htop">
+  <div class="placa glass pe"><div><small>Escudos</small><b id="hEsc">♥♥♥</b></div><div><small>Pontos</small><b id="hPts">0</b></div><div><small>Onda</small><b id="hOnda">1</b></div></div>
+  <span class="sp"></span>
+  <div class="eu glass pe" id="hEu"><small id="hParc">com —</small><b id="hPapel">Piloto</b></div>
+  <button id="sair" class="pe" title="Sair" aria-label="Sair da partida">✕</button>
+ </div>
+ <div class="baixo glass" id="pNav" hidden>
+  <div class="conta"><span id="cTxt">7 × 8</span><span>=</span><span id="cRes" class="vazio">?</span></div>
+  <div class="tec" id="tec"></div>
+  <div class="estado" id="nEst">Faça a conta e marque a rota para o piloto.</div>
+ </div>
+ <div class="baixo glass" id="pPil" hidden>
+  <div class="pilot"><button class="pista" id="bEsq" aria-label="Pista da esquerda">◀</button>
+   <div class="meio" id="pEst">Leve a nave pelo portal que <b>acender</b>. Desvie das pedras.</div>
+   <button class="pista" id="bDir" aria-label="Pista da direita">▶</button></div>
+ </div>
+</div>
+<div id="grande" aria-live="polite"></div>
+<div id="queda" hidden><div class="glass"><h3>Esperando o colega…</h3><p class="mini">A conexão caiu. Se ele não voltar, a partida termina sozinha.</p></div></div>
+
+<!-- início -->
+<div class="scr" id="sIni">
+ <div class="cx glass">
+  <div class="topo"><div class="brandrow"><!--LOGO--></div><span class="sp"></span><a class="back" id="voltar" href="./">← Voltar ao Mundo do Bip</a></div>
+  <div class="hero"><h1>Bip Dupla</h1><p>Um jogo para dois, cada um no seu aparelho. A nave do Bip voa por portais com números: só um deles é o certo.</p></div>
+  <div class="papeis"><div class="p"><b>🚀 Piloto</b>Troca a nave de pista e desvia das pedras. Não vê a conta.</div><div class="n"><b>🧭 Navegador</b>Só ele vê a conta. Acertando, o portal certo acende para o piloto.</div></div>
+  <p class="mini">A cada 5 portais vocês trocam de papel. Combinem em voz alta: o time só ganha junto.</p>
+  <div class="row"><button class="btn go" id="bCria">Criar sala</button><span class="mini">ou entre com o código do colega:</span></div>
+  <div class="row"><input id="eCod" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código da sala" autocomplete="off"><button class="btn" id="bEntra">Entrar</button></div>
+  <div class="aviso" id="iAviso" role="alert"></div>
+  <div class="rec" id="iRec"></div>
+ </div>
+</div>
+<!-- sala -->
+<div class="scr" id="sSala" hidden>
+ <div class="cx glass">
+  <div class="topo"><h2 id="sTit">Sala criada</h2><span class="sp"></span><button class="btn" id="bSaiSala">Sair</button></div>
+  <div id="sCodBox"><p class="mini" style="margin:0">Passe este código para o seu colega:</p><div class="cod" id="sCod">0000</div></div>
+  <div class="dupla"><div class="jog on" id="j1"><b id="j1n">Você</b><small>cria a sala</small></div><div class="jog" id="j2"><b id="j2n">Esperando…</b><small id="j2s">o colega entrar com o código</small></div></div>
+  <div id="sModoBox"><p class="mini" style="margin:0 0 6px">Contas:</p><div class="modos" id="sModos"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misturado</button></div></div>
+  <div class="row"><button class="btn go" id="bComeca" disabled>Começar</button><span class="mini" id="sInfo"></span></div>
+  <div class="aviso" id="sAviso" role="alert"></div>
+ </div>
+</div>
+<!-- fim -->
+<div class="scr" id="sFim" hidden>
+ <div class="cx glass">
+  <h2 id="fTit">Fim da missão</h2>
+  <div class="fimg" id="fMed"></div>
+  <span class="ganho" id="fGanho" hidden></span>
+  <p class="mini" id="fTxt"></p>
+  <div class="row"><button class="btn go" id="bDeNovo">Jogar de novo</button><button class="btn" id="bFimSai">Sair</button></div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/*BIPV*/</script>
+<script>
+"use strict";
+/*TRILHA*/
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+const LOCAL=Q.has("local")||!(window.BIP_CFG&&BIP_CFG.url);
+const TOQUE=matchMedia('(pointer:coarse)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let PID=(location.hash.match(/^#p-([\w-]+)/)||[])[1]||null;if(!PID)try{PID=localStorage.getItem("bipsite-cur")}catch(e){}
+const INFRAME=window.parent!==window;
+function voltar(e){if(INFRAME){e&&e.preventDefault();window.parent.postMessage({bip:"menu"},"*")}}
+const EU={id:PID||("v"+Math.random().toString(36).slice(2,9)),nome:(()=>{try{const p=(JSON.parse(localStorage.getItem("bipsite-profiles"))||[]).find(q=>q.id==PID);return (p&&p.name)||Q.get("nome")||"Você"}catch(e){return Q.get("nome")||"Você"}})()};
+let LOOK;try{LOOK=PID?BIPV.loja(PID).look:Object.assign({},BIPV.DEFAULT)}catch(e){LOOK=Object.assign({},BIPV.DEFAULT)}
+const F1=(()=>{try{return BIPV.fund1De(PID)}catch(e){return false}})();
+const hoje=()=>BIPV.diaDe(new Date());
+/* progresso na chave do Runner: best.dupla = pontos · wruns = partidas · wcoins = Bipcoins do dia · tot.dupla = {ok,bad} contas do navegador */
+const RKEY=BIPV.runKey(PID||"anon");
+function REC(){const o=ls.get(RKEY)||{};return {best:BIPV.duplaBest(o),runs:+o.wruns||0,hoje:Math.min(BIPV.DUPLA_DIA,Math.floor(((o.wcoins||{})[hoje()])||0))}}
+function salva(pts,ok,bad,moedas){const o=ls.get(RKEY)||{},b=Object.assign({},o.best||{}),tot=Object.assign({},o.tot||{}),t=Object.assign({ok:0,bad:0},tot.dupla||{}),w=Object.assign({},o.wcoins||{});
+ b.dupla=Math.max(+b.dupla||0,pts);t.ok+=ok;t.bad+=bad;tot.dupla=t;w[hoje()]=(+w[hoje()]||0)+moedas;
+ const R=Object.assign({},o,{best:b,tot,wruns:(+o.wruns||0)+1,wcoins:w,t:Date.now()});if(!R.v)R.v=1;ls.set(RKEY,R)}
+
+/* ---------- tempo real ---------- */
+const EVENTOS=["oi","ok","cheia","ini","st","in","fim","tchau"];
+const RT={hs:{},ch:null,bc:null,cli:null,
+ on(ev,f){(this.hs[ev]=this.hs[ev]||[]).push(f)},
+ _rec(ev,p){if(p&&p.para&&p.para!==EU.id)return;if(p&&p.de===EU.id)return;(this.hs[ev]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})},
+ async liga(nome){this.solta();
+  if(LOCAL){this.bc=new BroadcastChannel(nome);this.bc.onmessage=e=>this._rec(e.data.ev,e.data.p);return true}
+  const carrega=src=>new Promise((ok,ruim)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ruim;document.head.appendChild(s)});
+  for(const src of ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"]){if(window.supabase)break;try{await carrega(src)}catch(e){}}
+  if(!window.supabase)return false;
+  this.cli=this.cli||supabase.createClient(BIP_CFG.url,BIP_CFG.key,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:30}}});
+  this.ch=this.cli.channel(nome,{config:{broadcast:{self:false,ack:false}}});
+  for(const ev of EVENTOS)this.ch.on("broadcast",{event:ev},m=>this._rec(ev,m.payload));
+  return await new Promise(ok=>{let feito=false;const fim=v=>{if(!feito){feito=true;ok(v)}};setTimeout(()=>fim(false),9000);this.ch.subscribe(st=>{if(st=="SUBSCRIBED")fim(true);else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED")fim(false)})})},
+ envia(ev,p){p=Object.assign({de:EU.id},p||{});try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}},
+ solta(){try{if(this.bc)this.bc.close();if(this.ch&&this.cli)this.cli.removeChannel(this.ch)}catch(e){}this.bc=null;this.ch=null}};
+
+/* ---------- contas ---------- */
+function novaConta(modo,niv,f1){if(f1)return BIPV.f1Conta(modo,niv);const m=modo=="misto"?pick(["tabuada","somasub"]):modo;let t,r;
+ if(m=="tabuada"){const a=ri(2,Math.min(10,5+niv)),b=ri(2,Math.min(10,6+niv));t=`${a} × ${b}`;r=a*b}
+ else{const a=ri(8,18+niv*8),b=ri(3,8+niv*3);if(Math.random()<.5&&a>b){t=`${a} − ${b}`;r=a-b}else{t=`${a} + ${b}`;r=a+b}}
+ const ds=new Set([r]),viz=[r+1,r-1,r+2,r-2,r+10,r-10,m=="tabuada"?r+ri(2,9):r+ri(3,6),m=="tabuada"?r-ri(2,9):r-ri(3,6)].filter(x=>x>0);while(ds.size<4)ds.add(pick(viz));
+ return {t,r,ops:[...ds]}}
+
+/* ---------- regras ---------- */
+const VZ=14,PISTAS=[-2.4,0,2.4],VX=10,POR_PAPEL=5,ESC_MAX=3;
+const GAP=onda=>Math.max(4.4,7.6-.55*(onda-1));
+/* estado do jogo (o anfitrião manda; o colega espelha) */
+let G=null,eh="",sala="",parc=null,modo=ls.get("bipdupla-modo")||"tabuada",estado="ini",ultRec=0,meuL=1,evVistos=new Set();
+function zera(){G={T:0,x:0,L:1,esc:ESC_MAX,pts:0,cb:1,i:0,bs:[],as:[],ev:[],evId:0,fim:false,seq:0,certos:0,okNav:{h:0,g:0},badNav:{h:0,g:0},passou:0,erros:0,proxT:5,f1:false};}
+const hostPiloto=i=>Math.floor(i/POR_PAPEL)%2===0;
+const ondaDe=i=>Math.floor(i/POR_PAPEL)+1;
+function souPiloto(){if(!G)return eh==="h";const i=G.i;return eh==="h"?hostPiloto(i):!hostPiloto(i);}
+/* anfitrião: cria portais e pedras à frente */
+function gera(){while(G.bs.length<3){const i=G.i+G.bs.length;const ult=G.bs.length?G.bs[G.bs.length-1].t:(G.ultT||G.T);
+  const onda=ondaDe(i);let t=G.bs.length||G.i?ult+GAP(onda):G.proxT;if(i%POR_PAPEL===0&&i>0)t+=1.6;/* tempo para trocar de papel */
+  const q=novaConta(modo,onda,G.f1);const outros=q.ops.filter(n=>n!==q.r).sort(()=>Math.random()-.5).slice(0,2);const c=ri(0,2);const n=[];let k=0;for(let p=0;p<3;p++)n.push(p===c?q.r:outros[k++]);
+  G.bs.push({i,t,c,n,q:q.t,mk:0});
+  if(onda>=1&&i>0){const tp=t-GAP(onda)*.5;const qtd=onda>=3&&Math.random()<.45?2:1;const ls_=[0,1,2].sort(()=>Math.random()-.5).slice(0,qtd);G.as.push({t:tp,l:ls_});}}}
+function evento(k,o){G.evId++;G.ev.push(Object.assign({id:G.evId,k,T:G.T},o||{}));if(G.ev.length>14)G.ev.shift();aplicaEv(G.ev[G.ev.length-1]);}
+function pistaDe(x){let b=0;for(let k=1;k<3;k++)if(Math.abs(x-PISTAS[k])<Math.abs(x-PISTAS[b]))b=k;return {k:b,longe:Math.abs(x-PISTAS[b])>.9}}
+function passoHost(dt){G.T+=dt;
+ /* nave: o piloto é o anfitrião (meuL) ou o colega (G.Lc) */
+ G.L=hostPiloto(G.i)?meuL:(G.Lc!=null?G.Lc:G.L);
+ G.x+=cl(PISTAS[G.L]-G.x,-VX*dt,VX*dt);
+ /* pedras */
+ for(const a of G.as.slice()){if(G.T>=a.t){G.as.splice(G.as.indexOf(a),1);const p=pistaDe(G.x);if(a.l.some(l=>Math.abs(G.x-PISTAS[l])<1.05)){G.esc--;G.cb=1;G.seq=0;evento("pedra",{x:G.x});}}}
+ /* portais */
+ const b=G.bs[0];if(b&&G.T>=b.t){G.bs.shift();const p=pistaDe(G.x);const ok=!p.longe&&p.k===b.c;G.passou++;
+  if(ok){G.certos++;G.seq++;const ganho=10*Math.min(G.cb,5)+(b.mk?5:0);G.pts+=ganho;G.cb++;evento("certo",{i:b.i,ganho,mk:b.mk});
+   if(G.seq>=8&&G.esc<ESC_MAX){G.esc++;G.seq=0;evento("escudo");}}
+  else{G.esc--;G.cb=1;G.seq=0;G.erros++;evento("errado",{i:b.i,c:b.c,num:b.n[b.c]});}
+  G.i=b.i+1;G.ultT=b.t;if(G.i%POR_PAPEL===0)evento("troca",{onda:ondaDe(G.i),hp:hostPiloto(G.i)});
+  gera();}
+ if(G.esc<=0&&!G.fim){G.esc=0;G.fim=true;evento("fim");}}
+/* jogada do navegador (anfitrião ou colega): marca a rota se acertou */
+function resposta(quem,bi,r){const b=G.bs.find(x=>x.i===bi);if(!b||b.mk||G.fim)return;
+ if(+r===b.n[b.c]){b.mk=1;G.okNav[quem]++;G.pts+=5;evento("marca",{i:bi,quem});}else{G.badNav[quem]++;evento("navErro",{i:bi,quem,r:+r});}}
+
+/* ---------- 3D ---------- */
+const cv=$("cv");let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});}catch(e){}
+const PR=Math.min(devicePixelRatio||1,TOQUE?1.5:2);
+const cena=new THREE.Scene();cena.background=new THREE.Color(0x050818);cena.fog=new THREE.Fog(0x050818,40,90);
+const cam=new THREE.PerspectiveCamera(60,1,.1,300);cam.position.set(0,4.6,10);cam.lookAt(0,.6,-14);
+cena.add(new THREE.HemisphereLight(0xcfdcff,0x1a1d3a,.9));const sol=new THREE.DirectionalLight(0xffffff,.8);sol.position.set(4,10,6);cena.add(sol);
+/* estrelas que passam */
+const NE=700,eg=new THREE.BufferGeometry(),ep=new Float32Array(NE*3);for(let i=0;i<NE;i++){ep[i*3]=rnd(-40,40);ep[i*3+1]=rnd(-14,26);ep[i*3+2]=rnd(-100,10);}
+eg.setAttribute("position",new THREE.BufferAttribute(ep,3));const estrelas=new THREE.Points(eg,new THREE.PointsMaterial({color:0xcfe0ff,size:.16}));cena.add(estrelas);
+/* pistas */
+for(const x of PISTAS){const l=new THREE.Mesh(new THREE.PlaneGeometry(.08,120),new THREE.MeshBasicMaterial({color:0x5ef0e0,transparent:true,opacity:.25}));l.rotation.x=-Math.PI/2;l.position.set(x,-.6,-50);cena.add(l);}
+{const ch=new THREE.Mesh(new THREE.PlaneGeometry(9,120),new THREE.MeshBasicMaterial({color:0x0e1640,transparent:true,opacity:.55}));ch.rotation.x=-Math.PI/2;ch.position.set(0,-.62,-50);cena.add(ch);}
+/* nave do Bip */
+const nave=new THREE.Group();cena.add(nave);
+{const casco=new THREE.Mesh(new THREE.CylinderGeometry(.55,.95,2.2,8),new THREE.MeshStandardMaterial({color:0xe9edf8,metalness:.4,roughness:.35}));casco.rotation.x=Math.PI/2;casco.scale.set(1,1,.55);nave.add(casco);
+ for(const s of [-1,1]){const asa=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.9),new THREE.MeshStandardMaterial({color:0x5ef0e0,metalness:.3,roughness:.4}));asa.position.set(s*1.1,-.1,.3);asa.rotation.z=s*-.18;nave.add(asa);}
+ const fogo=new THREE.Mesh(new THREE.ConeGeometry(.35,1.2,12),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85}));fogo.rotation.x=-Math.PI/2;fogo.position.z=1.6;fogo.name="fogo";nave.add(fogo);}
+let BIP=null;try{BIP=BIPV.buildBody();BIPV.dress(BIP,LOOK);BIP.g.scale.setScalar(.42);BIP.g.position.set(0,.18,-.1);BIP.g.rotation.y=Math.PI;nave.add(BIP.g);}catch(e){}
+nave.position.y=0;nave.scale.setScalar(.8);
+/* portais e pedras */
+function texNum(txt,cor){const c=document.createElement("canvas");c.width=256;c.height=128;const g=c.getContext("2d");g.fillStyle="rgba(5,8,24,.85)";g.beginPath();g.roundRect?g.roundRect(6,6,244,116,36):g.rect(6,6,244,116);g.fill();g.lineWidth=8;g.strokeStyle=cor;g.stroke();
+ g.fillStyle="#fff";g.font='800 78px "Baloo 2",system-ui,sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText(txt,128,70);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
+const objs=new Map();/* chave → {g,...} */
+const GTOR=new THREE.TorusGeometry(1.05,.12,10,40),GPED=new THREE.DodecahedronGeometry(.9,0);
+function portal(b,p){const g=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0x7f8cc8,emissive:0x1a2350,metalness:.3,roughness:.4});const anel=new THREE.Mesh(GTOR,m);g.add(anel);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texNum(String(b.n[p]),"#7f8cc8"),depthWrite:false}));sp.scale.set(1.7,.85,1);sp.position.y=1.75;g.add(sp);
+ const luz=new THREE.Mesh(new THREE.CircleGeometry(.95,32),new THREE.MeshBasicMaterial({color:0x2fd47a,transparent:true,opacity:0}));g.add(luz);
+ g.position.set(PISTAS[p],.35,-60);cena.add(g);return {g,anel,m,sp,luz,num:b.n[p]};}
+function pedra(){const m=new THREE.Mesh(GPED,new THREE.MeshStandardMaterial({color:0x8a7c6c,roughness:.95,flatShading:true}));m.scale.setScalar(rnd(.8,1.05));cena.add(m);return {g:m,rot:new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1))}}
+function limpa(){for(const o of objs.values())cena.remove(o.g);objs.clear();}
+/* desenha portais/pedras a partir do estado (igual para os dois) */
+function desenha(T,dt){const vivos=new Set();
+ for(const b of G.bs){for(let p=0;p<3;p++){const k="b"+b.i+"_"+p;let o=objs.get(k);if(!o){o=portal(b,p);objs.set(k,o);}vivos.add(k);
+  const z=-(b.t-T)*VZ;o.g.position.z=z;o.g.visible=z>-75;
+  const marcado=b.mk&&p===b.c;o.m.emissive.setHex(marcado?0x1f9e5c:0x1a2350);o.m.color.setHex(marcado?0x2fd47a:0x7f8cc8);o.luz.material.opacity=marcado?.28+.12*Math.sin(T*8):0;
+  if(marcado&&!o.marc){o.marc=1;o.sp.material.map=texNum(String(o.num),"#2fd47a");}}}
+ for(const a of G.as){const k="a"+a.t.toFixed(3);vivos.add(k);if(!objs.has(k)){const gr=new THREE.Group();const ps=a.l.map(l=>{const q=pedra();q.g.position.x=PISTAS[l];cena.remove(q.g);gr.add(q.g);return q});cena.add(gr);objs.set(k,{g:gr,ps});}
+  const o=objs.get(k);o.g.position.set(0,.35,-(a.t-T)*VZ);for(const q of o.ps){q.g.rotation.x+=q.rot.x*dt;q.g.rotation.y+=q.rot.y*dt;}}
+ for(const [k,o] of objs)if(!vivos.has(k)){/* passou: deixa seguir um pouco e some */o.g.position.z+=VZ*dt;if(o.g.position.z>12){cena.remove(o.g);objs.delete(k);}}}
+function resize(){if(!R)return;R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?78:60;cam.updateProjectionMatrix();}
+addEventListener("resize",resize);resize();
+
+/* ---------- HUD ---------- */
+function grande(t,sub,cor,ms){const el=$("grande");el.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:"");el.style.color=cor||"#fff";el.classList.add("on");clearTimeout(grande.t);grande.t=setTimeout(()=>el.classList.remove("on"),ms||1400);}
+let digit="";
+$("tec").innerHTML=[1,2,3,4,5,"⌫",6,7,8,9,0,"OK"].map(k=>`<button data-k="${k}" ${k==="OK"?'class="ok"':""} aria-label="${k==="⌫"?"Apagar":k==="OK"?"Confirmar":k}">${k}</button>`).join("");
+$("tec").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();tecla(b.dataset.k);});
+function bAtual(){return G&&G.bs[0]}
+function tecla(k){if(estado!=="jogo"||souPiloto())return;const b=bAtual();if(!b||b.mk)return;
+ if(k==="⌫"){digit=digit.slice(0,-1);}else if(k==="OK"){if(!digit)return;manda(b.i,+digit);return;}else if(digit.length<4)digit+=k;mostraRes();}
+function mostraRes(){$("cRes").textContent=digit||"?";$("cRes").classList.toggle("vazio",!digit);}
+function manda(bi,r){const b=bAtual();if(!b)return;
+ if(eh==="h")resposta("h",bi,r);else{RT.envia("in",{resp:r,b:bi,id:Math.random()});/* resposta já aparece aqui; o anfitrião confirma */
+  if(r===b.n[b.c]){b.mk=1;okNav();}else erroNav();}
+ digit="";mostraRes();}
+function okNav(){$("nEst").textContent="Rota marcada! O portal certo acendeu para o piloto.";$("nEst").className="estado bom";TRILHA.efeito("acende");}
+function erroNav(){$("nEst").textContent="Não é esse. Confira a conta e tente de novo.";$("nEst").className="estado mau";$("cRes").classList.remove("treme");void $("cRes").offsetWidth;$("cRes").classList.add("treme");TRILHA.efeito("erro");}
+let ultPapel=null,ultBi=-1;
+function hud(){$("hEsc").textContent=G.esc>5?"♥ × "+G.esc:"♥".repeat(G.esc)+"♡".repeat(Math.max(0,ESC_MAX-G.esc));$("hPts").textContent=G.pts;$("hOnda").textContent=ondaDe(G.i);
+ const pil=souPiloto();$("hPapel").textContent=pil?"🚀 Piloto":"🧭 Navegador";$("hEu").className="eu glass pe "+(pil?"p":"n");$("hParc").textContent="com "+(parc?parc.nome:"—");
+ $("pNav").hidden=pil;$("pPil").hidden=!pil;
+ if(ultPapel!==null&&ultPapel!==pil&&pil){meuL=pistaDe(G.x).k;if(eh==="g")RT.envia("in",{L:meuL});}
+ if(ultPapel!==null&&ultPapel!==pil){grande("Trocar de papel!",pil?"Agora você é o PILOTO":"Agora você é o NAVEGADOR",pil?"#5ef0e0":"#ffd24a",2200);digit="";mostraRes();}
+ ultPapel=pil;
+ const b=bAtual();if(b&&b.i!==ultBi){ultBi=b.i;digit="";mostraRes();if(!pil){$("nEst").textContent="Faça a conta e marque a rota para o piloto.";$("nEst").className="estado";}}
+ if(b){$("cTxt").textContent=b.q;if(b.mk&&!pil){$("nEst").textContent="Rota marcada! O portal certo acendeu para o piloto.";$("nEst").className="estado bom";}
+  if(pil)$("pEst").innerHTML=b.mk?`Rota marcada: o portal <b>${b.n[b.c]}</b> acendeu. Vá até ele!`:`Espere o navegador marcar a rota… ou arrisque.`;}}
+function aplicaEv(e){if(evVistos.has(e.id))return;evVistos.add(e.id);
+ if(e.k==="certo"){TRILHA.efeito("passa");grande("+"+e.ganho,e.mk?"rota marcada +5":"","#2fd47a",800);}
+ else if(e.k==="errado"){TRILHA.efeito("dano");grande("Portal errado!","o certo era o "+e.num,"#ff5a64",1100);sacode=.5;}
+ else if(e.k==="pedra"){TRILHA.efeito("impacto");grande("Pedra!","","#ff5a64",800);sacode=.6;}
+ else if(e.k==="escudo"){TRILHA.efeito("marco");grande("+1 escudo","8 portais certos seguidos","#5ef0e0",1200);}
+ else if(e.k==="marca"){if(souPiloto()){TRILHA.efeito("acende");}else if(e.quem!==(eh==="h"?"h":"g")){}}
+ else if(e.k==="navErro"){if(e.quem===(eh==="h"?"h":"g")&&eh==="h")erroNav();}
+ else if(e.k==="troca"){TRILHA.efeito("sino");}
+ else if(e.k==="fim"){}}
+
+/* ---------- controles do piloto ---------- */
+function muda(d){if(estado!=="jogo"||!souPiloto())return;const n=cl(meuL+d,0,2);if(n===meuL)return;meuL=n;TRILHA.efeito("tique");if(eh==="g")RT.envia("in",{L:meuL});}
+$("bEsq").addEventListener("pointerdown",e=>{e.preventDefault();muda(-1)});$("bDir").addEventListener("pointerdown",e=>{e.preventDefault();muda(1)});
+addEventListener("keydown",e=>{if(estado!=="jogo")return;
+ if(souPiloto()){if(e.code==="ArrowLeft"||e.code==="KeyA"){e.preventDefault();muda(-1)}else if(e.code==="ArrowRight"||e.code==="KeyD"){e.preventDefault();muda(1)}}
+ else{if(/^Digit\d$|^Numpad\d$/.test(e.code)){e.preventDefault();tecla(e.key)}else if(e.code==="Backspace"){e.preventDefault();tecla("⌫")}else if(e.code==="Enter"||e.code==="NumpadEnter"){e.preventDefault();tecla("OK")}}});
+let tx0=null;cv.addEventListener("pointerdown",e=>{tx0=e.clientX});cv.addEventListener("pointerup",e=>{if(tx0==null)return;const dx=e.clientX-tx0;tx0=null;if(Math.abs(dx)>40)muda(dx>0?1:-1);else if(TOQUE)muda(e.clientX<innerWidth/2?-1:1);});
+
+/* ---------- salas ---------- */
+const tela=id=>{for(const s of ["sIni","sSala","sFim"])$(s).hidden=s!==id;};
+function marcaModo(){document.querySelectorAll("#sModos button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===modo));}
+document.querySelectorAll("#sModos button").forEach(b=>b.onclick=()=>{if(eh!=="h")return;modo=b.dataset.m;ls.set("bipdupla-modo",modo);marcaModo();anunciaSala();});
+function desenhaIni(){const r=REC();$("iRec").innerHTML=`Recorde da sua dupla: <b>${r.best}</b> pontos · hoje ${r.hoje}/${BIPV.DUPLA_DIA} ${BIPV.COIN}`;}
+async function criaSala(){TRILHA.efeito("bip");$("iAviso").textContent="";eh="h";sala=String(ri(1000,9999));parc=null;
+ tela("sSala");$("sTit").textContent="Sala criada";$("sCodBox").hidden=false;$("sCod").textContent=sala;$("sModoBox").hidden=false;$("j1n").textContent=EU.nome+" (você)";$("j2n").textContent="Esperando…";$("j2s").textContent="o colega entrar com o código";$("j2").classList.remove("on");$("bComeca").disabled=true;$("bComeca").hidden=false;$("sInfo").textContent="";$("sAviso").textContent="";marcaModo();
+ const ok=await RT.liga("bip-dupla-"+sala);if(!ok){$("sAviso").textContent="Não deu para abrir a sala. Confira a internet e tente de novo.";return;}}
+async function entraSala(){const c=$("eCod").value.replace(/\D/g,"");if(c.length!==4){$("iAviso").textContent="O código tem 4 números.";return;}
+ TRILHA.efeito("bip");eh="g";sala=c;parc=null;$("iAviso").textContent="Conectando…";
+ const ok=await RT.liga("bip-dupla-"+sala);if(!ok){$("iAviso").textContent="Não deu para conectar. Confira a internet e tente de novo.";return;}
+ let tent=0;clearInterval(entraSala.t);RT.envia("oi",{nome:EU.nome,f1:F1});
+ entraSala.t=setInterval(()=>{if(parc){clearInterval(entraSala.t);return;}if(++tent>8){clearInterval(entraSala.t);$("iAviso").textContent="Nenhuma sala com esse código. Confira o número com o colega.";RT.solta();return;}RT.envia("oi",{nome:EU.nome,f1:F1});},1000);}
+function anunciaSala(){if(eh==="h"&&parc)RT.envia("ok",{para:parc.id,nome:EU.nome,modo});}
+RT.on("oi",p=>{if(eh!=="h")return;if(parc&&parc.id!==p.de){RT.envia("cheia",{para:p.de});return;}
+ const novo=!parc;parc={id:p.de,nome:String(p.nome||"Colega").slice(0,24),f1:!!p.f1};ultRec=performance.now();anunciaSala();
+ if(estado==="sala"||estado==="ini"||!G||G.fim){$("j2n").textContent=parc.nome;$("j2s").textContent="entrou na sala";$("j2").classList.add("on");$("bComeca").disabled=false;if(novo){TRILHA.efeito("ja");$("sInfo").textContent="Pronto para começar!";}}});
+RT.on("ok",p=>{if(eh!=="g")return;const novo=!parc;parc={id:p.de,nome:String(p.nome||"Colega").slice(0,24)};modo=p.modo||modo;ultRec=performance.now();
+ if(novo){clearInterval(entraSala.t);TRILHA.efeito("ja");tela("sSala");estado="sala";$("sTit").textContent="Você entrou na sala";$("sCodBox").hidden=true;$("sModoBox").hidden=true;$("j1n").textContent=parc.nome;$("j1").classList.add("on");
+  $("j2n").textContent=EU.nome+" (você)";$("j2s").textContent="entrou na sala";$("j2").classList.add("on");$("bComeca").hidden=true;$("sInfo").textContent=`Esperando ${parc.nome} começar…`;$("sAviso").textContent="";}});
+RT.on("cheia",()=>{if(eh!=="g"||parc)return;clearInterval(entraSala.t);RT.solta();$("iAviso").textContent="Essa sala já tem dois jogadores.";});
+RT.on("tchau",p=>{if(!parc||p.de!==parc.id)return;const nome=parc.nome;const motivo=p.motivo==="energia"?`${nome} está sem energia para jogar agora.`:`${nome} saiu da sala.`;
+ if(estado==="jogo"){parc=null;mostraFim(motivo);}else{parc=null;if(eh==="h"){$("j2n").textContent="Esperando…";$("j2s").textContent="o colega entrar com o código";$("j2").classList.remove("on");$("bComeca").disabled=true;$("sAviso").textContent=motivo;}else{RT.solta();estado="ini";tela("sIni");desenhaIni();$("iAviso").textContent=motivo;}}});
+function saiSala(){if(parc)RT.envia("tchau",{});RT.solta();parc=null;eh="";estado="ini";G=null;limpa();$("hud").hidden=true;tela("sIni");desenhaIni();TRILHA.toca(null);}
+$("bCria").onclick=()=>{estado="sala";criaSala();};$("bEntra").onclick=entraSala;$("eCod").addEventListener("keydown",e=>{if(e.key==="Enter")entraSala();});
+$("eCod").addEventListener("input",()=>{$("eCod").value=$("eCod").value.replace(/\D/g,"").slice(0,4);});
+$("bSaiSala").onclick=saiSala;$("bFimSai").onclick=saiSala;$("sair").onclick=()=>{if(estado==="jogo")terminaPartida("Você saiu da partida.",true);};
+$("voltar").onclick=voltar;
+if(Q.get("cod"))$("eCod").value=Q.get("cod").replace(/\D/g,"").slice(0,4);
+
+/* ---------- partida ---------- */
+function comeca(){if(eh!=="h"||!parc)return;if(!BIPV.focoGasta(PID,"dupla"))return;zera();G.f1=F1||!!parc.f1;gera();RT.envia("ini",{para:parc.id,modo});inicia();}
+$("bComeca").onclick=comeca;
+$("bDeNovo").onclick=()=>{if(eh==="h"){if(parc)comeca();else{tela("sSala");estado="sala";}}else{$("bDeNovo").disabled=true;$("fTxt").textContent=`Esperando ${parc?parc.nome:"o colega"} começar de novo…`;}};
+RT.on("ini",p=>{if(eh!=="g")return;if(!BIPV.focoGasta(PID,"dupla")){RT.envia("tchau",{motivo:"energia"});saiSala();$("iAviso").textContent="Você está sem energia para jogar agora.";return;}modo=p.modo||modo;zera();inicia();});
+function inicia(){estado="jogo";evVistos=new Set();ultPapel=null;ultBi=-1;meuL=1;digit="";mostraRes();limpa();tela(null);$("hud").hidden=false;$("bDeNovo").disabled=false;ultRec=performance.now();
+ TRILHA.toca("voo");grande("Prontos?","o piloto leva a nave, o navegador faz a conta","#fff",2000);hud();}
+/* colega: espelha o estado do anfitrião */
+RT.on("st",p=>{if(eh!=="g"||!G||estado!=="jogo")return;ultRec=performance.now();
+ const dT=p.T-G.T;if(Math.abs(dT)>.6)G.T=p.T;else G.Tc=p.T;/* corrige devagar */
+ const bs=p.bs.map(b=>{const meu=G.bs.find(x=>x.i===b.i);if(meu&&meu.mk&&!b.mk)b.mk=1;return b});G.bs=bs;G.as=p.as;Object.assign(G,{esc:p.esc,pts:p.pts,cb:p.cb,i:p.i,hx:p.x,fim:p.fim,okNav:p.okNav,badNav:p.badNav,certos:p.certos,passou:p.passou});
+ for(const e of p.ev)aplicaEv(e);if(p.fim)fimPartida();});
+/* anfitrião: recebe as jogadas do colega */
+RT.on("in",p=>{if(eh!=="h"||!G||estado!=="jogo")return;ultRec=performance.now();if(p.L!=null)G.Lc=cl(+p.L,0,2);if(p.resp!=null)resposta("g",+p.b,+p.resp);});
+let envT=0,sacode=0,envL=0,xAnt=0;
+function fimPartida(){if(estado!=="jogo")return;estado="fim";TRILHA.toca(null);TRILHA.vinheta("derrota");setTimeout(()=>mostraFim(),1300);}
+function terminaPartida(motivo,eu){if(eu&&parc)RT.envia("tchau",{});mostraFim(motivo);if(eu){parc=null;}}
+function mostraFim(motivo){estado="fim";$("hud").hidden=true;$("queda").hidden=true;
+ const quem=eh==="h"?"h":"g";const ok=(G&&G.okNav[quem])||0,bad=(G&&G.badNav[quem])||0,pts=(G&&G.pts)||0,certos=(G&&G.certos)||0;
+ const r0=REC();let moedas=Math.max(0,Math.min(BIPV.DUPLA_DIA-r0.hoje,Math.floor(certos/2)+ok));if(!PID)moedas=0;
+ const novo=pts>r0.best;salva(pts,ok,bad,moedas);
+ $("fTit").textContent=motivo?"Partida encerrada":"Fim da missão";
+ $("fMed").innerHTML=`<span>Pontos da dupla</span><b>${pts}${novo&&pts?" · recorde!":""}</b><span>Onda</span><b>${G?ondaDe(G.i):1}</b><span>Portais certos</span><b>${certos} de ${(G&&G.passou)||0}</b><span>Suas contas certas (navegador)</span><b>${ok}</b>`;
+ $("fGanho").textContent=`+${moedas} Bipcoins`;$("fGanho").hidden=!moedas;
+ $("fTxt").textContent=motivo||(eh==="h"?"Jogue de novo com o mesmo colega ou saia da sala.":`Quando ${parc?parc.nome:"o colega"} começar de novo, você entra junto.`);
+ $("bDeNovo").hidden=!parc;$("bDeNovo").disabled=false;tela("sFim");if(!motivo&&novo&&pts)TRILHA.vinheta("vitoria");}
+
+/* ---------- laço ---------- */
+let ult=performance.now(),perf=0;
+function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-ult)/1000)*(window.ACEL||1);ult=t;perf+=dt;
+ if(estado==="jogo"&&G){
+  const parado=performance.now()-ultRec>6000;$("queda").hidden=!parado;
+  if(performance.now()-ultRec>25000){terminaPartida("A conexão com o colega caiu.");}
+  if(!parado){
+   if(eh==="h"){passoHost(dt);envT-=dt;if(envT<=0||G.fim){envT=.1;RT.envia("st",{para:parc&&parc.id,T:G.T,x:G.x,esc:G.esc,pts:G.pts,cb:G.cb,i:G.i,fim:G.fim,okNav:G.okNav,badNav:G.badNav,certos:G.certos,passou:G.passou,
+     bs:G.bs.map(b=>({i:b.i,t:b.t,c:b.c,n:b.n,q:b.q,mk:b.mk})),as:G.as,ev:G.ev});}if(G.fim)fimPartida();}
+   else{G.T+=dt;if(G.Tc!=null){G.T+=(G.Tc-G.T)*.15;G.Tc=null;}
+    /* nave: se eu piloto, mexo na hora; senão, sigo o anfitrião */
+    if(souPiloto()){G.x+=cl(PISTAS[meuL]-G.x,-VX*dt,VX*dt);envL-=dt;if(envL<=0){envL=.4;RT.envia("in",{L:meuL});}}else if(G.hx!=null)G.x+=(G.hx-G.x)*Math.min(1,dt*12);}
+  }
+  hud();
+ }
+ if(!R)return;
+ /* cena */
+ const T=G?G.T:perf;const pos=estrelas.geometry.attributes.position;for(let i=0;i<NE;i++){let z=pos.array[i*3+2]+dt*(estado==="jogo"?VZ*1.6:4);if(z>12)z-=110;pos.array[i*3+2]=z;}pos.needsUpdate=true;
+ if(G){desenha(G.T,dt);if(eh==="h"||!souPiloto()){} const vx=dt>0?(G.x-xAnt)/dt:0;xAnt=G.x;nave.position.x=G.x;nave.rotation.z+=(cl(-vx*.05,-.45,.45)-nave.rotation.z)*Math.min(1,dt*10);}
+ nave.position.y=.05*Math.sin(perf*3);const fogo=nave.getObjectByName("fogo");if(fogo)fogo.scale.set(1,1,.8+.3*Math.sin(perf*30));
+ if(BIP)try{BIPV.tick(BIP,perf,dt)}catch(e){}
+ sacode=Math.max(0,sacode-dt);cam.position.x=(G?G.x*.35:0)+(sacode?rnd(-.15,.15):0);cam.position.y=4.6+(sacode?rnd(-.1,.1):0);cam.lookAt(G?G.x*.25:0,.6,-14);
+ R.render(cena,cam);}
+desenhaIni();requestAnimationFrame(quadro);TRILHA.botao();
+window.__d={get G(){return G},get eh(){return eh},get sala(){return sala},get estado(){return estado},get parc(){return parc},souPiloto,muda,tecla,resposta,get meuL(){return meuL}};
+</script>
