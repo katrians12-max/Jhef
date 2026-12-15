@@ -179,6 +179,7 @@ h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--zumbi);text-shadow:0 3px 0 #1b
 <script>
 "use strict";
 /*TRILHA*/
+/*AOVIVO_JS*/
 /* =====================================================================
    BIP ZOMBIES (jogo rápido)
    Cena 3D vista de lado: o Bip na plataforma da esquerda, os zumbis vêm da direita pela escadaria.
@@ -401,7 +402,8 @@ function bocaEm(angDeg){const A=BIP.arms[0],r0=A.rotation.x,px=BIP.g.position.x,
  A.rotation.x=r0;BIP.g.position.x=px;BIP.body.rotation.x=bx;BIP.g.updateMatrixWorld(true);return muzzle}
 function zera(){zumbis.forEach(tiraZumbi);zumbis=[];cabecas.forEach(c=>scene.remove(c.g));cabecas=[];superPronto=false;atualizaSuper();cacos.forEach(c=>scene.remove(c.m));cacos=[];fumacas.forEach(f=>scene.remove(f.m));fumacas=[];
  onda=0;vidas=3;pts=0;combo=0;invul=0;trava=0;ang=12;stats={certas:0,erradas:0,tiros:0,acertos:0,cabeca:0,abatidos:0};desenhaVidas();desenhaPts()}
-function novoJogo(){if(!BIPV.focoGasta(PID,"zombies"))return;/* Modo foco: cada partida gasta energia */
+function novoJogo(){if(!AOVIVO.on&&!BIPV.focoGasta(PID,"zombies"))return;/* Modo foco: cada partida gasta energia (no desafio ao vivo e na maratona, não) */
+ if(AOVIVO.on&&["tabuada","somasub","misto"].includes(AOVIVO.cfg.opcao))modo=AOVIVO.cfg.opcao;
  zera();state="play";["sStart","sEnd","sPause"].forEach(id=>$(id).hidden=true);$("hud").hidden=false;$("painel").hidden=false;$("ang").hidden=false;
  try{localStorage.setItem(MKEY,modo)}catch(e){}
  TRILHA.toca("zumbi");dicaT=6;$("dica").classList.remove("off");introT=1.6;proximaOnda();novaPergunta();resize()}
@@ -479,7 +481,7 @@ addEventListener("blur",()=>{teclas.cima=teclas.baixo=0;arrasta=null;if(state=="
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state=="play")pausar(true)});
 
 /* ---------- telas ---------- */
-function pausar(p){if(p&&state=="play"){state="pause";$("sPause").hidden=false}else if(!p&&state=="pause"){state="play";$("sPause").hidden=true;ultimo=performance.now()}}
+function pausar(p){if(AOVIVO.on)return;if(p&&state=="play"){state="pause";$("sPause").hidden=false}else if(!p&&state=="pause"){state="play";$("sPause").hidden=true;ultimo=performance.now()}}
 $("bPause").onclick=()=>pausar(true);$("bResume").onclick=()=>pausar(false);$("bRestart").onclick=()=>{$("sPause").hidden=true;novoJogo()};
 $("bQuit").onclick=()=>{$("sPause").hidden=true;if(onda>1||stats.certas)encerra();mostraMenu()};
 $("bGo").onclick=novoJogo;$("bNovo").onclick=novoJogo;
@@ -504,6 +506,7 @@ function fim(){state="end";TRILHA.toca(null);TRILHA.vinheta("derrota");$("painel
  $("eMira").textContent=stats.tiros?Math.round(100*stats.acertos/stats.tiros)+"%":"—";
  $("eRec").textContent=r.novo?"🏆 Novo recorde!":`Seu recorde: onda ${R.onda} · ${nf(R.pts)} pontos`;
  $("eGanho").textContent=r.moedas?`+${r.moedas} Bipcoins · hoje ${r.antes.hoje+r.moedas}/${BIPV.ZOMB_DIA}`:r.antes.hoje>=BIPV.ZOMB_DIA?`Você já ganhou as ${BIPV.ZOMB_DIA} Bipcoins de hoje no Bip Zombies. Amanhã tem mais!`:"Vença uma onda para ganhar Bipcoins.";
+ if(AOVIVO.on){AOVIVO.perdi(pts,{acertos:stats.certas,erros:stats.erradas,lista:[]});$("bNovo").hidden=true;return}
  turmaRec();resize();setTimeout(()=>{$("sEnd").hidden=false;BIPV.focoMostra(PID,"zombies")},900)}
 
 /* ---------- laço ---------- */
@@ -598,8 +601,12 @@ function resize(){const W=innerWidth,H=innerHeight,ret=H>W*1.05;document.body.cl
 addEventListener("resize",resize);
 TRILHA.botao();
 mostraMenu();requestAnimationFrame(t=>{ultimo=t;loop(t)});
+/* Desafio ao vivo / Maratona: começa junto com a turma, sem pausa; acaba quando perde as vidas ou quando o tempo do jogo termina */
+if(AOVIVO.on){$("sStart").hidden=true;$("bPause").hidden=true;const acaba=()=>{if(state=="play"||state=="pause"){vidas=0;desenhaVidas();fim()}};
+ AOVIVO.liga({contagemMs:0,hudTopo:112,iniciar:novoJogo,pontos:()=>pts,acabar:acaba,voltar:()=>{if(INFRAME)window.parent.postMessage({bip:"menu"},"*");else location.href="./"}});
+ setInterval(()=>{if(AOVIVO.limite())acaba()},500)}
 /* para os testes */
-window.__z={TESTE,get state(){return state},get ang(){return ang},set ang(v){ang=clamp(v,ANG_MIN,ANG_MAX)},get onda(){return onda},get vidas(){return vidas},get pts(){return pts},get conta(){return conta},get zumbis(){return zumbis},get fila(){return fila},get stats(){return stats},get trava(){return trava},
+window.__z={TESTE,get state(){return state},get ang(){return ang},set ang(v){ang=clamp(v,ANG_MIN,ANG_MAX)},get onda(){return onda},get vidas(){return vidas},get pts(){return pts},set pts(v){pts=v;desenhaPts()},get conta(){return conta},get zumbis(){return zumbis},get fila(){return fila},get stats(){return stats},get trava(){return trava},
  onde:(a)=>{const g=a==null?ang:a;bocaEm(g);return onde(muzzle.x,muzzle.y,g)},muzzle:()=>{bocaEm(ang);return [muzzle.x,muzzle.y]},responde,montaZumbi:(t,x)=>{const z=montaZumbi(t);if(x!=null){z.x=x;if(!z.T.voa)z.y=chaoEm(x)}zumbis.push(z);return z},
  limpa:()=>{zumbis.forEach(tiraZumbi);zumbis=[];fila=[]},surge,get superPronto(){return superPronto},set superPronto(v){superPronto=v;atualizaSuper()},get combo(){return combo},set combo(v){combo=v},REC,get covas(){return covas},get escala(){return escalaT>0?escala:1},plano:()=>{alt=alt.map(()=>0);geraTerrenoPlano()},chaoEm,passo,composicao,mira:()=>{const r=cv.getBoundingClientRect();return r}};
 function geraTerrenoPlano(){const w=onda;const s=Math.random;Math.random=()=>.99;geraTerreno(w);Math.random=s;alt=alt.map(()=>0)}

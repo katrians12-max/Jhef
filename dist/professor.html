@@ -1085,8 +1085,8 @@ $("bTelao").onclick=openTelao;
 /* ---- Desafio ao vivo (telão): o professor escolhe o jogo, mostra o código, começa; todos jogam até o último cair ---- */
 const AO_JOGOS=[{j:"runner",o:"tabuada",n:"Bip Runner",s:"Tabuada",ic:"🏃"},{j:"runner",o:"somasub",n:"Bip Runner",s:"Adição e subtração",ic:"🏃"},
  {j:"snake",o:"misto",n:"Bip Snake",s:"Regras e contas",ic:"🐍"},{j:"snake",o:"regras",n:"Bip Snake",s:"Só regras (pares, múltiplos, primos…)",ic:"🐍"},{j:"snake",o:"contas",n:"Bip Snake",s:"Só contas",ic:"🐍"},
- {j:"defesa",o:"",n:"Bip Defesa",s:"Divisores e primos",ic:"🛡️"},{j:"bomber",o:"",n:"Bip Bomber",s:"Múltiplos",ic:"💣"},{j:"space",o:"",n:"Bip Space",s:"Contas no voo",ic:"🚀"},
- {j:"maratona",o:"",n:"🏁 Maratona",s:"Os 5 jogos em sequência",ic:"",mara:true},
+ {j:"defesa",o:"",n:"Bip Defesa",s:"Divisores e primos",ic:"🛡️"},{j:"bomber",o:"",n:"Bip Bomber",s:"Múltiplos",ic:"💣"},{j:"space",o:"",n:"Bip Space",s:"Contas no voo",ic:"🚀"},{j:"zombies",o:"misto",n:"Bip Zombies",s:"Tabuada e + e − na mira",ic:"🧟"},
+ {j:"maratona",o:"",n:"🏁 Maratona",s:"Os 6 jogos em sequência",ic:"",mara:true},
  {j:"correnteza",o:"tabuada",n:"🚣 Bip Correnteza",s:"Corrida de canoas: quem acerta mais rápido rema mais (telão)",ic:"",bote:true},
  {j:"corrida",o:"tabuada",n:"🏃 Bip 100 metros",s:"Corrida individual: cada acerto é um impulso (telão)",ic:"",bote:true},
  {j:"arena",o:"tabuada",n:"🥊 Bip Arena",s:"Torneio de luta em chaves, uma luta por vez (telão)",ic:"",bote:true},
@@ -1099,7 +1099,7 @@ const AO_JOGOS=[{j:"runner",o:"tabuada",n:"Bip Runner",s:"Tabuada",ic:"🏃"},{j
  {j:"olimpiada",o:"tabuada",n:"🏅 Bip Olimpíada",s:"As provas da TV em sequência, com quadro de medalhas",ic:"",bote:true,olimp:true}];
 /* cartões dos jogos de telão: ícone, frase curta e cores */
 const AO_TV={olimpiada:["🏅","Várias provas seguidas e quadro de medalhas no fim","#ffb02e","#ff5f8f"],corrida:["🏃","Corrida de 100 m: cada acerto é um impulso","#ff8a5c","#d4573f"],cabo:["🪢","Dois times puxando a corda","#ff5a64","#4f7dff"],correnteza:["🚣","Canoas em equipe descendo o rio","#3fb6ff","#2a7bd8"],fortaleza:["🏰","A turma toda contra ondas de monstros","#8c6bff","#4a3db0"],arena:["🥊","Torneio de luta em chaves, uma por vez","#ff4d6d","#7a2bb5"],voo:["🪽","Cada acerto é uma batida de asa: quem voa mais alto?","#5ec8ff","#3a6fe0"],penalti:["⚽","Pênaltis em revezamento: escolha o canto e acerte a conta","#3ccf6e","#1f8a4c"],bomba:["💣","A bomba passa na roda: acerte antes que o pavio acabe!","#ff5a64","#8a1d2e"],duelo:["🤠","Duelos de faroeste em chave: o mais rápido no gatilho avança","#e9a72a","#8a4b22"]};
-const AO_NOME={runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space"},AO_IC={runner:"🏃",snake:"🐍",defesa:"🛡️",bomber:"💣",space:"🚀"};
+const AO_NOME={runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space",zombies:"Bip Zombies"},AO_IC={runner:"🏃",snake:"🐍",defesa:"🛡️",bomber:"💣",space:"🚀",zombies:"🧟"};
 let AO=null,aoSel=0,aoTimer=0,aoTick=0,aoOff=0,aoDesenhado="",aoErro="";
 const aoJogo=s=>AO_JOGOS.find(x=>x.j==s.jogo&&x.o==(s.opcao||""))||AO_JOGOS[0];
 const aoMara=()=>!!(AO&&AO.etapas);

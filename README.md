@@ -56,7 +56,7 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Cada jogo só precisa: `AOVIVO.liga({iniciar, pontos, acabar, voltar, contagemMs})` e chamar `AOVIVO.perdi(pontos, extra)` quando termina. Sem pausa e sem gastar energia no modo ao vivo.
 - Runner e Snake usam a semente da sala para as contas e obstáculos (iguais para todos, pela ordem da conta). Aos 80% do tempo vem a morte súbita.
 - Tempo: 10 min no desafio de um jogo; 3 min por jogo na maratona. Na maratona, em cada jogo o 1º ganha tantos pontos quantos alunos na sala e o último ganha 1.
-- Testes: `ferramentas/teste/aovivo.py` (professor + 3 alunos, Runner e Snake) e `ferramentas/teste/maratona.py` (os 5 jogos em sequência).
+- Testes: `ferramentas/teste/aovivo.py` (professor + 3 alunos, Runner e Snake) e `ferramentas/teste/maratona.py` (os 6 jogos em sequência, com o Bip Zombies no fim).
 
 ## Bip Zombies (jogo rápido)
 
@@ -187,3 +187,6 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 
 
 - Bipuzzle Clássico (30 fases de balanças, laser e plano cartesiano) saiu do ar em dez/2026; o código está no histórico do git. O progresso antigo (`pz`) fica guardado: as moedas ganhas lá continuam, mas fases e estrelas só contam as fases atuais.
+
+- Bip Dupla (`fonte/menu/dupla.src.html`): jogo rápido cooperativo. Um aluno cria a sala (código de 4 números) e o outro entra; o anfitrião roda o jogo e manda o estado pelo Supabase Realtime (broadcast), o colega manda as jogadas. Piloto troca a nave de pista; navegador vê a conta e marca o portal certo; os papéis trocam a cada 5 portais. Bipcoins: `wcoins` (até 60 por dia), recorde em `best.dupla`. Teste: `ferramentas/teste/dupla.py` (duas abas com `?local`).
+- Bip Zombies entrou no Desafio ao vivo e é o 6º jogo da Maratona (migração `021_zombies_aovivo.sql`).
