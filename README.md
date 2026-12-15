@@ -11,7 +11,7 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 | `fonte/menu/` | Tela inicial: perfis de aluno, menu dos jogos e código de progresso. |
 | `fonte/robo/` | Robô Programador (91 fases, 9 mundos), dividido em módulos. |
 | `fonte/academia/` | Academia do Bip em 3D (Mundo 1: Fundamentos da Geometria, 12 aulas). |
-| `fonte/menu/puzzle.src.html` + `tempo-motor.js` + `tempo-fases.js` | Bipuzzle (linha do tempo, inspirado no Causality): os Bips andam sozinhos, o aluno gira as setas e arrasta o tempo. 4 mundos × 10 fases (setas; + e −; ×, ÷, par/ímpar; dois Bips). Regras no `tempo-motor.js`; toda fase é conferida por `node ferramentas/teste/tempo_resolve.js` (acha a solução com menos giros, o `par`). Candidatas novas: `node ferramentas/tempo_gera.js <mundo> <quantas> [semente]`. |
+| `fonte/menu/puzzle.src.html` + `tempo-motor.js` + `tempo-fases.js` | Bipuzzle (linha do tempo, inspirado no Causality): os Bips andam sozinhos; o aluno põe e gira setas e arrasta o tempo. A linha mostra só o passado (👁 mostra o futuro e conta como ajuda), cada fase tem limite de giros e a conta do Bip aparece como expressão. 4 mundos × 10 fases: rota de setas; voltas que somam e tiram (equações); ordem das operações; dois Bips numa mesma seta. Toda fase é conferida por `node ferramentas/teste/tempo_resolve.js` (menor número de giros e quantos planos resolvem). Os moldes e geradores ficam em `ferramentas/tempo/`. |
 | `fonte/robo-matematica/` | Versão do Robô com 4 mundos de matemática (6º ao 9º ano), testada, ainda fora do site. |
 | `build.py` | Junta tudo da pasta `fonte/` e gera a pasta `dist/`. |
 

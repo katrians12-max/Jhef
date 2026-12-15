@@ -174,7 +174,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
   <div class="hero"><h1>Bipuzzle</h1><p>Os Bips andam sozinhos. Você gira as setas e controla o tempo: arraste a linha do tempo para a frente e para trás e veja o que muda. Cada mundo traz uma peça nova, e as estrelas premiam quem resolve com poucos giros.</p></div>
   <div class="resumo" id="resumo"></div>
   <div class="mundos" id="mundos"></div>
-  <p class="breve">Protótipo do Bipuzzle novo: 6 fases para testar. Os mundos completos vêm depois.</p>
+  <p class="breve">Em breve: botões, portais do tempo e a torre das equações.</p>
   <div class="ctrl" id="ctrl"></div>
  </div>
 </div>
@@ -540,5 +540,5 @@ function quadro(t){
   if(Math.floor(tf+1e-6)!==tAnt)atualizaTempo();if(tf>=lim){tocando=false;atualizaTempo();}}
  visual(dt);R.render(cena,cam);}
 if(R){montaMapa();tamanho();requestAnimationFrame(quadro);}
-window.BPZ={cam,get F(){return F},get P(){return P},get SIM(){return SIM},get EV(){return EV},set EV(v){EV=v;resimula();},get estado(){return estado},get tf(){return tf},vaiFase,vaiPara,toca,abrePk,resimula,concluir,dica,FASES,SAVE};
+window.BPZ={cam,trilhaVisivel:()=>Math.max(0,...TRILHAS.map(l=>l.geometry.drawRange.count===Infinity?l.userData.n:l.geometry.drawRange.count)),get F(){return F},get P(){return P},get SIM(){return SIM},get EV(){return EV},set EV(v){EV=v;resimula();},get estado(){return estado},get tf(){return tf},vaiFase,vaiPara,toca,abrePk,resimula,concluir,dica,FASES,SAVE};
 </script>

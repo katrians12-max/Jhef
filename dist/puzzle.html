@@ -189,7 +189,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
   <div class="hero"><h1>Bipuzzle</h1><p>Os Bips andam sozinhos. Você gira as setas e controla o tempo: arraste a linha do tempo para a frente e para trás e veja o que muda. Cada mundo traz uma peça nova, e as estrelas premiam quem resolve com poucos giros.</p></div>
   <div class="resumo" id="resumo"></div>
   <div class="mundos" id="mundos"></div>
-  <p class="breve">Protótipo do Bipuzzle novo: 6 fases para testar. Os mundos completos vêm depois.</p>
+  <p class="breve">Em breve: botões, portais do tempo e a torre das equações.</p>
   <div class="ctrl" id="ctrl"></div>
  </div>
 </div>
@@ -276,7 +276,7 @@ function mergeTempo(a,b){if(!a)return b;if(!b)return a;const d={};for(const s of
    A energia não fica guardada como número: é (aulas+fases concluídas desde que o Foco foi ligado) × 2 − partidas jogadas.
    tempo.foco = {id: quando o professor ligou, base: aulas+fases que o aluno já tinha, gasto: partidas} */
 /* lista das fases do Robô e das aulas da Academia (o build preenche): para saber o que falta e quem terminou tudo */
-const CONTEUDO={"robo": ["Um passo", "Dois passos", "Conte as casas", "Girar à esquerda", "Girar à direita", "Andar e virar", "Meia-volta", "Leia o programa", "Pegue as estrelas", "Estrela fora do caminho", "Desvie da caixa", "Caminho de estrelas", "Carteiras espalhadas", "Conserte o programa", "Conheça o Repetir", "Repetir, virar, repetir", "A escada", "A rampa", "O que o Repetir faz?", "Volta no canteiro", "O depósito escuro", "Antes e depois", "Quantas vezes?", "Cuidado com o buraco", "Pule a caixa", "Não pule a estrela!", "Buracos em fila", "Pula e anda", "Dois buracos juntos", "Onde ele cai?", "Pista de saltos", "A ilha", "Ida e volta", "Ronda pela cerca", "Repetir dentro de Repetir", "Degraus largos", "A ordem importa", "Arando a lavoura", "Rosa dos ventos", "O diamante", "A antena", "O caracol", "Primeira pincelada", "Três casas", "Linha com Repetir", "A letra L", "Quadrado 2 × 2", "Linha tracejada", "Contorno do quadrado", "Retângulo cheio", "Diagonal", "A cruz", "A moldura", "Quadrado cheio 3 × 3", "Até a caixa", "Ande e vire", "Até onde ele vai?", "Se tem caixa, vire", "Sim e não trocados", "Esquerda ou direita?", "Corrida com barreiras", "Buracos no caminho", "Caixas e buracos", "O labirinto", "Use a Peça A", "Monte a sua peça", "Peça dentro do Repetir", "Siga as peças", "Duas peças", "Até bater", "A peça com defeito", "Três voltas", "A chave e a porta", "Duas chaves", "O portal", "Olhando para o mesmo lado", "Pelo portal", "Dois portais", "O fosso do castelo", "Chave antes da porta", "O castelo", "Corrida com obstáculos", "A pirâmide", "Montanha-russa", "Programa misterioso", "Três quarteirões", "A janela", "Três quadrados", "O explorador", "A torre de rádio", "A fuga da torre"], "academia": ["0-0", "0-1", "0-2", "0-3", "0-4", "0-5", "0-6", "0-7", "0-8", "0-9", "0-10", "0-11", "1-0", "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8", "1-9", "2-0", "2-1", "2-2", "2-3", "2-4"], "puzzle": ["p1", "p2", "p3", "p4", "p5", "p6"]};
+const CONTEUDO={"robo": ["Um passo", "Dois passos", "Conte as casas", "Girar à esquerda", "Girar à direita", "Andar e virar", "Meia-volta", "Leia o programa", "Pegue as estrelas", "Estrela fora do caminho", "Desvie da caixa", "Caminho de estrelas", "Carteiras espalhadas", "Conserte o programa", "Conheça o Repetir", "Repetir, virar, repetir", "A escada", "A rampa", "O que o Repetir faz?", "Volta no canteiro", "O depósito escuro", "Antes e depois", "Quantas vezes?", "Cuidado com o buraco", "Pule a caixa", "Não pule a estrela!", "Buracos em fila", "Pula e anda", "Dois buracos juntos", "Onde ele cai?", "Pista de saltos", "A ilha", "Ida e volta", "Ronda pela cerca", "Repetir dentro de Repetir", "Degraus largos", "A ordem importa", "Arando a lavoura", "Rosa dos ventos", "O diamante", "A antena", "O caracol", "Primeira pincelada", "Três casas", "Linha com Repetir", "A letra L", "Quadrado 2 × 2", "Linha tracejada", "Contorno do quadrado", "Retângulo cheio", "Diagonal", "A cruz", "A moldura", "Quadrado cheio 3 × 3", "Até a caixa", "Ande e vire", "Até onde ele vai?", "Se tem caixa, vire", "Sim e não trocados", "Esquerda ou direita?", "Corrida com barreiras", "Buracos no caminho", "Caixas e buracos", "O labirinto", "Use a Peça A", "Monte a sua peça", "Peça dentro do Repetir", "Siga as peças", "Duas peças", "Até bater", "A peça com defeito", "Três voltas", "A chave e a porta", "Duas chaves", "O portal", "Olhando para o mesmo lado", "Pelo portal", "Dois portais", "O fosso do castelo", "Chave antes da porta", "O castelo", "Corrida com obstáculos", "A pirâmide", "Montanha-russa", "Programa misterioso", "Três quarteirões", "A janela", "Três quadrados", "O explorador", "A torre de rádio", "A fuga da torre"], "academia": ["0-0", "0-1", "0-2", "0-3", "0-4", "0-5", "0-6", "0-7", "0-8", "0-9", "0-10", "0-11", "1-0", "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8", "1-9", "2-0", "2-1", "2-2", "2-3", "2-4"], "puzzle": ["q1_1", "q1_2", "q1_3", "q1_4", "q1_5", "q1_6", "q1_7", "q1_8", "q1_9", "q1_10", "q2_1", "q2_2", "q2_3", "q2_4", "q2_5", "q2_6", "q2_7", "q2_8", "q2_9", "q2_10", "q3_1", "q3_2", "q3_3", "q3_4", "q3_5", "q3_6", "q3_7", "q3_8", "q3_9", "q3_10", "q4_1", "q4_2", "q4_3", "q4_4", "q4_5", "q4_6", "q4_7", "q4_8", "q4_9", "q4_10"]};
 function progressoAulas(robo,acad,run){const st=(robo&&robo.stars)||{},dn=new Set((acad&&acad.done)||[]),pz=pzDe(run),pzl=CONTEUDO.puzzle||[];
  const faltaRobo=CONTEUDO.robo.filter(t=>!(+st[t]>0)).length,faltaAcad=CONTEUDO.academia.filter(x=>!dn.has(x)).length;
  const faltaPuzzle=pzl.filter(f=>!(+(pz[f]&&pz[f].s)>0)).length;
@@ -853,29 +853,53 @@ if(typeof module!=='undefined'&&module.exports)module.exports=API;else raiz.TEMP
 })(this);
 
 /* =====================================================================
-   BIPUZZLE · LINHA DO TEMPO · FASES (PROTÓTIPO, dez/2026)
+   BIPUZZLE · LINHA DO TEMPO · FASES (dez/2026, versão exigente)
    Regras e legenda do mapa: veja tempo-motor.js. O = casa de seta vazia.
-   Cada fase: id, mundo, nome, ano, mapa, bips {A:{d:'>',v:0}}, k (casas),
-   saida (número que a saída pede), T (limite de turnos), par (giros para
-   3 estrelas), max (limite de giros; padrão par+2), sol (solução de
-   referência: [turno, seta, direção; -1 = sem seta]), fala (missão).
-   Conferidas por: node ferramentas/teste/tempo_resolve.js
+   Cada fase gira em torno de uma ideia: planejar a rota inteira (mundo 1),
+   montar a conta com voltas (mundo 2), a ordem das operações (mundo 3) e
+   coordenar dois Bips (mundo 4). Todas conferidas por
+   node ferramentas/teste/tempo_resolve.js: "par" = menor número de giros e,
+   dentro do limite de turnos T, quase sempre só existe um plano certo.
+   max = limite de giros (par + 2). sol = solução de referência.
    ===================================================================== */
 const TEMPO_MUNDOS=[
- {n:1,nome:'Protótipo',sub:'6 fases para testar o jeito novo',area:'Setas, voltas e contas',cor:'#5ef0e0',num:true},
+ {n:1,nome:'Estação das Setas',sub:'planejar a rota inteira',area:'Lógica e planejamento',cor:'#5ef0e0',num:false},
+ {n:2,nome:'Usina das Somas',sub:'voltas que somam e tiram',area:'Adição, subtração e equações',cor:'#f2c230',num:true},
+ {n:3,nome:'Fábrica das Contas',sub:'a ordem das operações',area:'Expressões numéricas',cor:'#ff8a3d',num:true},
+ {n:4,nome:'Ponte dos Gêmeos',sub:'dois Bips, uma seta',area:'Expressões e planejamento',cor:'#ff4fd8',num:true},
 ];
 const TEMPO_FASES=[
-{id:'p1',mundo:1,nome:'Uma seta só',ano:'6º ano',num:false,
+/* ============================ MUNDO 1 ============================ */
+{id:'q1_1',mundo:1,nome:'Uma seta só',ano:'6º ano',
  mapa:[
  "A..OO..",
  "...#...",
  "O..a#.O",
  "...#...",
  "...O..."],
- bips:{A:{d:'>'}},T:24,par:1,sol:[[18,2,1]],
- fala:'As casas tracejadas recebem uma seta. Só <b>uma</b> delas leva o Bip até a saída. Pense no caminho dele antes de tocar ▶: agora a linha mostra só por onde ele <b>já passou</b>.'},
-
-{id:'p2',mundo:1,nome:'Três setas, nenhuma sobra',ano:'6º ano',num:false,
+ bips:{A:{d:'>'}},T:25,par:1,sol:[[18,2,1]],
+ fala:'As casas tracejadas recebem uma seta. Só <b>uma</b> delas leva o Bip até a saída. Agora a linha mostra só por onde ele <b>já passou</b>: imagine o resto antes de tocar ▶.'},
+{id:'q1_2',mundo:1,nome:'Duas setas',ano:'6º ano',
+ mapa:[
+ "A..O.#",
+ "# OO..#",
+ "..a#.O.",
+ ".#### .",
+ " O#..##",
+ "O. ..#."],
+ bips:{A:{d:'>'}},T:10,par:2,sol:[[3,0,2],[5,1,2]],
+ fala:'Duas setas resolvem. Na parede, o Bip vira para a direita (se não der, para a esquerda). Desenhe o caminho na cabeça antes de testar.'},
+{id:'q1_3',mundo:1,nome:'Curva e contracurva',ano:'6º ano',
+ mapa:[
+ "A.Ov.#.",
+ " ...##a",
+ "#.O...O",
+ ".#...##",
+ "##....#",
+ ".. .#^."],
+ bips:{A:{d:'>'}},T:13,par:2,sol:[[2,0,2],[4,1,1]],
+ fala:'Cada seta que você põe muda tudo o que vem depois. Pense na ordem: primeiro a seta mais perto do Bip.'},
+{id:'q1_4',mundo:1,nome:'Três setas, nenhuma sobra',ano:'6º ano',
  mapa:[
  "AOO....",
  "..#^...",
@@ -883,37 +907,271 @@ const TEMPO_FASES=[
  "..O.O#.",
  ".#. .a."],
  bips:{A:{d:'>'}},T:15,par:3,sol:[[1,0,2],[3,2,1],[7,3,1]],
- fala:'Agora são três setas, e o tempo é curto. Na parede o Bip vira para a direita (se não der, para a esquerda). Planeje a rota inteira antes de testar.'},
-
-{id:'p3',mundo:1,nome:'Quantas voltas?',ano:'6º ano',
+ fala:'Agora são três setas, e o tempo é curto. Planeje a rota inteira antes de testar.'},
+{id:'q1_5',mundo:1,nome:'Setas cinzentas',ano:'6º ano',
+ mapa:[
+ "A..O#.O",
+ "O.#.a..",
+ ".....#.",
+ "#....#.",
+ "..#OO#v",
+ "  ....."],
+ bips:{A:{d:'>'}},T:15,par:2,sol:[[7,3,1],[8,4,0]],
+ fala:'Setas cinzentas são fixas e mandam no Bip. Use as suas para fugir delas ou para aproveitá-las.'},
+{id:'q1_6',mundo:1,nome:'Atalho escondido',ano:'6º ano',
+ mapa:[
+ "AO..#.#",
+ ".OO>. #",
+ "O......",
+ "..a##..",
+ ". .###.",
+ ".####.O"],
+ bips:{A:{d:'>'}},T:9,par:3,sol:[[1,0,2],[2,1,1],[3,2,2]],
+ fala:'Tem um caminho curto, mas ele não é o óbvio. O limite de turnos não deixa dar voltas.'},
+{id:'q1_7',mundo:1,nome:'Iscas',ano:'6º ano',
+ mapa:[
+ "AO.# ..",
+ ".O..O##",
+ ".#...#",
+ "O#.#Oa",
+ "...#.#.",
+ "..#..OO"],
+ bips:{A:{d:'>'}},T:12,par:3,sol:[[1,0,2],[2,1,1],[7,4,1]],
+ fala:'Muitas casas vazias, mas a maioria é isca. Só três setas certas levam o Bip.'},
+{id:'q1_8',mundo:1,nome:'Labirinto da estação',ano:'6º ano',
+ mapa:[
+ "A.O..#.",
+ "...####",
+ "...#..a",
+ "^.O...O",
+ "O.#....",
+ ".>#..##"],
+ bips:{A:{d:'>'}},T:14,par:3,sol:[[2,0,2],[5,1,1],[9,2,0]],
+ fala:'Três setas de novo, num labirinto maior. Conte os passos antes de tocar ▶.'},
+{id:'q1_9',mundo:1,nome:'Quatro curvas',ano:'6º ano',
+ mapa:[
+ "A...OO.",
+ "#OO.O.#",
+ ".#O...a",
+ "#..#O.#",
+ "..##.O#",
+ "#...#.."],
+ bips:{A:{d:'>'}},T:16,par:4,sol:[[4,0,2],[5,4,3],[7,3,2],[8,5,1]],
+ fala:'Quatro setas. Se travar, use ◀ para voltar turno a turno e ver onde o Bip se perde.'},
+{id:'q1_10',mundo:1,nome:'Prova: a rota completa',ano:'6º ano',
+ mapa:[
+ "AO...<#",
+ ".O..OO>",
+ ".##>...",
+ ".. a.#.",
+ ".......",
+ ".#.OO#."],
+ bips:{A:{d:'>'}},T:16,par:4,sol:[[1,0,2],[2,1,1],[5,2,2],[10,4,0]],
+ fala:'A prova do mundo. Só existe um plano certo dentro do limite.'},
+/* ============================ MUNDO 2 ============================ */
+{id:'q2_1',mundo:2,nome:'Quantas voltas?',ano:'6º ano',
  mapa:[
  " vd<",
  "A>.N.a"],
- bips:{A:{d:'>',v:2}},k:{d:'+3'},saida:{a:'=11'},T:28,par:1,sol:[[21,0,-1]],
- fala:'O Bip começa com 2 e a saída pede 11. Cada volta passa pelo +3. Quantas voltas ele precisa dar? Depois, descubra <b>em que turno</b> mudar a seta para ele sair.'},
-
-{id:'p4',mundo:1,nome:'Duas voltas, uma conta',ano:'6º ano',
+ bips:{A:{d:'>',v:2}},k:{d:'+3'},saida:{a:'=11'},T:27,par:1,sol:[[21,0,-1]],
+ fala:'O Bip começa com 2 e a saída pede 11. Cada volta passa pelo +3. Quantas voltas ele precisa dar? Depois, descubra <b>em que turno</b> soltar o Bip.'},
+{id:'q2_2',mundo:2,nome:'Contagem regressiva',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a"],
+ bips:{A:{d:'>',v:20}},k:{d:'-2'},saida:{a:'=14'},T:27,par:1,sol:[[21,0,-1]],
+ fala:'Desta vez a volta tira 2. De 20 até 14: quantas voltas?'},
+{id:'q2_3',mundo:2,nome:'Primeiro o 5',ano:'6º ano',
+ mapa:[
+ "  vd<",
+ "Ae>.N.a"],
+ bips:{A:{d:'>'}},k:{d:'+3',e:'+5'},saida:{a:'=14'},T:28,par:1,sol:[[22,0,-1]],
+ fala:'Antes da volta, o Bip passa pelo +5 uma vez só. Faça a conta: 0 + 5 + 3 × ? = 14.'},
+{id:'q2_4',mundo:2,nome:'Abaixo de zero',ano:'6º ano',
+ mapa:[
+ "  vd<",
+ "Ae>.N.a"],
+ bips:{A:{d:'>',v:3}},k:{d:'+5',e:'-4'},saida:{a:'=9'},T:22,par:1,sol:[[16,0,-1]],
+ fala:'3 − 4 dá um número negativo. Depois, cada volta soma 5. Quantas voltas até 9?'},
+{id:'q2_5',mundo:2,nome:'Duas voltas, uma conta',ano:'6º ano',
  mapa:[
  " vd<",
  "A>.N>.S.a",
  "    ^e<"],
- bips:{A:{d:'>',v:1}},k:{d:'+3',e:'+5'},saida:{a:'=20'},T:44,par:2,sol:[[21,0,-1],[36,1,-1]],
- fala:'Começa com 1 e precisa sair com 20. Uma volta soma 3, a outra soma 5. Quantas voltas em cada uma? Monte a conta antes de mexer: 1 + 3 × ? + 5 × ? = 20.'},
-
-{id:'p5',mundo:1,nome:'A ordem das contas',ano:'7º ano',
+ bips:{A:{d:'>',v:1}},k:{d:'+3',e:'+5'},saida:{a:'=20'},T:42,par:2,sol:[[21,0,-1],[36,1,-1]],
+ fala:'Começa com 1 e precisa sair com 20. Uma volta soma 3, a outra soma 5. Monte a conta antes de mexer: 1 + 3 × ? + 5 × ? = 20.'},
+{id:'q2_6',mundo:2,nome:'Três e cinco',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N>.S.a",
+ "    ^e<"],
+ bips:{A:{d:'>'}},k:{d:'+3',e:'+5'},saida:{a:'=19'},T:42,par:2,sol:[[21,0,-1],[36,1,-1]],
+ fala:'Só existe um jeito de chegar no número com essas duas voltas dentro do tempo. Ache quantas voltas em cada uma.'},
+{id:'q2_7',mundo:2,nome:'Sobe e desce',ano:'6º ano',
  mapa:[
  " vd<",
  "A>.N.a",
  " ^e<"],
- bips:{A:{d:'>',v:1}},k:{d:'x2',e:'+3'},saida:{a:'=22'},T:34,par:5,sol:[[3,0,2],[9,0,0],[15,0,2],[21,0,0],[27,0,-1]],
- fala:'Começa com 1 e precisa sair com 22. Em cima ele dobra (×2), embaixo soma 3. A seta do meio escolhe a próxima conta a cada volta. Escreva a expressão antes: em que ordem as contas chegam em 22?'},
-
-{id:'p6',mundo:1,nome:'Encontro marcado',ano:'7º ano',
+ bips:{A:{d:'>'}},k:{d:'+7',e:'-2'},saida:{a:'=17'},T:39,par:2,sol:[[21,0,2],[33,0,-1]],
+ fala:'A seta do meio escolhe: em cima soma, embaixo tira. Quantas de cada?'},
+{id:'q2_8',mundo:2,nome:'Seis e quatro',ano:'6º ano',
  mapa:[
- "       >v  ",
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>'}},k:{d:'+6',e:'-4'},saida:{a:'=10'},T:39,par:2,sol:[[21,0,2],[33,0,-1]],
+ fala:'Some 6 e tire 4 até dar exatamente o número da saída. Escreva a conta antes.'},
+{id:'q2_9',mundo:2,nome:'Porta ímpar',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.f.a",
+ " ^e<"],
+ bips:{A:{d:'>'}},k:{d:'+5',e:'-3',f:'impar'},saida:{a:'=9'},T:41,par:2,sol:[[21,0,2],[33,0,-1]],
+ fala:'Antes da saída tem uma porta que só abre para número <b>ímpar</b>.'},
+{id:'q2_10',mundo:2,nome:'Prova: a usina',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:10}},k:{d:'+7',e:'-2'},saida:{a:'=27'},T:39,par:2,sol:[[21,0,2],[33,0,-1]],
+ fala:'A prova do mundo: subir, descer e chegar no número exato dentro do tempo.'},
+/* ============================ MUNDO 3 ============================ */
+{id:'q3_1',mundo:3,nome:'Vezes três',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:2}},k:{d:'x3',e:'+1'},saida:{a:'=12'},T:27,par:3,sol:[[3,0,2],[15,0,0],[21,0,-1]],
+ fala:'Em cima o Bip multiplica, embaixo soma. A seta do meio escolhe a próxima conta a cada volta. Quando vale a pena multiplicar?'},
+{id:'q3_2',mundo:3,nome:'Dobra, dobra',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:1}},k:{d:'x2',e:'+3'},saida:{a:'=28'},T:33,par:3,sol:[[3,0,2],[15,0,0],[27,0,-1]],
+ fala:'Some primeiro ou dobre primeiro? A ordem muda o resultado.'},
+{id:'q3_3',mundo:3,nome:'Menos antes de vezes',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:3}},k:{d:'x2',e:'-1'},saida:{a:'=16'},T:33,par:3,sol:[[3,0,2],[9,0,0],[27,0,-1]],
+ fala:'Tirar 1 antes de multiplicar dá outro número do que tirar depois. Planeje a ordem.'},
+{id:'q3_4',mundo:3,nome:'Mais um no fim',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:1}},k:{d:'x3',e:'+1'},saida:{a:'=19'},T:33,par:4,sol:[[3,0,2],[9,0,0],[21,0,2],[27,0,-1]],
+ fala:'Agora a última conta também importa. Escreva a expressão inteira antes.'},
+{id:'q3_5',mundo:3,nome:'O 23',ano:'6º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:2}},k:{d:'x2',e:'+3'},saida:{a:'=23'},T:33,par:4,sol:[[3,0,2],[9,0,0],[21,0,2],[27,0,-1]],
+ fala:'Começa com 2 e precisa de 23. Quatro mudanças de seta, na hora certa.'},
+{id:'q3_6',mundo:3,nome:'Porta par',ano:'7º ano',
+ mapa:[
+ " vd<",
+ "A>.N.f.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:1}},k:{d:'+5',e:'x2',f:'par'},saida:{a:'=28'},T:35,par:4,sol:[[3,0,2],[9,0,0],[15,0,2],[27,0,-1]],
+ fala:'Antes da saída tem uma porta que só deixa passar número <b>par</b>.'},
+{id:'q3_7',mundo:3,nome:'A ordem das contas',ano:'7º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:1}},k:{d:'x2',e:'+3'},saida:{a:'=22'},T:33,par:5,sol:[[3,0,2],[9,0,0],[15,0,2],[21,0,0],[27,0,-1]],
+ fala:'Começa com 1 e precisa de 22. Qual a ordem das contas? Escreva com parênteses antes de mexer.'},
+{id:'q3_8',mundo:3,nome:'Tira dois',ano:'7º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:2}},k:{d:'x3',e:'-2'},saida:{a:'=30'},T:39,par:5,sol:[[9,0,2],[15,0,0],[21,0,2],[27,0,0],[33,0,-1]],
+ fala:'Vezes 3 e menos 2, em sequência. Cada volta muda o número de um jeito diferente.'},
+{id:'q3_9',mundo:3,nome:'Expressão longa',ano:'7º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:1}},k:{d:'x3',e:'+1'},saida:{a:'=22'},T:39,par:6,sol:[[3,0,2],[9,0,0],[15,0,2],[21,0,0],[27,0,2],[33,0,-1]],
+ fala:'Seis giros. Trabalhe de trás para a frente: que número tinha antes do último +1?'},
+{id:'q3_10',mundo:3,nome:'Prova: a fábrica',ano:'7º ano',
+ mapa:[
+ " vd<",
+ "A>.N.a",
+ " ^e<"],
+ bips:{A:{d:'>',v:2}},k:{d:'x2',e:'+1'},saida:{a:'=30'},T:45,par:7,sol:[[3,0,2],[9,0,0],[15,0,2],[21,0,0],[27,0,2],[33,0,0],[39,0,-1]],
+ fala:'A prova do mundo: dica de professor, comece pelo fim e desfaça as contas (÷2, −1…).'},
+/* ============================ MUNDO 4 ============================ */
+{id:'q4_1',mundo:4,nome:'Trombada',ano:'7º ano',
+ mapa:[
+ "       >v",
  "b.Bd.e..N.Aa"],
- bips:{A:{d:'<'},B:{d:'>',v:1}},k:{d:'x2',e:'+3'},saida:{b:'=10'},T:14,par:1,sol:[[2,0,-1]],
- fala:'O Bip azul só volta para casa se trombar com o amarelo. Ele precisa chegar em casa com 10. Onde os dois têm que se encontrar? Solte o amarelo na hora certa.'},
+ bips:{A:{d:'<'},B:{d:'>',v:2}},k:{d:'+3',e:'+2'},saida:{b:'=10'},T:13,par:1,sol:[[2,0,-1]],
+ fala:'O Bip azul só volta para casa se trombar com o amarelo. Na trombada, os dois voltam para trás. Solte o amarelo na hora certa.'},
+{id:'q4_2',mundo:4,nome:'Encontro marcado',ano:'7º ano',
+ mapa:[
+ "       >v",
+ "b.Bd.e..N.Aa"],
+ bips:{A:{d:'<'},B:{d:'>',v:1}},k:{d:'x2',e:'+3'},saida:{b:'=10'},T:13,par:1,sol:[[2,0,-1]],
+ fala:'O azul precisa chegar em casa com 10. Onde os dois têm que se encontrar?'},
+{id:'q4_3',mundo:4,nome:'Ida e volta',ano:'7º ano',
+ mapa:[
+ "       >v",
+ "b.Bd.e..N.Aa"],
+ bips:{A:{d:'<'},B:{d:'>',v:1}},k:{d:'+4',e:'x2'},saida:{b:'=14'},T:13,par:1,sol:[[2,0,-1]],
+ fala:'Na volta, o azul passa de novo pelas mesmas contas, na ordem contrária.'},
+{id:'q4_4',mundo:4,nome:'Esperar a vez',ano:'7º ano',
+ mapa:[
+ "       >v",
+ "b.Bd.e..N.Aa"],
+ bips:{A:{d:'<'},B:{d:'>',v:1}},k:{d:'+3',e:'+2'},saida:{b:'=14'},T:25,par:1,sol:[[11,0,-1]],
+ fala:'O amarelo precisa esperar dando voltas. Quantas, para o azul chegar com o número certo?'},
+{id:'q4_5',mundo:4,nome:'Esperar dobrando',ano:'7º ano',
+ mapa:[
+ "       >v",
+ "b.Bd.e..N.Aa"],
+ bips:{A:{d:'<'},B:{d:'>',v:1}},k:{d:'x2',e:'+3'},saida:{b:'=32'},T:25,par:1,sol:[[11,0,-1]],
+ fala:'O amarelo segura o azul até a hora certa. O azul precisa chegar com um número grande.'},
+{id:'q4_6',mundo:4,nome:'Fila no cruzamento',ano:'7º ano',
+ mapa:[
+ "  vd<",
+ "BA>.N.ab",
+ "  ^e<"],
+ bips:{A:{d:'>',v:1},B:{d:'>',v:2}},k:{d:'x2',e:'+3'},saida:{a:'=5',b:'=7'},T:23,par:2,sol:[[9,0,2],[15,0,-1]],
+ fala:'Os dois Bips passam pela mesma seta, um logo atrás do outro. Cada um precisa sair com o seu número.'},
+{id:'q4_7',mundo:4,nome:'Um sobe, outro desce',ano:'7º ano',
+ mapa:[
+ "  vd<",
+ "BA>.N.ab",
+ "  ^e<"],
+ bips:{A:{d:'>',v:1},B:{d:'>',v:2}},k:{d:'x2',e:'+3'},saida:{a:'=8',b:'=10'},T:29,par:2,sol:[[9,0,2],[21,0,-1]],
+ fala:'A seta precisa mandar cada Bip para um lado. Gire no turno exato em que cada um pisa nela.'},
+{id:'q4_8',mundo:4,nome:'Contas diferentes',ano:'7º ano',
+ mapa:[
+ "  vd<",
+ "BA>.N.ab",
+ "  ^e<"],
+ bips:{A:{d:'>',v:1},B:{d:'>',v:2}},k:{d:'x2',e:'+3'},saida:{a:'=5',b:'=10'},T:23,par:3,sol:[[4,0,2],[10,0,0],[15,0,-1]],
+ fala:'O amarelo precisa de 1 × 2 + 3 e o azul de (2 + 3) × 2. A mesma seta faz as duas contas.'},
+{id:'q4_9',mundo:4,nome:'Duas expressões',ano:'7º ano',
+ mapa:[
+ "  vd<",
+ "BA>.N.ab",
+ "  ^e<"],
+ bips:{A:{d:'>',v:1},B:{d:'>',v:2}},k:{d:'x2',e:'+3'},saida:{a:'=14',b:'=10'},T:27,par:3,sol:[[3,0,2],[10,0,0],[16,0,-1]],
+ fala:'Escreva a expressão de cada Bip antes de girar qualquer coisa.'},
+{id:'q4_10',mundo:4,nome:'Prova: a ponte',ano:'7º ano',
+ mapa:[
+ "  vd<",
+ "BA>.N.ab",
+ "  ^e<"],
+ bips:{A:{d:'>',v:1},B:{d:'>',v:2}},k:{d:'x2',e:'+3'},saida:{a:'=5',b:'=16'},T:29,par:4,sol:[[4,0,2],[15,0,-1],[16,0,0],[22,0,-1]],
+ fala:'A prova final: dois Bips, uma seta, duas expressões diferentes.'},
 ];
 </script>
 <script>window.BIP_CFG={"url": "https://plxnximnaphzcfoazbpk.supabase.co", "key": "sb_publishable_wUTEKu_akkP0lR2uDm44vQ_i2rrtHPn"};</script>
@@ -1328,7 +1586,7 @@ function quadro(t){
   if(Math.floor(tf+1e-6)!==tAnt)atualizaTempo();if(tf>=lim){tocando=false;atualizaTempo();}}
  visual(dt);R.render(cena,cam);}
 if(R){montaMapa();tamanho();requestAnimationFrame(quadro);}
-window.BPZ={cam,get F(){return F},get P(){return P},get SIM(){return SIM},get EV(){return EV},set EV(v){EV=v;resimula();},get estado(){return estado},get tf(){return tf},vaiFase,vaiPara,toca,abrePk,resimula,concluir,dica,FASES,SAVE};
+window.BPZ={cam,trilhaVisivel:()=>Math.max(0,...TRILHAS.map(l=>l.geometry.drawRange.count===Infinity?l.userData.n:l.geometry.drawRange.count)),get F(){return F},get P(){return P},get SIM(){return SIM},get EV(){return EV},set EV(v){EV=v;resimula();},get estado(){return estado},get tf(){return tf},vaiFase,vaiPara,toca,abrePk,resimula,concluir,dica,FASES,SAVE};
 </script>
 
 </body>
