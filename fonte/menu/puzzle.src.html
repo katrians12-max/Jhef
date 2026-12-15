@@ -53,6 +53,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 #tSl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--mc)}
 #marcas{position:absolute;left:14px;right:14px;top:0;bottom:0;pointer-events:none;z-index:1}
 #marcas i{position:absolute;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#ffd24a}
+#marcas .dec{top:30px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgba(255,255,255,.75)}
 #marcas .fim{background:var(--good);height:30px;top:7px;width:3px;opacity:.8}
 #tLbl{flex:none;min-width:84px;text-align:right;font-size:.82rem;color:var(--muted);line-height:1.2}
 #tLbl b{display:block;font-family:var(--display);font-size:1.25rem;color:#fff}
@@ -354,7 +355,10 @@ function carrega(i){
  falar(F.fala||'');tamanho();atualizaTempo(true);
 }
 function resimula(){SIM=TEMPO.simula(P,EV);trilhas();marcas();medidas();}
-function marcas(){const T=P.T;let h='';for(const e of EV)h+=`<i style="left:${e.t/T*100}%"></i>`;if(SIM.fim>=0)h+=`<i class="fim" style="left:${SIM.fim/T*100}%" title="Todos salvos"></i>`;$('marcas').innerHTML=h;}
+/* marcas na linha do tempo: amarelas = giros feitos; bolinhas brancas = turnos em que um Bip está em cima de uma seta amarela (momento de decidir) */
+function marcas(){const T=P.T;let h='';const lim=SIM.fim>=0?SIM.fim:T;
+ for(let t=0;t<lim;t++)if(SIM.estados[t].some(b=>{if(b.salvo)return false;const o=P.cel[b.r][b.c];return o.t==='seta'&&!o.fixa;}))h+=`<i class="dec" style="left:${t/T*100}%" title="turno ${t}: um Bip está numa seta"></i>`;
+ for(const e of EV)h+=`<i style="left:${e.t/T*100}%"></i>`;if(SIM.fim>=0)h+=`<i class="fim" style="left:${SIM.fim/T*100}%" title="Todos salvos"></i>`;$('marcas').innerHTML=h;}
 const maxGiros=()=>F.max!=null?F.max:(F.par||0)+2;
 const ajudas=()=>dicas+olhou;
 function estrelasPor(g){if(!F.par)return ajudas()?2:3;const n=g<=F.par?3:g<=F.par+1?2:1;return ajudas()?Math.min(2,n):n;}
