@@ -30,6 +30,8 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .titf{padding:6px 14px;max-width:min(52vw,460px)}
 .titf small{display:block;font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mc)}
 .titf b{font-family:var(--display);font-size:1.3rem;line-height:1.1}
+.titf #hConta{display:block;font-size:.92rem;font-weight:700;color:#fff;margin-top:3px;font-variant-numeric:tabular-nums}
+.titf #hConta i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .titf #hObj{display:block;font-size:.86rem;font-weight:700;color:#ffe7a8;line-height:1.3;margin-top:2px}
 .dir{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .ibs{display:flex;gap:8px}
@@ -66,7 +68,8 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 #pk button{position:absolute;width:52px;height:52px;border-radius:16px;border:2px solid rgba(255,255,255,.5);background:rgba(10,14,36,.88);font-size:1.5rem;font-weight:800;pointer-events:auto;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #pk button.on{background:#ffd24a;color:#3a2600;border-color:#fff}
 #pk button[data-d="0"]{left:52px;top:0}#pk button[data-d="1"]{right:0;top:52px}#pk button[data-d="2"]{left:52px;bottom:0}#pk button[data-d="3"]{left:0;top:52px}
-#pk .meio{position:absolute;left:52px;top:52px;width:52px;height:52px;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;line-height:1.1;color:#fff;text-shadow:0 1px 3px #000}
+#pk button.vz{left:52px;top:52px;font-size:1.1rem;color:#c9d3f5}#pk button.vz.on{color:#3a2600}
+#pk .pkT{position:absolute;left:-20px;right:-20px;top:-26px;text-align:center;font-size:.78rem;font-weight:800;color:#fff;text-shadow:0 1px 4px #000}
 /* números e contas que flutuam */
 .num{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font-family:var(--display);font-weight:800;font-size:1.25rem;line-height:1;padding:3px 9px 1px;border-radius:10px;background:rgba(10,14,36,.82);border:2px solid var(--c,#fff);color:#fff;white-space:nowrap;transform:translate(-50%,-100%)}
 .pop{position:fixed;left:0;top:0;z-index:4;pointer-events:none;font-family:var(--display);font-weight:800;font-size:1.35rem;color:#fff;text-shadow:0 2px 6px #000,0 0 12px var(--c,#ffd24a);white-space:nowrap;transform:translate(-50%,-50%);animation:sobe 1.1s ease-out forwards}
@@ -128,11 +131,12 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 
 <div class="hud" id="hud" hidden>
  <div class="htop">
-  <div class="titf glass pe"><small id="hRot">Mundo 1 · Fase 1</small><b id="hNome">Fase</b><span id="hObj"></span></div>
+  <div class="titf glass pe"><small id="hRot">Mundo 1 · Fase 1</small><b id="hNome">Fase</b><span id="hObj"></span><span id="hConta"></span></div>
   <span class="sp"></span>
   <div class="dir">
    <div class="ibs pe">
-    <button class="ib" id="bDica" title="Dica (H)" aria-label="Dica">💡</button>
+    <button class="ib" id="bVer" title="Ver o caminho inteiro (V) · conta como ajuda" aria-label="Ver o caminho inteiro">👁</button>
+    <button class="ib" id="bDica" title="Dica (H) · conta como ajuda" aria-label="Dica">💡</button>
     <button class="ib" id="bLimpa" title="Desfazer todos os giros (R)" aria-label="Desfazer todos os giros">⟲</button>
     <button class="ib" id="bSom" title="Som" aria-label="Som ligado">🔊</button>
     <button class="ib" id="bMapa" title="Mapa (Esc)" aria-label="Voltar ao mapa">☰</button>
@@ -150,7 +154,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
   <div id="tLbl">turno<b>0</b></div>
  </div>
 </div>
-<div id="pk" hidden><div class="meio" id="pkTxt"></div><button data-d="0" aria-label="Para cima">↑</button><button data-d="1" aria-label="Para a direita">→</button><button data-d="2" aria-label="Para baixo">↓</button><button data-d="3" aria-label="Para a esquerda">←</button></div>
+<div id="pk" hidden><div class="pkT" id="pkTxt"></div><button data-d="-1" class="vz" aria-label="Sem seta: o Bip passa reto">✕</button><button data-d="0" aria-label="Para cima">↑</button><button data-d="1" aria-label="Para a direita">→</button><button data-d="2" aria-label="Para baixo">↓</button><button data-d="3" aria-label="Para a esquerda">←</button></div>
 <div id="nums"></div>
 
 <div id="card" class="cartao glass" hidden role="dialog" aria-labelledby="cTit">
@@ -170,7 +174,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
   <div class="hero"><h1>Bipuzzle</h1><p>Os Bips andam sozinhos. Você gira as setas e controla o tempo: arraste a linha do tempo para a frente e para trás e veja o que muda. Cada mundo traz uma peça nova, e as estrelas premiam quem resolve com poucos giros.</p></div>
   <div class="resumo" id="resumo"></div>
   <div class="mundos" id="mundos"></div>
-  <p class="breve">Em breve: Laboratório dos Botões, Cavernas de Cristal, Portais do Tempo e Torre das Equações.</p>
+  <p class="breve">Protótipo do Bipuzzle novo: 6 fases para testar. Os mundos completos vêm depois.</p>
   <div class="ctrl" id="ctrl"></div>
  </div>
 </div>
@@ -224,11 +228,12 @@ function texTexto(txt,fundo,cor,borda){const k='t|'+txt+fundo+cor;if(TX[k])retur
  g.fillStyle=cor;g.textAlign='center';g.textBaseline='middle';const fs=txt.length<=3?120:txt.length<=5?84:62;g.font=`800 ${fs}px "Baloo 2",system-ui,sans-serif`;g.fillText(txt,128,140);});}
 function texPlaca(txt,cor){const k='p|'+txt+cor;if(TX[k])return TX[k];return TX[k]=tela(256,96,(g,w,h)=>{g.fillStyle='rgba(10,14,36,.92)';rr(g,4,4,248,88,28);g.fill();g.lineWidth=6;g.strokeStyle=cor;rr(g,4,4,248,88,28);g.stroke();
  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`800 ${txt.length>6?44:56}px "Baloo 2",system-ui,sans-serif`;g.fillText(txt,128,52);});}
+function texVazia(){if(TX.vz)return TX.vz;return TX.vz=tela(128,128,(g)=>{g.setLineDash([14,10]);g.lineWidth=7;g.strokeStyle='#ffd24a';rr(g,12,12,104,104,22);g.stroke();g.setLineDash([]);g.fillStyle='rgba(255,210,74,.18)';rr(g,12,12,104,104,22);g.fill();});}
 const texGlow=tela(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);});
 const OPCOR={'+':['#1f8f55','#eafff2'],'-':['#b8323b','#fff0f0'],'x':['#c76a12','#fff4e6'],'/':['#2c62b8','#eaf2ff']};
 
 /* ---------- estado ---------- */
-let F=null,faseI=0,P=null,EV=[],SIM=null,tf=0,tocando=false,estado='mapa',dicas=0,mostraN=false,acabou=false,somOn=ls('bipuzzle-som')!==false;
+let F=null,faseI=0,P=null,EV=[],SIM=null,tf=0,tocando=false,estado='mapa',dicas=0,olhou=0,verAte=0,mostraN=false,acabou=false,somOn=ls('bipuzzle-som')!==false;
 let TILES=[],SETAS=[],BIPS=[],TRILHAS=[],CEL=[];
 const wx=c=>c-(P.W-1)/2,wz=r=>r-(P.H-1)/2;
 
@@ -251,9 +256,10 @@ function constroi(){
   if(o.t==='pedra'){const p=new THREE.Mesh(GPED,matPed);p.position.set(x,.33,z);p.rotation.y=(r*7+c*3)%5*.13;W.add(p);continue;}
   if(o.t==='seta'){const g=new THREE.Group();g.position.set(x,.012,z);
    const pl=new THREE.Mesh(GQ,new THREE.MeshBasicMaterial({map:texSeta(o.fixa),transparent:true}));pl.scale.set(.86,1,.86);g.add(pl);
-   g.rotation.y=-o.d*Math.PI/2;W.add(g);
+   g.rotation.y=-Math.max(0,o.d)*Math.PI/2;W.add(g);
    if(!o.fixa){const an=new THREE.Mesh(new THREE.RingGeometry(.47,.53,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9}));an.position.set(x,.016,z);W.add(an);
-    SETAS[o.i]={g,an,yaw:g.rotation.y,r,c};}
+    const vz=new THREE.Mesh(GQ,new THREE.MeshBasicMaterial({map:texVazia(),transparent:true}));vz.position.set(x,.013,z);vz.scale.set(.86,1,.86);W.add(vz);
+    SETAS[o.i]={g,an,vz,yaw:g.rotation.y,r,c};}
    continue;}
   if(o.t==='op'){const [f,t]=OPCOR[o.op];const d=new THREE.Mesh(GQ,new THREE.MeshBasicMaterial({map:texTexto(o.txt,f,t),transparent:true}));d.position.set(x,.012,z);d.scale.set(.86,1,.86);W.add(d);continue;}
   if(o.t==='porta'){const g=new THREE.Group();g.position.set(x,0,z);
@@ -281,13 +287,17 @@ function constroi(){
 
 /* trilhas: o caminho que cada Bip vai fazer, para o aluno ver o efeito de cada giro */
 const MTRI=[0,1,2].map(i=>new THREE.LineDashedMaterial({color:COR_BIP[i],dashSize:.16,gapSize:.12,transparent:true,opacity:.95}));
+/* trilha: por onde o Bip JÁ passou. O caminho inteiro (o futuro) só aparece no botão "Ver caminho", que conta como ajuda. */
 function trilhas(){
  for(const l of TRILHAS){W.remove(l);l.geometry.dispose();}TRILHAS=[];
  const fim=SIM.fim>=0?SIM.fim:P.T;
  P.bips.forEach((b,i)=>{const pts=[];const off=(P.bips.length>1?(b.cor-1)*.1:0);
   for(let t=0;t<=fim;t++){const e=SIM.estados[t][i];pts.push(new THREE.Vector3(wx(e.c)+off,.05+b.cor*.004,wz(e.r)+off));if(e.salvo)break;}
-  if(pts.length<2)return;const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,MTRI[b.cor]);l.computeLineDistances();W.add(l);TRILHAS.push(l);});
+  if(pts.length<2)return;const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,MTRI[b.cor]);l.computeLineDistances();l.userData.n=pts.length;W.add(l);TRILHAS.push(l);});
+ mostraTrilha();
 }
+function mostraTrilha(){const t=Math.floor(tf+1e-6),tudo=performance.now()<verAte;
+ for(const l of TRILHAS){l.geometry.setDrawRange(0,tudo?l.userData.n:Math.min(l.userData.n,t+1));l.material.opacity=tudo?.55:.95;}}
 
 /* ---------- câmera ---------- */
 function enquadra(){
@@ -334,27 +344,29 @@ $('falaX').onclick=calar;
 function objetivo(){const n=P.bips.length;const num=P.F.saida&&Object.keys(P.F.saida).length;
  if(n>1)return 'Leve cada Bip até a saída da sua cor';return num?`Leve o Bip até a saída com o número ${P.cel[P.saidas.a[0]][P.saidas.a[1]].cond.txt.replace('= ','')}`:'Leve o Bip até a saída';}
 function carrega(i){
- faseI=i;F=FASES[i];P=TEMPO.prepara(F);mostraN=!!MUNDOS[F.mundo-1].num;
+ faseI=i;F=FASES[i];P=TEMPO.prepara(F);mostraN=F.num!=null?!!F.num:!!MUNDOS[F.mundo-1].num;
  document.documentElement.style.setProperty('--mc',MUNDOS[F.mundo-1].cor);
- EV=[];dicas=0;acabou=false;tf=0;tocando=false;
+ EV=[];dicas=0;olhou=0;verAte=0;acabou=false;tf=0;tocando=false;
  constroi();resimula();
  const j=FASES.filter(f=>f.mundo===F.mundo).indexOf(F)+1;
  $('hRot').textContent=`Mundo ${F.mundo} · Fase ${j}`;$('hNome').textContent=F.nome;$('hObj').textContent=objetivo();
- $('tSl').max=P.T;$('bDica').classList.remove('usada');
+ $('tSl').max=P.T;$('bDica').classList.remove('usada');$('bVer').classList.remove('usada');
  falar(F.fala||'');tamanho();atualizaTempo(true);
 }
 function resimula(){SIM=TEMPO.simula(P,EV);trilhas();marcas();medidas();}
 function marcas(){const T=P.T;let h='';for(const e of EV)h+=`<i style="left:${e.t/T*100}%"></i>`;if(SIM.fim>=0)h+=`<i class="fim" style="left:${SIM.fim/T*100}%" title="Todos salvos"></i>`;$('marcas').innerHTML=h;}
-function estrelasPor(g){if(!F.par)return 3;const n=g<=F.par?3:g<=F.par+2?2:1;return dicas>1?Math.min(2,n):n;}
+const maxGiros=()=>F.max!=null?F.max:(F.par||0)+2;
+const ajudas=()=>dicas+olhou;
+function estrelasPor(g){if(!F.par)return ajudas()?2:3;const n=g<=F.par?3:g<=F.par+1?2:1;return ajudas()?Math.min(2,n):n;}
 function medidas(){const g=TEMPO.toques(P,EV);const s=SAVE.f[F.id];
- $('medidas').innerHTML=(F.par?`giros <b>${g}</b> · <span class="st">★★★</span> com ${F.par}`:'sem giros nesta fase')+(s?`<br>melhor <span class="st">${'★'.repeat(s.s)}</span>`:'');}
+ $('medidas').innerHTML=(maxGiros()?`giros <b>${g}</b> de ${maxGiros()} · <span class="st">★★★</span> com ${F.par}`:'sem giros nesta fase')+(ajudas()?' · <span style="color:#ffb3b3">ajuda usada</span>':'')+(s?`<br>melhor <span class="st">${'★'.repeat(s.s)}</span>`:'');}
 
 /* ---------- tempo ---------- */
 let tAnt=0;
 function atualizaTempo(forca){
  const t=Math.floor(tf+1e-6);$('tSl').value=t;$('tSl').style.setProperty('--p',(t/P.T*100)+'%');
  $('tLbl').innerHTML=`turno<b>${t}<span style="font-size:.8rem;color:var(--muted)"> / ${P.T}</span></b>`;
- $('tPlay').textContent=tocando?'⏸':'▶';$('tPlay').setAttribute('aria-label',tocando?'Pausar':'Tocar');
+ mostraTrilha();conta(t);$('tPlay').textContent=tocando?'⏸':'▶';$('tPlay').setAttribute('aria-label',tocando?'Pausar':'Tocar');
  if(t!==tAnt&&!forca){
   const fwd=t>tAnt;
   if(Math.abs(t-tAnt)===1){const i=fwd?t:tAnt;
@@ -376,16 +388,25 @@ $('tPlay').onclick=toca;$('tMenos').onclick=()=>{audio();vaiPara(Math.floor(tf)-
 $('tSl').addEventListener('input',()=>{audio();fechaPk();vaiPara(+$('tSl').value);});
 $('tSl').addEventListener('pointerdown',e=>e.stopPropagation());
 
+/* a conta do Bip até agora, escrita como expressão: ((1 + 3) × 2 + 3) × 2 = 22 */
+function conta(t){if(!mostraN){$('hConta').innerHTML='';return;}
+ const S={'+':'+','-':'−','x':'×','/':'÷'};let h='';
+ P.bips.forEach((b,i)=>{let ex=String(b.v),pr=0,v=b.v;
+  for(let k=1;k<=t;k++){const e=SIM.estados[k][i];if(e.ev&&e.ev.op){const o=e.ev.op,p2=(o.op==='x'||o.op==='/')?2:1;if(p2===2&&pr===1)ex='('+ex+')';ex+=` ${S[o.op]} ${o.n<0?'('+o.n+')':o.n}`;pr=p2;v=e.v;}}
+  h+=`<span style="display:block"><i style="background:${CSS_BIP[b.cor]}"></i>${pr?ex+' = '+v:'número: '+v}</span>`;});
+ $('hConta').innerHTML=h;}
 /* ---------- giros ---------- */
 let pkSeta=-1;
 function abrePk(s){const S=SETAS[s];const t=Math.floor(tf+1e-6);tf=t;tocando=false;atualizaTempo(true);
  pkSeta=s;const v=new THREE.Vector3(wx(S.c),0,wz(S.r)).project(cam);
  $('pk').style.left=clamp((v.x+1)/2*innerWidth,84,innerWidth-84)+'px';$('pk').style.top=clamp((1-v.y)/2*innerHeight,90,innerHeight-90)+'px';
  const d=SIM.setasT[t][s];$('pk').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));
- $('pkTxt').textContent=`turno ${t}`;$('pk').hidden=false;som('passo');}
+ $('pkTxt').textContent=`a partir do turno ${t}`;$('pk').hidden=false;som('passo');}
 function fechaPk(){$('pk').hidden=true;pkSeta=-1;}
 $('pk').querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
- if(pkSeta<0)return;const t=Math.floor(tf+1e-6);EV=TEMPO.gira(P,EV,pkSeta,t,+b.dataset.d);acabou=false;som('giro');fechaPk();resimula();atualizaTempo(true);}));
+ if(pkSeta<0)return;const t=Math.floor(tf+1e-6);const nv=TEMPO.gira(P,EV,pkSeta,t,+b.dataset.d);
+ if(TEMPO.toques(P,nv)>maxGiros()){som('erro');fechaPk();falar(`Você só tem <b>${maxGiros()} giros</b> nesta fase. Pense no plano: volte no tempo e desfaça um giro (escolha a direção que a seta tinha antes) ou use ⟲ para recomeçar.`,true);return;}
+ EV=nv;acabou=false;som('giro');fechaPk();resimula();atualizaTempo(true);}));
 $('bLimpa').onclick=()=>{if(estado!=='jogo')return;EV=[];acabou=false;fechaPk();resimula();vaiPara(0);};
 
 /* ---------- dica: mostra o primeiro giro da solução que ainda não foi feito ---------- */
@@ -395,10 +416,13 @@ function dica(){
  if(!falta){falar('Seus giros já estão iguais aos da solução. Aperte ▶!');return;}
  dicas++;$('bDica').classList.add('usada');
  const S=SETAS[falta.s];S.pisca=2.5;
- if(dicas===1)falar(`Dica: preste atenção na <b>seta que está piscando</b>. Algo precisa mudar nela no <b>turno ${falta.t}</b>.`);
- else{falar(`Dica: no <b>turno ${falta.t}</b>, aponte a seta que pisca para <b>${SETA_TXT[falta.d]}</b>. (Com duas dicas, a fase vale no máximo 2 estrelas.)`);vaiPara(falta.t);}
+ if(dicas===1)falar(`Dica: preste atenção na <b>seta que está piscando</b>. Algo precisa mudar nela no <b>turno ${falta.t}</b>. (Com ajuda, a fase vale no máximo 2 estrelas.)`);
+ else{falar(`Dica: no <b>turno ${falta.t}</b>, ${falta.d<0?'deixe a casa que pisca <b>sem seta</b>':'aponte a seta que pisca para <b>'+SETA_TXT[falta.d]+'</b>'}.`);vaiPara(falta.t);}
 }
 $('bDica').onclick=dica;
+function verCaminho(){if(estado!=='jogo')return;olhou++;$('bVer').classList.add('usada');verAte=performance.now()+3000;mostraTrilha();medidas();
+ falar('Esse é o caminho com os giros de agora. Ver o caminho conta como ajuda: a fase vale no máximo 2 estrelas.');setTimeout(mostraTrilha,3050);}
+$('bVer').onclick=verCaminho;
 
 /* ---------- fim da fase ---------- */
 function concluir(){
@@ -411,8 +435,8 @@ function concluir(){
  const j=FASES.filter(f=>f.mundo===F.mundo).indexOf(F)+1;
  $('fade').style.opacity=.45;$('cTit').textContent=F.nome;$('cRot').textContent=`Mundo ${F.mundo} · fase ${j} concluída`;
  $('cEst').innerHTML=[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('');$('cEst').setAttribute('aria-label',n+' de 3 estrelas');
- $('cEstR').textContent=!F.par?'Muito bem!':n===3?(g<F.par?'Você achou uma solução ainda menor que a nossa!':'Solução com o menor número de giros!'):(dicas>1&&g<=F.par?'Com duas dicas, a fase vale até 2 estrelas.':`★★★ com ${F.par} ${F.par>1?'giros':'giro'}. Dá para resolver com menos?`);
- $('cMed').innerHTML=(F.par?`<span>Giros usados</span><b>${g}</b><span>Menor número possível</span><b>${F.par}</b>`:'')+`<span>Turnos até todos chegarem</span><b>${SIM.fim}</b>`+(dicas?`<span>Dicas</span><b>${dicas}</b>`:'');
+ $('cEstR').textContent=!F.par?'Muito bem!':n===3?(g<F.par?'Você achou uma solução ainda menor que a nossa!':'Solução com o menor número de giros!'):(ajudas()&&g<=F.par?'Com ajuda (dica ou ver caminho), a fase vale até 2 estrelas.':`★★★ com ${F.par} ${F.par>1?'giros':'giro'}. Dá para resolver com menos?`);
+ $('cMed').innerHTML=(F.par?`<span>Giros usados</span><b>${g}</b><span>Menor número possível</span><b>${F.par}</b>`:'')+`<span>Turnos até todos chegarem</span><b>${SIM.fim}</b>`+(ajudas()?`<span>Ajudas</span><b>${ajudas()}</b>`:'');
  $('cGanho').textContent=ganho.join(' · ');$('cGanho').hidden=!ganho.length;
  const prox=FASES[faseI+1];const ult=!prox||prox.mundo!==F.mundo;
  $('cProx').textContent=ult?'Voltar ao mapa':'Próxima fase';$('cProx').dataset.mapa=ult?'1':'';
@@ -454,12 +478,12 @@ $('voltar').onclick=voltar;
 addEventListener('keydown',e=>{
  if(estado==='card'){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();$('cProx').click();}return;}
  if(estado!=='jogo')return;
- if(!$('pk').hidden){const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.code];if(m!=null){e.preventDefault();$('pk').querySelector(`[data-d="${m}"]`).dispatchEvent(new Event('pointerdown'));return;}if(e.code==='Escape'){fechaPk();return;}}
+ if(!$('pk').hidden){const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,KeyX:-1,Delete:-1,Backspace:-1}[e.code];if(m!=null){e.preventDefault();$('pk').querySelector(`[data-d="${m}"]`).dispatchEvent(new Event('pointerdown'));return;}if(e.code==='Escape'){fechaPk();return;}}
  if(e.code==='Space'){e.preventDefault();toca();}
  else if(e.code==='ArrowRight'){e.preventDefault();audio();vaiPara(Math.floor(tf)+1);}
  else if(e.code==='ArrowLeft'){e.preventDefault();audio();vaiPara(Math.floor(tf)-1);}
  else if(e.code==='Home'){vaiPara(0);acabou=false;}
- else if(e.code==='KeyH')dica();else if(e.code==='KeyR')$('bLimpa').click();else if(e.code==='Escape')abreMapa();});
+ else if(e.code==='KeyH')dica();else if(e.code==='KeyV')verCaminho();else if(e.code==='KeyR')$('bLimpa').click();else if(e.code==='Escape')abreMapa();});
 const rc=new THREE.Raycaster(),_p=new THREE.Vector2(),_pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),_hit=new THREE.Vector3();
 function celEm(x,y){_p.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);rc.setFromCamera(_p,cam);if(!rc.ray.intersectPlane(_pl,_hit))return null;
  const c=Math.round(_hit.x+(P.W-1)/2),r=Math.round(_hit.z+(P.H-1)/2);if(c<0||r<0||c>=P.W||r>=P.H)return null;return [r,c];}
@@ -489,7 +513,7 @@ function visual(dt){
  const E0=SIM.estados[t0],E1=SIM.estados[t1];
  /* setas giratórias: direção no turno atual */
  const ds=SIM.setasT[t0];
- SETAS.forEach((S,i)=>{if(!S)return;const alvo=-ds[i]*Math.PI/2;let d=alvo-S.g.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;S.g.rotation.y+=d*Math.min(1,dt*14);
+ SETAS.forEach((S,i)=>{if(!S)return;S.g.visible=ds[i]>=0;S.vz.visible=ds[i]<0;const alvo=-Math.max(0,ds[i])*Math.PI/2;let d=alvo-S.g.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;S.g.rotation.y+=d*Math.min(1,dt*14);
   if(S.pisca>0){S.pisca-=dt;S.an.material.opacity=.5+.5*Math.abs(Math.sin(perf*8));S.an.scale.setScalar(1+.15*Math.abs(Math.sin(perf*8)));}else{S.an.material.opacity=.9;S.an.scale.setScalar(1);}
   S.an.material.color.setHex(pkSeta===i?0xffffff:0xffd24a);});
  for(const fx of TILES){fx.t+=dt;fx.gl.material.opacity=.5+.25*Math.sin(fx.t*2.2);}

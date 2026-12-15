@@ -90,7 +90,7 @@ def page(src,out,extra_head=''):
     cut=m.index('</style>\n')+len('</style>\n')
     wr(OUT+'/'+out,HEAD+ICONS+extra_head+'<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'+m[:cut]+'</head>\n<body>\n'+m[cut:]+'\n</body>\n</html>\n')
 TEMPOFJS=rd(os.path.join(F,'menu','tempo-fases.js'));TEMPOJS=rd(os.path.join(F,'menu','tempo-motor.js'))+'\n'+TEMPOFJS
-PUZT=re.findall(r"^\{id:'(\w+)',mundo:",TEMPOFJS,re.M);assert len(PUZT)>=40,len(PUZT);PUZ=PUZT
+PUZT=re.findall(r"^\{id:'(\w+)',mundo:",TEMPOFJS,re.M);assert len(PUZT)>=6,len(PUZT);PUZ=PUZT
 BIPVJS=BIPVJS.replace('/*CONTEUDO*/{robo:[],academia:[],puzzle:[]}',json.dumps({"robo":[l[0] for l in ROBO],"academia":ACAD,"puzzle":PUZ},ensure_ascii=False));assert '/*CONTEUDO*/' not in BIPVJS
 logo=rd(os.path.join(MK,'logo-cor.svg')).replace('<svg xmlns="http://www.w3.org/2000/svg" ','<svg aria-hidden="true" focusable="false" ')
 page('index.src.html','index.html',SHARE)

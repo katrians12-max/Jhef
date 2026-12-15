@@ -15,18 +15,19 @@
      do Bip combinar.
    - Saída da cor do Bip: ele entra e está salvo (se a saída pedir um
      número, só entra com o número certo). Saída de outra cor é chão.
-   - O jogador escolhe a direção das setas giratórias. Cada giro fica gravado
+   - O jogador escolhe a direção das setas giratórias (ou deixa a casa O vazia:
+     o Bip passa reto). Cada giro fica gravado
      no turno em que foi feito; voltar no tempo e girar apaga os giros
      posteriores daquela seta.
 
    MAPA: ' ' vazio · '.' chão · '#' pedra · A B C início dos Bips
-   a b c saídas · ^ > v < setas fixas · N E S W setas giratórias
+   a b c saídas · ^ > v < setas fixas · N E S W setas giratórias · O casa de seta vazia
    0-9 e letras minúsculas (menos a b c v) = casas descritas em "k"
    ===================================================================== */
 (function(raiz){
 "use strict";
 const DR=[-1,0,1,0],DC=[0,1,0,-1];
-const SETA_FIXA={'^':0,'>':1,'v':2,'<':3},SETA_GIRA={N:0,E:1,S:2,W:3};
+const SETA_FIXA={'^':0,'>':1,'v':2,'<':3},SETA_GIRA={N:0,E:1,S:2,W:3,O:-1};
 const CORES=['A','B','C'];
 
 /* lê um texto de casa: conta ou porta */
@@ -81,7 +82,7 @@ function passo(P,est,dirs){
  const ativos=bs.filter(b=>!b.salvo);
  for(const b of ativos){
   const o=P.cel[b.r][b.c];let d=b.d;
-  if(o.t==='seta')d=o.fixa?o.d:dirs(o.i);
+  if(o.t==='seta'){const sd=o.fixa?o.d:dirs(o.i);if(sd>=0)d=sd;}
   let m=-1;for(const k of [0,1,3,2]){const dd=(d+k)%4;if(livre(P,b,b.r+DR[dd],b.c+DC[dd])){m=dd;break;}}
   if(m<0){b.d=d;b.tr=b.r;b.tc=b.c;b.mv=false;}
   else{b.d=m;b.tr=b.r+DR[m];b.tc=b.c+DC[m];b.mv=true;if(m!==d)b.vira=1;}
