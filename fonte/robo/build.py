@@ -4,6 +4,7 @@ import sys,os,subprocess
 D=os.path.dirname(os.path.abspath(__file__))
 rd=lambda n:open(os.path.join(D,n),encoding='utf8').read().rstrip('\n')
 JS=['30-levels.js','40-core.js','45-util.js','50-audio.js','60-scene.js','65-anim.js','70-editor.js','80-game.js']
+if os.path.exists(os.path.join(D,'48-trilha.js')):JS.insert(3,'48-trilha.js')  # o build do site copia a trilha de orquestra para cá
 out=sys.argv[1] if len(sys.argv)>1 else os.path.join(D,'saida.html')
 js='\n'.join(rd(f) for f in JS)
 html=rd('00-head.html')+'\n<style>\n'+rd('05-style.css')+'\n</style>\n\n'+rd('10-body.html')+'\n\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script>\n'+js+'\n</script>\n'

@@ -169,7 +169,7 @@ function drawCfg(ask){$("cfgSheet").innerHTML=`<button class="closex" data-act="
  <div class="row">`+(ask?`<span><b>Apagar todo o progresso?</b><small>As estrelas deste aparelho serão perdidas.</small></span><span style="flex-direction:row;gap:6px"><button class="btn danger" data-act="wipe">Sim, apagar</button><button class="btn" data-act="cfg">Cancelar</button></span>`
   :`<span><b>Progresso</b><small>${totalStars()} estrelas neste aparelho · nível ${rankOf(totalStars())[1]}${nextRank(totalStars())?` (faltam ${nextRank(totalStars())[0]-totalStars()} para o próximo)`:""}</small></span><button class="btn danger" data-act="wipeAsk">Apagar progresso</button>`)+`</div>`}
 const ACTS={close:closeModals,mission:showMission,skip:skipLevel,next(){closeModals();loadLevel(lvl+1,{force:1})},map(){drawMap();openModal("mapModal")},cfg(){drawCfg();openModal("cfgModal")},
- snd(){save.snd=save.snd?0:1;Snd.on=!!save.snd;persist();drawSnd();if(!$("cfgModal").hidden)drawCfg();Snd.click()},all(){save.all=save.all?0:1;persist();drawCfg();drawTop()},
+ snd(){save.snd=save.snd?0:1;Snd.on=!!save.snd;if(window.TRILHA)TRILHA.silencia(!save.snd);persist();drawSnd();if(!$("cfgModal").hidden)drawCfg();Snd.click()},all(){save.all=save.all?0:1;persist();drawCfg();drawTop()},
  wipeAsk(){drawCfg(true)},wipe(){save.stars={};save.skip={};save.seen={};save.all=0;save.draft=null;save.skin="amarelo";persist();document.documentElement.style.setProperty("--skin",SKINS.amarelo);$("brandFace").innerHTML=bip("happy");if(G)buildRobot();for(const k in drafts)delete drafts[k];for(const k in fails)delete fails[k];for(const k in quizMiss)delete quizMiss[k];closeModals();loadLevel(0,{force:1})}};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act],[data-skin],[data-wear]");if(!t)return;
  if(t.dataset.skin){setSkin(t.dataset.skin);drawCfg()}
@@ -193,7 +193,8 @@ let booted=false;
 function start(hot){if(booted)return;booted=true;document.querySelectorAll("[data-ic]").forEach(el=>el.insertAdjacentHTML("afterbegin",ic(el.dataset.ic)));
  loadSave();if(!SKINS[save.skin]||!skinOpen(save.skin))save.skin="amarelo";
  if(hot&&hot.drafts)for(const t in hot.drafts){const p=reviveProg(hot.drafts[t]);if(p)drafts[t]=p}   // página atualizada com o jogo aberto: mantém os programas
- Snd.on=!!save.snd;document.documentElement.style.setProperty("--skin",SKINS[save.skin]);$("brandFace").innerHTML=bip("happy");drawSnd();drawSpd();
+ Snd.on=!!save.snd;/* trilha de orquestra calma (para pensar); o botão de som do jogo também cala a música */if(window.TRILHA){TRILHA.prepara();TRILHA.silencia(!save.snd);TRILHA.toca("oficina")}
+ document.documentElement.style.setProperty("--skin",SKINS[save.skin]);$("brandFace").innerHTML=bip("happy");drawSnd();drawSpd();
  init3D();let i=LEVELS.findIndex(l=>l.t==save.lvl);if(i<0||!unlocked(i))i=Math.max(0,LEVELS.findIndex((l,k)=>!isDone(k)&&unlocked(k)));loadLevel(i,{force:1})}
 (()=>{let hot=null;try{hot=window.claude&&window.claude.hot||null;if(hot&&hot.snapshot)hot.snapshot(()=>({drafts}))}catch(e){hot=null}
  if(hot&&hot.ready){try{hot.ready(start)}catch(e){}setTimeout(()=>start({}),1500)}else start(hot&&hot.data||{})})();

@@ -36,6 +36,7 @@ function goMenu(){if(window.parent!==window)parent.postMessage({bip:"menu"},"*")
 
 # ---------- Robô Programador: progresso por aluno, sem "liberar todas as fases", botão de menu ----------
 tmp=tempfile.mkdtemp();src=os.path.join(tmp,'robo');shutil.copytree(os.path.join(F,'robo'),src)
+shutil.copy(os.path.join(F,'comum','trilha.js'),os.path.join(src,'48-trilha.js'))  # trilha de orquestra no Robô
 fn=src+'/80-game.js';s=rd(fn)
 s=patch(s,'function loadSave(){try{const s=JSON.parse(localStorage.getItem("robo4")||"null");if(s&&s.v==1){Object.assign(save,s);return}\n const d3=JSON.parse(localStorage.getItem("robo-done3")||"null");if(d3){for(const k in d3)if(d3[k]&&OLD47[k])save.stars[OLD47[k]]=2;persist()}}catch(e){}}',
  PID_JS+'\nconst SKEY="robo4:"+PID;\nfunction loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY)||"null");if(s&&s.v==1)Object.assign(save,s)}catch(e){}}',fn)

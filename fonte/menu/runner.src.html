@@ -168,6 +168,7 @@ body.toque .dica{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) 
 <script>
 "use strict";
 /*AOVIVO_JS*/
+/*TRILHA*/
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -261,7 +262,10 @@ function perguntaTab(lv){
 
 /* ---------- som (curtinho, sintetizado) ---------- */
 let AC=null,mute=!!ls.get("bipsite-runner-mute");
-function tone(f,d,type="sine",v=.12,when=0,slide=0){if(mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tone(f,d,type="sine",v=.12,when=0,slide=0){if(mute||!TRILHA.ligado)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+
+/* trilha de orquestra: toca durante a partida, para na pausa e no fim (o botão 🔊 Som no canto liga e desliga música e efeitos) */
+TRILHA.botao("top:calc(env(safe-area-inset-top,0px) + 64px);left:12px");{let ant=false;setInterval(()=>{const j=!!(state=="run"||state=="count");if(j!==ant){TRILHA.toca(j?"runner":null);if(ant&&(state=="over"||state=="end"))TRILHA.vinheta("derrota");ant=j}},250)}
 const SFX={ok:c=>{const b=520*Math.pow(1.06,Math.min(c,12));tone(b,.12,"triangle",.14);tone(b*1.5,.18,"triangle",.12,.08)},no:()=>{tone(220,.35,"sawtooth",.08,0,110)},lane:()=>tone(880,.04,"sine",.04),pulo:()=>tone(420,.14,"square",.05,0,880),rola:()=>tone(320,.16,"triangle",.07,0,150),est:()=>tone(1400+Math.random()*200,.07,"triangle",.06),
  bate:()=>tone(150,.28,"square",.08,0,70),poder:()=>[0,7,12,16].forEach((s,i)=>tone(523*Math.pow(2,s/12),.14,"square",.06,i*.07)),
  lv:()=>[0,4,7,12].forEach((s,i)=>tone(440*Math.pow(2,s/12),.16,"triangle",.12,i*.09)),go:()=>tone(660,.25,"triangle",.14),cd:()=>tone(440,.12,"sine",.1)};

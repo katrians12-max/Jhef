@@ -248,6 +248,7 @@ body:not(.toque) .bdet{display:none}
 <script>
 "use strict";
 /*AOVIVO_JS*/
+/*TRILHA*/
 /* =====================================================================
    BIP BOMBER (protótipo): arena em grade, bombas com número.
    Regra: a bomba d destrói a caixa/robô de número n quando n é múltiplo de d.
@@ -666,7 +667,10 @@ function drawPerigo(t){let i=0;for(const b of bombas){const {cells}=raio(b),k=1-
 
 /* ---------- som ---------- */
 let AC=null;
-function tone(f,d,type="sine",v=.1,when=0,slide=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tone(f,d,type="sine",v=.1,when=0,slide=0){if(!TRILHA.ligado)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+
+/* trilha de orquestra: toca durante a partida, para na pausa e no fim (o botão 🔊 Som no canto liga e desliga música e efeitos) */
+TRILHA.botao("top:calc(env(safe-area-inset-top,0px) + 70px);left:12px");{let ant=false;setInterval(()=>{const j=!!(state=="play"||state=="carta");if(j!==ant){TRILHA.toca(j?"bomber":null);if(ant&&(state=="over"||state=="end"))TRILHA.vinheta("derrota");ant=j}},250)}
 const SFX={poe:()=>tone(300,.08,"square",.05),bum:d=>{tone(90+d*6,.4,"sawtooth",.12,0,40);tone(60,.5,"sine",.15)},nao:()=>tone(200,.18,"square",.05,0,120),kill:()=>{tone(660,.1,"triangle",.08);tone(990,.14,"triangle",.06,.06)},
  div:()=>tone(500,.1,"triangle",.06),ficha:()=>{tone(880,.06,"square",.04);tone(1320,.08,"square",.04,.05)},combo:()=>[0,4,7].forEach((s,i)=>tone(523*Math.pow(2,s/12),.12,"triangle",.08,i*.07)),
  dano:()=>tone(150,.35,"sawtooth",.1,0,70),abre:()=>[0,7,12].forEach((s,i)=>tone(440*Math.pow(2,s/12),.15,"sine",.08,i*.08)),lv:()=>[0,4,7,12].forEach((s,i)=>tone(440*Math.pow(2,s/12),.16,"triangle",.1,i*.09))};

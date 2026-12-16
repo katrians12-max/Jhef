@@ -134,6 +134,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 <script>
 "use strict";
 /*AOVIVO_JS*/
+/*TRILHA*/
 const $=id=>document.getElementById(id);
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),rnd=(a,b)=>a+Math.random()*(b-a),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -398,6 +399,9 @@ function prepara(){state="prep";st={p:0,v:0,ap:0,E:F.E0,t:0,vazaAte:-1,ok:0,err:
 function drawRec(){$("pCoins").textContent=`${REC().hoje}/${BIPV.SPACE_DIA}`;$("hB").textContent=best?fmtKm((best)):"—";$("pRec").innerHTML=best?`Seu recorde: <b>${fmtKm((best))}</b> · ${zonaDe(best).n}`:"Primeira missão: até onde você consegue chegar?";
  $("altB").hidden=!best;if(best)$("altB").style.bottom=altPos(best)+"%"}
 function decolar(){if(state!="prep")return;if(!AOVIVO.on&&!BIPV.focoGasta(PID,"space"))return;$("prep").hidden=true;state="cd";st.cd=3.2;$("cd").hidden=false;BIPV.setMood(BIP,"festa")}
+
+/* trilha de orquestra: toca do lançamento ao fim do voo (o botão 🔊 Som no canto liga e desliga) */
+TRILHA.botao("top:calc(env(safe-area-inset-top,0px) + 148px);left:12px");{let ant=false;setInterval(()=>{const j=state=="cd"||state=="voo";if(j!==ant){TRILHA.toca(j?"espaco":null);if(ant&&state=="fim")TRILHA.vinheta("vitoria");ant=j}},250)}
 $("bGo").onclick=decolar;
 function passo(dt){
  st.t+=dt;const vaza=st.t<st.vazaAte,arr=F.c*arDe(st.p)*st.v*Math.abs(st.v);

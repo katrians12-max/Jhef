@@ -223,6 +223,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 <script>
 "use strict";
 /*AOVIVO_JS*/
+/*TRILHA*/
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let PID=(location.hash.match(/^#p-([\w-]+)/)||[])[1]||null;if(!PID)try{PID=localStorage.getItem("bipsite-cur")}catch(e){}
@@ -808,7 +809,10 @@ function fim(){state="end";$("hud").hidden=true;fecharMenu();$("sPause").hidden=
 
 /* ---------- som ---------- */
 let AC=null;
-function tone(f,d,type="sine",v=.1,when=0,slide=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tone(f,d,type="sine",v=.1,when=0,slide=0){if(!TRILHA.ligado)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+
+/* trilha de orquestra: toca durante a partida, para na pausa e no fim (o botão 🔊 Som no canto liga e desliga música e efeitos) */
+TRILHA.botao();{let ant=false;setInterval(()=>{const j=!!(state=="wave"||state=="plan");if(j!==ant){TRILHA.toca(j?"defesa":null);if(ant&&(state=="over"||state=="end"))TRILHA.vinheta("derrota");ant=j}},250)}
 const SFX={div:d=>tone(300+d*90,.08,"triangle",.05),kill:()=>{tone(660,.1,"triangle",.08);tone(990,.14,"triangle",.06,.06)},hit:()=>tone(150,.35,"sawtooth",.09,0,70),
  lv:()=>[0,4,7,12].forEach((s,i)=>tone(440*Math.pow(2,s/12),.16,"triangle",.1,i*.09)),pum:()=>tone(120,.12,"square",.05,0,60),mort:()=>tone(200,.25,"sine",.07,0,90),vush:()=>tone(900,.12,"sawtooth",.03,0,300),zap:()=>tone(1400,.12,"square",.03,0,500),build:()=>tone(520,.18,"triangle",.08,0,780),
  bip:()=>{tone(880,.08,"square",.05);tone(1320,.12,"square",.05,.06)},erro:()=>tone(220,.3,"sawtooth",.08,0,110),sel:()=>tone(700,.06,"triangle",.05)};
