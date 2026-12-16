@@ -5,8 +5,8 @@
 <style>
 /* BIP DUPLA (jogo rápido cooperativo): dois alunos na MESMA nave, cada um no seu aparelho, em tempo real.
    CABINE (piloto): voa livre pelo espaço, vira para todos os lados, acelera (turbo), freia e desvia
-   de meteoros e dos tiros inimigos. ARMA (artilheiro): mira sozinho em qualquer direção e só atira
-   quando acerta a conta. Sala por código de 4 números. Quem cria a sala é o "anfitrião": ele roda o
+   de meteoros e dos tiros inimigos. ARMA (artilheiro): gira a arma livre (360°, manche próprio no celular) e só atira
+   quando acerta a conta. A cada 1 minuto os dois trocam de lugar sozinhos (3 s de escudo na troca). Sala por código de 4 números. Quem cria a sala é o "anfitrião": ele roda o
    mundo e manda o estado (~15 por segundo); o colega manda os comandos. Supabase Realtime (broadcast);
    com ?local usa BroadcastChannel (testes). */
 :root{--display:"Baloo 2",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;
@@ -78,6 +78,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 #mira.trava::before,#mira.trava::after{background:var(--bad);box-shadow:0 0 8px var(--bad)}
 #mira.super::before,#mira.super::after{background:#ff4fd8;box-shadow:0 0 14px #ff4fd8}
 #radar{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 120px);width:132px;height:132px;z-index:2;border-radius:50%;background:rgba(8,12,34,.6);border:1px solid var(--line);pointer-events:none}
+#avisos{position:fixed;inset:0;z-index:1;pointer-events:none}
 #alerta{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:3;padding:6px 14px;border-radius:12px;background:rgba(255,90,100,.85);font-weight:800;pointer-events:none}
 /* painel do artilheiro */
 .baixo{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));width:min(860px,calc(100vw - 24px));pointer-events:auto}
@@ -89,6 +90,11 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .op:active{transform:translateY(2px);box-shadow:0 2px 0 #a87000}
 .op small{display:block;font-size:.6rem;opacity:.7;line-height:1}
 .contaBar.trava .op{filter:grayscale(1);opacity:.6}
+.armaBar{display:flex;gap:10px;align-items:flex-end}
+.armaBar .contaBar{flex:1;min-width:0}
+#stickA{width:130px;height:130px;flex:none;border-radius:50%;border:2px solid rgba(255,210,74,.55);background:rgba(255,210,74,.08);position:relative;touch-action:none}
+#stickA i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,210,74,.5);border:2px solid #fff}
+#stickA small{position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:.66rem;font-weight:800;letter-spacing:.08em;color:var(--arm)}
 .dica{text-align:center;color:var(--muted);font-size:.85rem;margin-top:4px}
 /* painel do piloto */
 .pilotoBar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}
@@ -111,6 +117,8 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .so-pc{}
 @media (pointer:coarse){.so-pc{display:none}}
 @media (pointer:fine){.so-toque{display:none}}
+@media (pointer:coarse){.armaBar .contaBar{grid-template-columns:1fr 1fr}.armaBar .contaBar .q{grid-column:1/-1;flex-direction:row;gap:10px;align-items:baseline;justify-content:center;min-width:0}.armaBar .contaBar .q small{display:none}.op small{display:none}
+ #radar{top:calc(max(12px,env(safe-area-inset-top,0px)) + 96px);bottom:auto!important}}
 @media (pointer:coarse){#stick{margin-bottom:58px}#pArm{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 54px)}}
 @media (max-width:560px){.eu small{display:none}.eu{padding:6px 10px}.eu b{font-size:1rem}.placa{padding:6px 10px;gap:8px}.placa small{font-size:.6rem}#sair{width:40px;height:40px}.htop{gap:6px}}
 @media (max-width:760px){.contaBar{grid-template-columns:repeat(4,1fr)}.contaBar .q{grid-column:1/-1;flex-direction:row;gap:10px;align-items:baseline;justify-content:center;min-width:0}.op{min-height:50px;font-size:1.35rem}
@@ -119,20 +127,22 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 
 <canvas id="cv" aria-hidden="true"></canvas>
 <div id="mira" hidden></div>
+<canvas id="avisos" aria-hidden="true"></canvas>
 <canvas id="radar" width="264" height="264" hidden aria-hidden="true"></canvas>
 <div id="alerta" hidden>Volte para a área de combate!</div>
 
 <div class="hud" id="hud" hidden>
  <div class="htop">
-  <div class="placa glass pe"><div><small>Casco</small><div class="casco"><i id="hCasco"></i></div></div><div><small>Pontos</small><b id="hPts">0</b></div><div><small>Onda</small><b id="hOnda">1</b></div><div><small>Alvos</small><b id="hIni">0</b></div></div>
+  <div class="placa glass pe"><div><small>Casco</small><div class="casco"><i id="hCasco"></i></div></div><div><small>Pontos</small><b id="hPts">0</b></div><div><small>Onda</small><b id="hOnda">1</b></div><div><small>Troca em</small><b id="hTroca">60</b></div></div>
   <span class="sp"></span>
   <div class="eu glass pe" id="hEu"><small id="hParc">com —</small><b id="hPapel">Cabine</b></div>
   <button id="sair" class="pe" title="Sair" aria-label="Sair da partida">✕</button>
  </div>
  <div class="baixo" id="pArm" hidden>
+  <div class="armaBar"><div id="stickA" class="so-toque" aria-label="Manche da arma"><small>ARMA</small><i></i></div>
   <div class="contaBar glass" id="contaBar"><div class="q"><small>Acerte para atirar</small><b id="qT">7 × 8</b></div>
-   <button class="op" data-i="0"><span>0</span><small class="so-pc">1</small></button><button class="op" data-i="1"><span>0</span><small class="so-pc">2</small></button><button class="op" data-i="2"><span>0</span><small class="so-pc">3</small></button><button class="op" data-i="3"><span>0</span><small class="so-pc">4</small></button></div>
-  <div class="dica"><span class="so-pc">Arraste o mouse (ou use as setas) para mirar · <kbd>1</kbd>–<kbd>4</kbd> responde</span><span class="so-toque">Arraste a tela para mirar · toque na resposta para atirar</span></div>
+   <button class="op" data-i="0"><span>0</span><small class="so-pc">1</small></button><button class="op" data-i="1"><span>0</span><small class="so-pc">2</small></button><button class="op" data-i="2"><span>0</span><small class="so-pc">3</small></button><button class="op" data-i="3"><span>0</span><small class="so-pc">4</small></button></div></div>
+  <div class="dica"><span class="so-pc">Arraste o mouse, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas giram a arma · <kbd>1</kbd>–<kbd>4</kbd> responde</span><span class="so-toque">Manche amarelo ou arraste a tela para girar a arma · toque na resposta para atirar</span></div>
  </div>
  <div class="baixo" id="pPil" hidden>
   <div class="pilotoBar">
@@ -148,8 +158,8 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 <div class="scr" id="sIni">
  <div class="cx glass">
   <div class="topo"><div class="brandrow"><!--LOGO--></div><span class="sp"></span><a class="back" id="voltar" href="./">← Voltar ao Mundo do Bip</a></div>
-  <div class="hero"><h1>Bip Dupla</h1><p>O clássico dos asteroides, em 3D e em dupla: vocês dois estão na mesma nave, cada um no seu aparelho. Um pilota, o outro atira. Asteroide grande se parte em menores, e as naves inimigas atiram de volta.</p></div>
-  <div class="papeis"><div class="p"><b>🚀 Cabine</b>Vira a nave para todos os lados, acelera e desvia dos meteoros e dos tiros.</div><div class="n"><b>🎯 Arma</b>Mira sozinho e só atira quando acerta a conta. Errou, a arma trava.</div></div>
+  <div class="hero"><h1>Bip Dupla</h1><p>O clássico dos asteroides, em 3D e em dupla: vocês dois estão na mesma nave, cada um no seu aparelho. Um pilota, o outro atira, e a cada 1 minuto vocês trocam de lugar sozinhos. Asteroide grande se parte em menores, e as naves inimigas atiram de vários lados.</p></div>
+  <div class="papeis"><div class="p"><b>🚀 Cabine</b>Vira a nave para todos os lados, acelera e desvia dos meteoros e dos tiros que vêm de todo lado.</div><div class="n"><b>🎯 Arma</b>Gira a arma livre, para qualquer direção, e só atira quando acerta a conta. Errou, a arma trava.</div></div>
   <div class="row"><button class="btn go" id="bCria">Criar sala</button><span class="mini">ou entre com o código do colega:</span></div>
   <div class="row"><input id="eCod" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código da sala" autocomplete="off"><button class="btn" id="bEntra">Entrar</button></div>
   <div class="aviso" id="iAviso" role="alert"></div>
@@ -161,7 +171,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
   <div class="topo"><h2 id="sTit">Sala criada</h2><span class="sp"></span><button class="btn" id="bSaiSala">Sair</button></div>
   <div id="sCodBox"><p class="mini" style="margin:0">Passe este código para o seu colega:</p><div class="cod" id="sCod">0000</div></div>
   <div class="dupla"><div class="jog on" id="j1"><b id="j1n">Você</b><span class="lugar" id="j1l"></span></div><div class="jog" id="j2"><b id="j2n">Esperando…</b><span class="lugar" id="j2l"></span><small id="j2s">o colega entrar com o código</small></div></div>
-  <div class="row" id="sTrocaBox"><button class="btn" id="bTroca">⇄ Trocar de lugar</button></div>
+  <div class="row" id="sTrocaBox"><button class="btn" id="bTroca">⇄ Trocar quem começa</button><span class="mini">Durante o jogo vocês trocam de lugar sozinhos a cada 1 minuto.</span></div>
   <div id="sModoBox"><p class="mini" style="margin:0 0 6px">Contas da arma:</p><div class="modos" id="sModos"><button data-m="tabuada">Tabuada</button><button data-m="somasub">+ e −</button><button data-m="misto">Misturado</button></div></div>
   <div class="row"><button class="btn go" id="bComeca" disabled>Começar</button><span class="mini" id="sInfo"></span></div>
   <div class="aviso" id="sAviso" role="alert"></div>
@@ -233,16 +243,20 @@ const VEL={base:20,turbo:42,freio:8},GIRO={yaw:1.75,pitch:1.45},TURBO_GASTA=34,T
 const LASER_ALC=260,AJUDA=1.3,CASCO=100,DIST_VOLTA=190;
 /* asteroides como no clássico: o grande parte em 2 médios, o médio em 2 pequenos; o pequeno some. Quanto menor, mais pontos */
 const AST=[null,{r:1.9,pts:100,dano:10},{r:3.4,pts:50,dano:16},{r:6,pts:20,dano:25}];
-const TIPOS={d:{hp:1,r:3,vmax:27,orb:32,pts:50,cd:[3.2,4.6]},c:{hp:3,r:4.6,vmax:17,orb:46,pts:120,cd:[2.4,3.4]}};
-/* onda: asteroides grandes + naves inimigas (a partir da onda 2) */
-const ondaConfig=o=>({ast:Math.min(9,2+o),vel:3+o*.9,d:o>=2?Math.min(4,Math.floor(o/2)):0,c:o>=4?Math.min(2,Math.floor((o-2)/2)):0});
+/* d = caça (ronda perto), a = atirador (fica longe e solta rajadas de 3), c = cruzador (resistente, tiro duplo). vb = velocidade do tiro, dn = dano */
+const TIPOS={d:{hp:1,r:3,vmax:27,orb:34,pts:50,cd:[3.2,4.6],vb:40,dn:8},a:{hp:2,r:3.6,vmax:22,orb:78,pts:80,cd:[3.4,4.6],vb:34,dn:7},c:{hp:3,r:4.6,vmax:17,orb:48,pts:120,cd:[2.6,3.6],vb:38,dn:10}};
+const TROCA_S=60,ESCUDO_S=3;/* troca automática de lugar a cada 1 minuto; depois da troca, 3 s de escudo */
+/* de onde os inimigos chegam (em relação à nave): lados, cima, baixo, atrás… para os tiros virem de várias direções */
+const SETORES=[[1,0,-.25],[-1,0,-.25],[0,1,-.2],[.75,.2,.75],[-.75,.2,.75],[0,-.85,-.35],[0,.35,1],[0,0,-1]];
+/* onda: asteroides grandes + naves inimigas desde a 1ª onda */
+const ondaConfig=o=>({ast:Math.min(8,2+o),vel:3+o*.9,d:Math.min(4,1+Math.floor(o/2)),a:Math.min(3,Math.ceil(o/2)),c:o>=4?Math.min(2,Math.floor((o-2)/2)):0});
 let G=null,eh="",sala="",parc=null,modo=ls.get("bipdupla-modo")||"tabuada",estado="ini",ultRec=0,papelHost=ls.get("bipdupla-lugar")||"p",evVistos=new Set(),idN=1;
 const souPiloto=()=>eh==="h"?papelHost==="p":papelHost!=="p";
 const rndUnit=()=>{const v=new V3(rnd(-1,1),rnd(-1,1),rnd(-1,1));return v.lengthSq()<1e-4?new V3(0,0,-1):v.normalize()};
 const dirDe=(yaw,pitch)=>new V3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
 /* estado (anfitrião simula; colega espelha) */
 function zera(){G={T:0,n:{p:new V3(0,0,0),q:new QT(),v:VEL.base,tb:100,yr:0,pr:0},casco:CASCO,pts:0,cb:1,onda:0,ini:[],met:[],pl:[],ev:[],evId:0,fim:false,prox:2.2,
- mi:[0,0],inP:{x:0,y:0,tb:0,fr:0},abat:0,mets:0,tiros:0,acertos:0,fora:false};}
+ mi:[0,0],inP:{x:0,y:0,tb:0,fr:0},tr:TROCA_S,esc:0,abat:0,mets:0,tiros:0,acertos:0,fora:false};}
 /* ---------- simulação (só o anfitrião) ---------- */
 const _q=new QT(),_v=new V3(),_w=new V3(),_a=new V3();
 function moveNave(N,inp,dt){
@@ -259,13 +273,15 @@ function novaOnda(){G.onda++;const q=ondaConfig(G.onda);const fw=new V3(0,0,-1).
  for(let i=0;i<q.ast;i++){const d=rndUnit();if(d.dot(fw)<-.3)d.negate();/* mais pela frente, para começar vendo */
   const p=G.n.p.clone().addScaledVector(d,rnd(110,175));const v=rndUnit().addScaledVector(G.n.p.clone().sub(p).normalize(),.35).normalize().multiplyScalar(q.vel*rnd(.7,1.2));/* cruzam o espaço, alguns na direção da nave */
   G.met.push({id:idN++,p,v,n:3,r:AST[3].r});}
- for(const [t,n] of [["d",q.d],["c",q.c]])for(let i=0;i<n;i++){const d=rndUnit();if(d.dot(fw)<-.2)d.negate();
-  G.ini.push({id:idN++,t,p:G.n.p.clone().addScaledVector(d,rnd(130,180)),v:new V3(),hp:TIPOS[t].hp,cd:rnd(3,5),fase:rnd(0,6.3),alt:rnd(-1,1)});}
- evento("onda",{o:G.onda,a:q.ast,i:q.d+q.c});}
+ const set=G.onda===1?SETORES.slice(0,2).concat(SETORES.slice(2).sort(()=>Math.random()-.5)):SETORES.slice().sort(()=>Math.random()-.5);let k=0;
+ for(const [t,n] of [["a",q.a],["d",q.d],["c",q.c]])for(let i=0;i<n;i++){const s_=set[k++%set.length];const d=new V3(...s_).normalize().add(rndUnit().multiplyScalar(.18)).normalize().applyQuaternion(G.n.q);
+  G.ini.push({id:idN++,t,p:G.n.p.clone().addScaledVector(d,rnd(105,140)),v:new V3(),hp:TIPOS[t].hp,cd:rnd(2.6,4.2),raj:0,fase:Math.atan2(d.z,d.x),alt:cl(d.y,-1,1)});}
+ evento("onda",{o:G.onda,a:q.ast,i:q.a+q.d+q.c});}
 function parte(m){/* asteroide atingido: se não é o menor, vira dois menores que se afastam */
  if(m.n>1){for(const s of [-1,1]){const dir=rndUnit();G.met.push({id:idN++,p:m.p.clone().addScaledVector(dir,AST[m.n-1].r*s),v:m.v.clone().multiplyScalar(1.25).addScaledVector(dir,s*(2.5+G.onda*.4)),n:m.n-1,r:AST[m.n-1].r});}}}
 function passoHost(dt){G.T+=dt;const N=G.n;
  const inp=souPiloto()?entradaLocal():G.inP;moveNave(N,inp,dt);
+ G.esc=Math.max(0,G.esc-dt);if(!G.fim){G.tr-=dt;if(G.tr<=0)trocaAuto();}
  if(!G.ini.length&&!G.met.length&&!G.fim){G.prox-=dt;if(G.prox<=0){G.prox=3.2;if(G.onda>0){G.casco=Math.min(CASCO,G.casco+15);}novaOnda();}}
  const vN=_w.set(0,0,-1).applyQuaternion(N.q).multiplyScalar(N.v).clone();
  /* inimigos */
@@ -275,10 +291,13 @@ function passoHost(dt){G.T+=dt;const N=G.n;
   e.v.addScaledVector(acc,dt);if(e.v.length()>T.vmax)e.v.setLength(T.vmax);e.p.addScaledVector(e.v,dt);
   const dist=e.p.distanceTo(N.p);
   if(dist<T.r+2.4){G.ini.splice(G.ini.indexOf(e),1);dano(15,"trombou");evento("boom",{p:pa(e.p),s:T.r});continue;}
-  e.cd-=dt;if(e.cd<=0&&dist<150){e.cd=rnd(...T.cd);const lead=N.p.clone().addScaledVector(vN,dist/46);const dir=lead.sub(e.p).normalize();dir.x+=rnd(-.04,.04);dir.y+=rnd(-.04,.04);dir.normalize();
-   G.pl.push({id:idN++,p:e.p.clone(),v:dir.multiplyScalar(46),vida:4.5});if(e.t==="c"){const d2=dir.clone().applyAxisAngle(new V3(0,1,0),.07);G.pl.push({id:idN++,p:e.p.clone(),v:d2,vida:4.5});}evento("pew",{p:pa(e.p)});}}
+  e.cd-=dt;if(e.cd<=0&&dist<175){if(e.t==="a"){e.raj++;e.cd=e.raj<3?.32:rnd(...T.cd);if(e.raj>=3)e.raj=0;}else e.cd=rnd(...T.cd);
+   /* mira um pouco à frente da nave: dá para desviar virando, acelerando ou freando */
+   const lead=N.p.clone().addScaledVector(vN,dist/T.vb*.8);const dir=lead.sub(e.p).normalize();dir.x+=rnd(-.03,.03);dir.y+=rnd(-.03,.03);dir.normalize();const vida=dist/T.vb+1.6;
+   G.pl.push({id:idN++,p:e.p.clone(),v:dir.clone().multiplyScalar(T.vb),vida,dn:T.dn});
+   if(e.t==="c"){const d2=dir.clone().applyAxisAngle(new V3(0,1,0),.06);G.pl.push({id:idN++,p:e.p.clone(),v:d2.multiplyScalar(T.vb),vida,dn:T.dn});}evento("pew",{p:pa(e.p)});}}
  /* tiros inimigos */
- for(const b of G.pl.slice()){b.p.addScaledVector(b.v,dt);b.vida-=dt;if(b.p.distanceTo(N.p)<2.6){G.pl.splice(G.pl.indexOf(b),1);dano(10,"tiro");continue;}if(b.vida<=0)G.pl.splice(G.pl.indexOf(b),1);}
+ for(const b of G.pl.slice()){b.p.addScaledVector(b.v,dt);b.vida-=dt;if(b.p.distanceTo(N.p)<2.6){G.pl.splice(G.pl.indexOf(b),1);dano(b.dn||8,"tiro");continue;}if(b.vida<=0)G.pl.splice(G.pl.indexOf(b),1);}
  /* meteoros ao redor */
  for(const m of G.met.slice()){m.p.addScaledVector(m.v,dt);const d=m.p.distanceTo(N.p);
   if(d<m.r+2.2){G.met.splice(G.met.indexOf(m),1);dano(AST[m.n].dano,"meteoro");evento("boom",{p:pa(m.p),s:m.r,m:1});parte(m);continue;}
@@ -286,7 +305,10 @@ function passoHost(dt){G.T+=dt;const N=G.n;
   if(d>DIST_VOLTA){const rel=m.p.clone().sub(N.p);m.p.copy(N.p).addScaledVector(rel,-.92);}}
  for(const e of G.ini)if(e.p.distanceTo(N.p)>DIST_VOLTA+60){const rel=e.p.clone().sub(N.p);e.p.copy(N.p).addScaledVector(rel,-.8);}
  if(G.casco<=0&&!G.fim){G.casco=0;G.fim=true;evento("fim");}}
-function dano(n,porque){if(G.fim)return;G.casco-=n;G.cb=1;evento("dano",{n,porque});}
+/* troca automática: quem estava na cabine vai para a arma e vice-versa (o anfitrião decide e avisa) */
+function trocaAuto(){papelHost=papelHost==="p"?"a":"p";G.tr=TROCA_S;G.esc=ESCUDO_S;G.inP={x:0,y:0,tb:0,fr:0};
+ const f=new V3(0,0,-1).applyQuaternion(G.n.q);G.mi=[Math.atan2(-f.x,-f.z),Math.asin(cl(f.y,-1,1))];aoTrocar();evento("troca",{ph:papelHost});}
+function dano(n,porque){if(G.fim||G.esc>0)return;G.casco-=n;G.cb=1;evento("dano",{n,porque});}
 const pa=v=>Array.isArray(v)?v:[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2)];
 /* tiro da arma: raio a partir da torre, na direção da mira (ajuda de mira pequena) */
 function torreMundo(N){return new V3(0,1.35,.2).applyQuaternion(N.q).add(N.p)}
@@ -335,15 +357,19 @@ const torre=new THREE.Group();torre.position.set(0,1.0,.2);nave.add(torre);
 {const base=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,.4,14),MESC);torre.add(base);const cab=new THREE.Group();cab.position.y=.35;cab.name="cab";torre.add(cab);
  const bola=new THREE.Mesh(new THREE.SphereGeometry(.45,16,12),MB);cab.add(bola);
  for(const s of [-1,1]){const cano=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,1.9,8),new THREE.MeshStandardMaterial({color:0xffd24a,metalness:.5,roughness:.3,emissive:0x3a2a00}));cano.rotation.x=-Math.PI/2;cano.position.set(s*.2,0,-.95);cab.add(cano);}}
+/* escudo (logo depois da troca de lugar) */
+const escudo=new THREE.Mesh(new THREE.SphereGeometry(4.6,24,16),new THREE.MeshBasicMaterial({color:0x5ef0e0,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));escudo.visible=false;nave.add(escudo);
 /* objetos do mundo */
 const objs=new Map();
 const GM=[new THREE.DodecahedronGeometry(1,0),new THREE.IcosahedronGeometry(1,0)];
 const MM=new THREE.MeshStandardMaterial({color:0xa8957f,roughness:.9,flatShading:true,emissive:0x1d1610});
-function inimigoMesh(t){const g=new THREE.Group();const s=t==="c"?1.6:1;
- const cor=t==="c"?0x9b5cff:0xff4a5a;const m=new THREE.MeshStandardMaterial({color:0x2b2f45,metalness:.5,roughness:.4});const mc=new THREE.MeshStandardMaterial({color:cor,emissive:cor,emissiveIntensity:.6});
+const COR_INI={d:0xff4a5a,a:0xffa23c,c:0x9b5cff};
+function inimigoMesh(t){const g=new THREE.Group();const s=t==="c"?1.6:t==="a"?1.2:1;
+ const cor=COR_INI[t]||0xff4a5a;const m=new THREE.MeshStandardMaterial({color:0x2b2f45,metalness:.5,roughness:.4});const mc=new THREE.MeshStandardMaterial({color:cor,emissive:cor,emissiveIntensity:.6});
  const nucleo=new THREE.Mesh(new THREE.OctahedronGeometry(1.4*s,0),m);nucleo.scale.set(1,.6,1.3);g.add(nucleo);
  for(const k of [-1,1]){const asa=new THREE.Mesh(new THREE.BoxGeometry(2.6*s,.12,1.1*s),mc);asa.position.x=k*1.6*s;asa.rotation.z=k*.35;g.add(asa);}
  const olho=new THREE.Mesh(new THREE.SphereGeometry(.42*s,12,10),new THREE.MeshBasicMaterial({color:0xffffff}));olho.position.z=-1.3*s;g.add(olho);
+ if(t==="a"){const anel=new THREE.Mesh(new THREE.TorusGeometry(2.1,.14,8,24),mc);anel.rotation.x=Math.PI/2;g.add(anel);}
  const luz=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow(),color:cor,blending:THREE.AdditiveBlending,depthWrite:false}));luz.scale.setScalar(5*s);g.add(luz);
  cena.add(g);return g;}
 let _glow=null;function texGlow(){if(_glow)return _glow;const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.35,"rgba(255,255,255,.4)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);return _glow=new THREE.CanvasTexture(c);}
@@ -369,29 +395,40 @@ function resize(){if(!R)return;R.setPixelRatio(PR);R.setSize(innerWidth,innerHei
 addEventListener("resize",resize);resize();
 
 /* ---------- entradas ---------- */
-const tec={};let stick={x:0,y:0,on:false},turboT=false,freioT=false;
+const tec={};let stick={x:0,y:0,on:false},stickA={x:0,y:0},turboT=false,freioT=false;
 function entradaLocal(){const x=(tec.ArrowRight||tec.KeyD?1:0)-(tec.ArrowLeft||tec.KeyA?1:0)+stick.x,y=(tec.ArrowUp||tec.KeyW?1:0)-(tec.ArrowDown||tec.KeyS?1:0)+stick.y;
  return {x:cl(x,-1,1),y:cl(y,-1,1),tb:(tec.Space||turboT)?1:0,fr:(tec.ShiftLeft||tec.ShiftRight||freioT)?1:0};}
 addEventListener("keydown",e=>{if(estado!=="jogo")return;
  if(souPiloto()){if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft","ShiftRight"].includes(e.code)){e.preventDefault();tec[e.code]=1;}}
  else{const n={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3}[e.code];if(n!=null){e.preventDefault();responde(n);}
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)){e.preventDefault();tec[e.code]=1;}}});
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD"].includes(e.code)){e.preventDefault();tec[e.code]=1;}}});
 addEventListener("keyup",e=>{tec[e.code]=0;});
-addEventListener("blur",()=>{for(const k in tec)tec[k]=0;stick={x:0,y:0,on:false};turboT=freioT=false;});
-/* manche no toque */
-{const el=$("stick"),bola=el.querySelector("i");let id=null;
+/* manches no toque: o da cabine vira a nave; o amarelo gira a arma */
+function criaStick(el,cb){const bola=el.querySelector("i");let id=null;
  const mexe=e=>{const r=el.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
-  stick={x:dx,y:-dy,on:true};bola.style.transform=`translate(${dx*r.width*.32}px,${dy*r.height*.32}px)`;};
- el.addEventListener("pointerdown",e=>{e.preventDefault();id=e.pointerId;el.setPointerCapture(id);mexe(e);});
+  cb(dx,-dy);bola.style.transform=`translate(${dx*r.width*.32}px,${dy*r.height*.32}px)`;};
+ el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;try{el.setPointerCapture(id)}catch(x){}mexe(e);});
  el.addEventListener("pointermove",e=>{if(e.pointerId===id)mexe(e);});
- const solta=()=>{id=null;stick={x:0,y:0,on:false};bola.style.transform="";};el.addEventListener("pointerup",solta);el.addEventListener("pointercancel",solta);}
+ const solta=()=>{id=null;cb(0,0);bola.style.transform="";};el.addEventListener("pointerup",solta);el.addEventListener("pointercancel",solta);return solta;}
+const soltaStick=criaStick($("stick"),(x,y)=>{stick={x,y,on:!!(x||y)}}),soltaStickA=criaStick($("stickA"),(x,y)=>{stickA={x,y}});
+function soltaTudo(){for(const k in tec)tec[k]=0;soltaStick();soltaStickA();turboT=freioT=false;arr=null;}
+addEventListener("blur",soltaTudo);
 for(const [id,set] of [["bTurbo",v=>turboT=v],["bFreio",v=>freioT=v]]){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();set(true);});for(const ev of ["pointerup","pointercancel","pointerleave"])b.addEventListener(ev,()=>set(false));}
-/* mira do artilheiro: arrastar (mouse ou dedo) em qualquer lugar da tela */
-let mira={yaw:0,pitch:0},arr=null;const SENS=TOQUE?.0062:.0045;
+/* mira do artilheiro: livre para todos os lados (gira 360° e sobe/desce quase na vertical).
+   Arrastar (mouse ou dedo) em qualquer lugar da tela, manche amarelo, WASD ou setas */
+const PITCH_MAX=1.5;let mira={yaw:0,pitch:0},arr=null;const SENS=TOQUE?.0062:.0045;
 cv.addEventListener("pointerdown",e=>{if(estado!=="jogo"||souPiloto())return;arr={x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-cv.addEventListener("pointermove",e=>{if(!arr||e.pointerId!==arr.id)return;mira.yaw-=(e.clientX-arr.x)*SENS;mira.pitch=cl(mira.pitch-(e.clientY-arr.y)*SENS,-1.35,1.35);arr.x=e.clientX;arr.y=e.clientY;});
+cv.addEventListener("pointermove",e=>{if(!arr||e.pointerId!==arr.id)return;mira.yaw-=(e.clientX-arr.x)*SENS;mira.pitch=cl(mira.pitch-(e.clientY-arr.y)*SENS,-PITCH_MAX,PITCH_MAX);arr.x=e.clientX;arr.y=e.clientY;});
 for(const ev of ["pointerup","pointercancel"])cv.addEventListener(ev,()=>{arr=null;});
-function miraTeclado(dt){if(souPiloto())return;const k=1.7*dt;if(tec.ArrowLeft)mira.yaw+=k;if(tec.ArrowRight)mira.yaw-=k;if(tec.ArrowUp)mira.pitch=cl(mira.pitch+k,-1.35,1.35);if(tec.ArrowDown)mira.pitch=cl(mira.pitch-k,-1.35,1.35);}
+function miraTeclado(dt){if(souPiloto())return;
+ /* no manche: perto do centro gira devagar (mira fina), na borda gira rápido */
+ const fino=v=>v*(.3+.7*Math.abs(v));
+ const x=cl((tec.ArrowRight||tec.KeyD?1:0)-(tec.ArrowLeft||tec.KeyA?1:0)+fino(stickA.x),-1,1),y=cl((tec.ArrowUp||tec.KeyW?1:0)-(tec.ArrowDown||tec.KeyS?1:0)+fino(stickA.y),-1,1);
+ mira.yaw-=x*2.1*dt;mira.pitch=cl(mira.pitch+y*1.6*dt,-PITCH_MAX,PITCH_MAX);}
+/* depois de cada troca de lugar: solta os comandos, a arma começa olhando para a frente da nave */
+function aoTrocar(){soltaTudo();if(G){const f=new V3(0,0,-1).applyQuaternion(G.n.q);mira={yaw:Math.atan2(-f.x,-f.z),pitch:Math.asin(cl(f.y,-1,1))};}
+ trava=0;seguidas=0;superPronto=false;$("contaBar").classList.remove("trava");atualizaMira();ultPapel=null;
+ const pil=souPiloto();TRILHA.efeito("marco");grande("Troca de lugar!",pil?"agora você está na CABINE: vire e desvie":"agora você está na ARMA: gire e acerte a conta",pil?"#5ef0e0":"#ffd24a",2600);}
 
 /* ---------- contas da arma (cada artilheiro gera as suas) ---------- */
 let conta=null,trava=0,seguidas=0,superPronto=false,meusOk=0,meusBad=0;
@@ -409,7 +446,8 @@ function atualizaMira(){$("mira").className=trava>0?"trava":superPronto?"super":
 /* ---------- HUD ---------- */
 function grande(t,sub,cor,ms){const el=$("grande");el.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:"");el.style.color=cor||"#fff";el.classList.add("on");clearTimeout(grande.t);grande.t=setTimeout(()=>el.classList.remove("on"),ms||1400);}
 let sacode=0,ultPapel=null;
-function hud(){$("hCasco").style.width=cl(G.casco,0,CASCO)/CASCO*100+"%";$("hPts").textContent=G.pts;$("hOnda").textContent=Math.max(1,G.onda);$("hIni").textContent=G.ini.length+G.met.length;
+function hud(){$("hCasco").style.width=cl(G.casco,0,CASCO)/CASCO*100+"%";$("hPts").textContent=G.pts;$("hOnda").textContent=Math.max(1,G.onda);const tr=Math.max(0,Math.ceil(G.tr));$("hTroca").textContent=tr+"s";$("hTroca").style.color=tr<=5?"#ffd24a":"";
+ if(tr<=5&&tr>0&&tr!==hud.tr&&!G.fim)grande("Troca de lugar em "+tr,souPiloto()?"você vai para a ARMA":"você vai para a CABINE",souPiloto()?"#ffd24a":"#5ef0e0",900);hud.tr=tr;
  const pil=souPiloto();$("hPapel").textContent=pil?"🚀 Cabine":"🎯 Arma";$("hEu").className="eu glass pe "+(pil?"p":"a");$("hParc").textContent="com "+(parc?parc.nome:"—");
  $("pArm").hidden=pil;$("pPil").hidden=!pil;$("mira").hidden=pil;$("tMeter").style.width=G.n.tb+"%";
  if(ultPapel!==pil){ultPapel=pil;if(!pil)novaPergunta();}}
@@ -419,6 +457,7 @@ function aplicaEv(e){if(evVistos.has(e.id))return;evVistos.add(e.id);
  else if(e.k==="toque"){boomFx(e.p,1.2,1);}
  else if(e.k==="dano"){TRILHA.efeito("dano");sacode=.45;grande(e.porque==="meteoro"?"Meteoro!":e.porque==="tiro"?"Fomos atingidos!":"Trombada!","−"+e.n+" no casco","#ff5a64",900);}
  else if(e.k==="pew"){}
+ else if(e.k==="troca"){if(eh==="g"&&e.ph&&e.ph!==papelHost){papelHost=e.ph;aoTrocar();}}
  else if(e.k==="onda"){TRILHA.efeito("marco");grande("Onda "+e.o,`${e.a} asteroides${e.i?" e "+e.i+(e.i>1?" naves inimigas":" nave inimiga"):""}`+(e.o>1?" · +15 no casco":""),"#ffd24a",2200);}}
 /* radar: inimigos (vermelho) e tiros (rosa) em volta da nave, olhando para onde a câmera olha */
 const rctx=$("radar").getContext("2d");
@@ -426,13 +465,24 @@ function radar(frente){const c=rctx,W=264,M=W/2;c.clearRect(0,0,W,W);c.strokeSty
  const inv=frente.clone().invert();const ponto=(p,cor,tam)=>{const l=_v.set(...p).sub(G.n.p).applyQuaternion(inv);const d=Math.hypot(l.x,l.z);const k=Math.min(1,d/180)*120/Math.max(1e-3,d);
   c.fillStyle=cor;c.globalAlpha=l.y>8||l.y<-8?.55:1;c.beginPath();c.arc(M+l.x*k,M+l.z*k,tam,0,7);c.fill();c.globalAlpha=1;};
  for(const m of G.met)ponto(pa(m.p),"rgba(200,185,160,.75)",m.n*1.6+1.5);
- for(const b of G.pl)ponto(pa(b.p),"#ff4fd8",4);for(const e of G.ini)ponto(pa(e.p),e.t==="c"?"#b07bff":"#ff5a64",7);
+ for(const b of G.pl)ponto(pa(b.p),"#ff4fd8",4);for(const e of G.ini)ponto(pa(e.p),e.t==="c"?"#b07bff":e.t==="a"?"#ffa23c":"#ff5a64",7);
  c.fillStyle="#5ef0e0";c.beginPath();c.moveTo(M,M-10);c.lineTo(M+7,M+8);c.lineTo(M-7,M+8);c.closePath();c.fill();}
+
+/* avisos: setas na borda da tela apontam inimigos fora da visão; tiros chegando ganham um círculo (ou seta, se vêm de fora da tela) */
+const actx=$("avisos").getContext("2d"),_pj=new V3();
+function avisos(){const c=actx,W=innerWidth,H=innerHeight;if(c.canvas.width!==W||c.canvas.height!==H){c.canvas.width=W;c.canvas.height=H;}c.clearRect(0,0,W,H);if(!G||estado!=="jogo")return;
+ const marca=(p,cor,tiro)=>{_pj.set(...pa(p)).project(cam);let x=_pj.x,y=_pj.y;const atras=_pj.z>1;
+  if(!atras&&Math.abs(x)<.92&&Math.abs(y)<.86){if(tiro){const sx=(x*.5+.5)*W,sy=(-y*.5+.5)*H;c.strokeStyle=cor;c.lineWidth=3;c.beginPath();c.arc(sx,sy,15,0,7);c.stroke();}return;}
+  if(atras){x=-x;y=-y;}const m=Math.max(Math.abs(x)/.92,Math.abs(y)/.86)||1;x/=m;y/=m;
+  const sx=cl((x*.5+.5)*W,26,W-26),sy=cl((-y*.5+.5)*H,96,H-26),ang=Math.atan2(-y,x);
+  c.save();c.translate(sx,sy);c.rotate(ang);c.fillStyle=cor;c.globalAlpha=tiro?1:.85;c.beginPath();const t=tiro?15:11;c.moveTo(t,0);c.lineTo(-t*.7,t*.75);c.lineTo(-t*.35,0);c.lineTo(-t*.7,-t*.75);c.closePath();c.fill();c.restore();};
+ for(const e of G.ini)marca(e.p,e.t==="c"?"#b07bff":e.t==="a"?"#ffa23c":"#ff5a64",false);
+ for(const b of G.pl)if(G.n.p.distanceTo(_pj.set(...pa(b.p)))<95)marca(b.p,"#ff4fd8",true);}
 
 /* ---------- rede: o anfitrião manda o mundo; o colega manda os comandos ---------- */
 const r2=v=>Math.round(v*100)/100;
 function pacote(){const N=G.n;return {para:parc&&parc.id,T:r2(G.T),n:[r2(N.p.x),r2(N.p.y),r2(N.p.z),r2(N.q.x),r2(N.q.y),r2(N.q.z),r2(N.q.w),r2(N.v),Math.round(N.tb)],
- ca:Math.round(G.casco),pts:G.pts,cb:G.cb,on:G.onda,fim:G.fim,mi:[r2(G.mi[0]),r2(G.mi[1])],st:[G.abat,G.mets,G.tiros,G.acertos],
+ ca:Math.round(G.casco),pts:G.pts,ph:papelHost,tr:r2(G.tr),esc:r2(G.esc),cb:G.cb,on:G.onda,fim:G.fim,mi:[r2(G.mi[0]),r2(G.mi[1])],st:[G.abat,G.mets,G.tiros,G.acertos],
  ini:G.ini.map(e=>[e.id,e.t,r2(e.p.x),r2(e.p.y),r2(e.p.z)]),met:G.met.map(m=>[m.id,m.n,r2(m.p.x),r2(m.p.y),r2(m.p.z)]),pl:G.pl.map(b=>[b.id,r2(b.p.x),r2(b.p.y),r2(b.p.z)]),ev:G.ev}}
 /* o colega guarda o último estado e mexe os objetos suavemente até ele */
 let alvoN=null;
@@ -441,7 +491,8 @@ RT.on("st",p=>{if(eh!=="g"||!G||estado!=="jogo")return;ultRec=performance.now();
  const n=p.n;alvoN={p:new V3(n[0],n[1],n[2]),q:new QT(n[3],n[4],n[5],n[6]).normalize()};G.n.v=n[7];G.n.tb=n[8];
  if(souPiloto()){/* eu piloto: minha nave anda na hora (previsão); só corrijo se ficou muito longe */
   if(G.n.p.distanceTo(alvoN.p)>9){G.n.p.copy(alvoN.p);G.n.q.copy(alvoN.q);}else{G.n.p.lerp(alvoN.p,.08);}}
- Object.assign(G,{casco:p.ca,pts:p.pts,cb:p.cb,onda:p.on,fim:p.fim,abat:p.st[0],mets:p.st[1],tiros:p.st[2],acertos:p.st[3]});
+ if(p.ph&&p.ph!==papelHost){papelHost=p.ph;aoTrocar();}
+ Object.assign(G,{tr:+p.tr||0,esc:+p.esc||0,casco:p.ca,pts:p.pts,cb:p.cb,onda:p.on,fim:p.fim,abat:p.st[0],mets:p.st[1],tiros:p.st[2],acertos:p.st[3]});
  if(!souPiloto()){}else{G.mi=p.mi;}
  G.ini=p.ini.map(a=>({id:a[0],t:a[1],p:[a[2],a[3],a[4]]}));G.met=p.met.map(a=>({id:a[0],n:a[1],r:AST[a[1]].r,p:[a[2],a[3],a[4]]}));G.pl=p.pl.map(a=>({id:a[0],p:[a[1],a[2],a[3]]}));
  for(const e of p.ev)aplicaEv(e);if(p.fim)fimPartida();});
@@ -493,12 +544,12 @@ $("bComeca").onclick=comeca;
 $("bDeNovo").onclick=()=>{if(eh==="h"){if(parc)comeca();else{tela("sSala");estado="sala";}}else{$("bDeNovo").disabled=true;$("fTxt").textContent=`Esperando ${parc?parc.nome:"o colega"} começar de novo…`;}};
 $("bFimTroca").onclick=()=>{troca();$("fTxt").textContent=`Agora você fica na ${souPiloto()?"cabine":"arma"}. Toque em Jogar de novo.`;};
 RT.on("ini",p=>{if(eh!=="g")return;if(!BIPV.focoGasta(PID,"dupla")){RT.envia("tchau",{motivo:"energia"});saiSala();$("iAviso").textContent="Você está sem energia para jogar agora.";return;}modo=p.modo||modo;if(p.ph)papelHost=p.ph;inicia();});
-function inicia(){zera();estado="jogo";evVistos=new Set();ultPapel=null;mira={yaw:0,pitch:.08};trava=0;seguidas=0;superPronto=false;meusOk=0;meusBad=0;alvoN=null;limpaMundo();
+function inicia(){zera();estado="jogo";evVistos=new Set();ultPapel=null;hud.tr=null;soltaTudo();mira={yaw:0,pitch:.08};trava=0;seguidas=0;superPronto=false;meusOk=0;meusBad=0;alvoN=null;limpaMundo();
  tela(null);$("hud").hidden=false;$("radar").hidden=false;$("bDeNovo").disabled=false;ultRec=performance.now();
  TRILHA.toca("voo");grande(souPiloto()?"Você está na CABINE":"Você está na ARMA",souPiloto()?"vire, acelere e desvie dos asteroides":"mire e acerte a conta para atirar",souPiloto()?"#5ef0e0":"#ffd24a",2400);hud();atualizaMira();}
 let envT=0,envI=0;
 function fimPartida(){if(estado!=="jogo")return;estado="fim";TRILHA.toca(null);TRILHA.vinheta("derrota");setTimeout(()=>mostraFim(),1400);}
-function mostraFim(motivo){estado="fim";$("hud").hidden=true;$("queda").hidden=true;$("mira").hidden=true;$("radar").hidden=true;
+function mostraFim(motivo){estado="fim";actx.clearRect(0,0,actx.canvas.width,actx.canvas.height);$("hud").hidden=true;$("queda").hidden=true;$("mira").hidden=true;$("radar").hidden=true;
  const pts=(G&&G.pts)||0,abat=(G&&G.abat)||0,mets=(G&&G.mets)||0;
  const r0=REC();let moedas=Math.max(0,Math.min(BIPV.DUPLA_DIA-r0.hoje,Math.floor(mets/3)+abat*2+Math.floor(meusOk/2)+Math.max(0,((G&&G.onda)||1)-1)*2));if(!PID)moedas=0;
  const novo=pts>r0.best;salva(pts,meusOk,meusBad,moedas);
@@ -535,7 +586,7 @@ function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-ult)/1
  const cab=torre.getObjectByName("cab");cab.lookAt(cab.getWorldPosition(new V3()).sub(dW));/* lookAt vira o +Z; os canos apontam para −Z */
  if(BIP)try{BIPV.tick(BIP,perf,dt)}catch(e){}
  if(G){sincroniza(G.ini,"i",it=>inimigoMesh(it.t),dt,eh==="g");sincroniza(G.met,"m",it=>meteoroMesh(it.r),dt,eh==="g");sincroniza(G.pl,"p",()=>plasmaMesh(),dt,eh==="g");}
- efeitosPasso(dt);
+ efeitosPasso(dt);escudo.visible=!!(G&&G.esc>0);if(escudo.visible)escudo.material.opacity=.14+.1*Math.sin(perf*12);
  /* poeira em volta da nave */
  const pa_=poeira.geometry.attributes.position;for(let i=0;i<NP;i++){for(let k=0;k<3;k++){const c=N.p.getComponent(k);let v=pa_.array[i*3+k];if(v-c>60)v-=120;else if(v-c<-60)v+=120;pa_.array[i*3+k]=v;}}pa_.needsUpdate=true;
  ceu.position.copy(N.p);
@@ -545,10 +596,10 @@ function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-ult)/1
   cam.up.set(0,1,0).applyQuaternion(N.q);camOlha.copy(N.p).addScaledVector(new V3(0,0,-1).applyQuaternion(N.q),22).add(new V3(0,1.6,0).applyQuaternion(N.q));cam.lookAt(camOlha);}
  else{const tw=torreMundo(N);cam.position.copy(tw).addScaledVector(dW,-3.2).add(new V3(0,2.1,0)).add(tremor);cam.up.set(0,1,0);cam.lookAt(tw.clone().addScaledVector(dW,40));}
  if(G&&estado==="jogo"){const fr=souPiloto()?N.q:new QT().setFromEuler(new THREE.Euler(0,mi[0],0));radar(fr);}
- R.render(cena,cam);}
+ R.render(cena,cam);avisos();}
 desenhaIni();requestAnimationFrame(quadro);TRILHA.botao();
 window.__d={get G(){return G},get eh(){return eh},get sala(){return sala},get estado(){return estado},get parc(){return parc},souPiloto,responde,get conta(){return conta},get mira(){return mira},set mira(v){mira=v},
- get trava(){return trava},set trava(v){trava=v},tec,
+ get trava(){return trava},set trava(v){trava=v},tec,get stickA(){return stickA},get papelHost(){return papelHost},
  /* teste: põe um asteroide pequeno bem na frente da mira */
  alvoEm:(yaw,pitch,dist,n)=>{n=n||1;const d=dirDe(yaw,pitch);const p=torreMundo(G.n).addScaledVector(d,dist||30);G.met.push({id:idN++,p,v:new V3(0,0,-1).applyQuaternion(G.n.q).multiplyScalar(G.n.v),n,r:AST[n].r});},/* anda junto com a nave para ficar na mira */
  meteoroNaNave:(n)=>{n=n||3;G.met.push({id:idN++,p:G.n.p.clone(),v:new V3(),n,r:AST[n].r});},

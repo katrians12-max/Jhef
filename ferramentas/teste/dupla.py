@@ -1,6 +1,7 @@
 """Bip Dupla (asteroides em 3D, em dupla): sala por código, cabine e arma, a arma do colega mira e atira
 acertando a conta, asteroide grande se parte, erro trava a arma, dano no casco, ondas, troca de lugar
-(o colega pilota), fim com Bipcoins para os dois, sala cheia, saída do colega e o celular."""
+(o colega pilota), arma livre (360° e quase na vertical), troca automática de lugar com escudo,
+inimigos de lados diferentes desde a 1ª onda atirando, fim com Bipcoins para os dois, sala cheia, saída do colega e o celular."""
 import asyncio,sys,re
 from playwright.async_api import async_playwright
 B='http://localhost:8767';OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/'
@@ -40,6 +41,11 @@ async def main():
         check('só a arma vê a conta e a mira',await Bt.is_visible('#pArm') and await Bt.is_visible('#mira') and not await A.is_visible('#pArm'))
         await A.wait_for_timeout(3500)
         check('a 1ª onda traz asteroides',await A.evaluate('__d.G.onda')==1 and await A.evaluate('__d.G.met.length')>=3)
+        ang=await A.evaluate('''(()=>{const G=__d.G,inv=G.n.q.clone().invert();const ds=G.ini.map(e=>e.p.clone().sub(G.n.p).normalize().applyQuaternion(inv));
+          let m=0;for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)m=Math.max(m,ds[i].angleTo(ds[j]));return [ds.length,m]})()''')
+        check('já na 1ª onda vêm naves inimigas de lados diferentes',ang[0]>=2 and ang[1]>1.2,ang)
+        await A.evaluate('window.ACEL=3');await A.wait_for_function('__d.G.pl.length>0',timeout=20000);await A.evaluate('window.ACEL=1')
+        check('as naves inimigas atiram na nave',await A.evaluate('__d.G.pl.length')>0)
         await A.screenshot(path=OUT+'dupla-cabine.png');await Bt.screenshot(path=OUT+'dupla-arma.png')
         # a cabine vira a nave
         q0=await A.evaluate('__d.G.n.q.toArray()');await A.evaluate('__d.tec.ArrowLeft=1');await A.wait_for_timeout(900);await A.evaluate('__d.tec.ArrowLeft=0')
@@ -49,6 +55,13 @@ async def main():
         await Bt.evaluate('__d.mira={yaw:.6,pitch:.15}');await A.wait_for_timeout(600)
         mi=await A.evaluate('__d.G.mi')
         check('a mira do colega chega no anfitrião (a torre gira)',abs(mi[0]-.6)<.05 and abs(mi[1]-.15)<.05,mi)
+        # a arma gira livre: para o lado sem limite e para cima quase na vertical
+        await Bt.evaluate('window.ACEL=4');y0=await Bt.evaluate('__d.mira.yaw')
+        await Bt.keyboard.down('KeyD');await Bt.wait_for_timeout(2500);await Bt.keyboard.up('KeyD')
+        await Bt.keyboard.down('KeyW');await Bt.wait_for_timeout(2500);await Bt.keyboard.up('KeyW');await Bt.evaluate('window.ACEL=1')
+        mr=await Bt.evaluate('__d.mira')
+        check('a arma gira livre (mais de meia volta e quase na vertical)',abs(mr['yaw']-y0)>3.2 and mr['pitch']>1.4,(y0,mr))
+        await Bt.evaluate('__d.mira={yaw:.6,pitch:.15}');await A.wait_for_timeout(500)
         # atira: asteroide pequeno na mira
         await A.evaluate('__d.limpaOnda()');m0=await A.evaluate('__d.G.mets');p0=await A.evaluate('__d.G.pts')
         await A.evaluate('__d.alvoEm(__d.G.mi[0],__d.G.mi[1],28,1)');await A.wait_for_timeout(300)
@@ -57,8 +70,19 @@ async def main():
         await Bt.wait_for_timeout(400)
         check('o colega vê os mesmos pontos',await Bt.evaluate('__d.G.pts')==await A.evaluate('__d.G.pts'))
         await Bt.screenshot(path=OUT+'dupla-tiro.png')
+        # troca automática de lugar
+        await A.evaluate('__d.G.tr=.2');await A.wait_for_timeout(1500)
+        check('a troca de lugar acontece sozinha nas duas abas',not await A.evaluate('__d.souPiloto()') and await Bt.evaluate('__d.souPiloto()'))
+        check('os dois são avisados da troca','Troca' in await A.inner_text('#grande') and 'Troca' in await Bt.inner_text('#grande'))
+        check('depois da troca cada um vê o painel do novo lugar',await A.is_visible('#pArm') and await Bt.is_visible('#pPil') and not await Bt.is_visible('#pArm'))
+        await A.screenshot(path=OUT+'dupla-troca.png')
+        c0=await A.evaluate('__d.G.casco');await A.evaluate('__d.limpaOnda()');await A.evaluate('__d.meteoroNaNave(3)');await A.wait_for_timeout(400)
+        check('logo depois da troca o escudo protege a nave',await A.evaluate('__d.G.casco')==c0 and await A.evaluate('__d.G.esc')>0)
+        await A.evaluate('__d.G.tr=.2');await A.wait_for_timeout(1500);await A.evaluate('__d.G.esc=0')
+        check('e depois de mais 1 minuto trocam de volta',await A.evaluate('__d.souPiloto()') and not await Bt.evaluate('__d.souPiloto()'))
+        await Bt.evaluate('__d.mira={yaw:__d.G.mi[0],pitch:__d.G.mi[1]}');await A.wait_for_timeout(500)
         # grande se parte em dois médios
-        await A.evaluate('__d.limpaOnda()');await A.evaluate('__d.alvoEm(__d.G.mi[0],__d.G.mi[1],40,3)');await A.wait_for_timeout(300)
+        await A.evaluate('__d.limpaOnda();__d.G.prox=30');await A.evaluate('__d.alvoEm(__d.G.mi[0],__d.G.mi[1],40,3)');await A.wait_for_timeout(300)
         await certa(Bt);await A.wait_for_timeout(700)
         ns=await A.evaluate('__d.G.met.map(m=>m.n)')
         check('asteroide grande se parte em dois médios',sorted(ns)==[2,2],ns)
@@ -69,7 +93,7 @@ async def main():
         # dano e nova onda
         await A.evaluate('__d.limpaOnda()');c0=await A.evaluate('__d.G.casco');await A.evaluate('__d.meteoroNaNave(3)');await A.wait_for_timeout(500)
         check('asteroide batendo na nave tira casco',await A.evaluate('__d.G.casco')<c0)
-        o0=await A.evaluate('__d.G.onda');await A.evaluate('__d.limpaOnda()');await A.wait_for_timeout(4500)
+        o0=await A.evaluate('__d.G.onda');await A.evaluate('__d.limpaOnda();__d.G.prox=1');await A.wait_for_timeout(4500)
         check('limpar tudo chama a próxima onda',await A.evaluate('__d.G.onda')==o0+1)
         # fim
         await A.evaluate('__d.G.casco=5');await A.evaluate('__d.meteoroNaNave(3)');await A.wait_for_timeout(2600)
@@ -98,6 +122,13 @@ async def main():
         await m2.fill('#eCod',c2);await m2.click('#bEntra');await m2.wait_for_timeout(1500);await m1.click('#bComeca');await m1.wait_for_timeout(3500)
         await m2.screenshot(path=OUT+'dupla-cel-arma.png');await m1.screenshot(path=OUT+'dupla-cel-cabine.png')
         check('no celular a cabine tem manche e turbo',await m1.is_visible('#stick') and await m1.is_visible('#bTurbo'))
+        check('no celular a arma tem o seu próprio manche',await m2.is_visible('#stickA'))
+        bx=await m2.locator('#stickA').bounding_box();y0=await m2.evaluate('__d.mira.yaw')
+        await m2.mouse.move(bx['x']+bx['width']/2,bx['y']+bx['height']/2);await m2.mouse.down();await m2.mouse.move(bx['x']+bx['width']-4,bx['y']+bx['height']/2,steps=4)
+        await m2.wait_for_timeout(1500);await m2.mouse.up();y1=await m2.evaluate('__d.mira.yaw')
+        check('o manche amarelo gira a arma',abs(y1-y0)>.2,(y0,y1))
+        ra_=await m2.locator('#radar').bounding_box();pa_=await m2.locator('#pArm').bounding_box()
+        check('no celular o radar não cobre as respostas',ra_['y']+ra_['height']<=pa_['y'],(ra_,pa_))
         larg=await m2.evaluate('document.documentElement.scrollWidth');check('no celular nada passa da largura',larg<=390,larg)
         check('sem erros no celular',not em and not em2,(em+em2)[:3])
         I,ei=await pagina(ctx,B+'/index.html');check('o menu tem o cartão do Bip Dupla',await I.locator('#wGo').count()==1)
