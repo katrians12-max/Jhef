@@ -101,7 +101,7 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - **Palpites**: quem não está duelando (quem espera, quem já caiu e quem entrou depois do sorteio) escolhe no celular quem vai vencer, até o "Preparar…". O telão mostra a contagem e quantos acertaram.
 - Ritmo: 🎬 Cinema (com os closes) ou ⚡ Rápido. Chaves entre as rodadas (com "Esperar" e "Começar o duelo"), botões Pausar, Pular cena e Chaves.
 - Fim: pódio (campeão, vice, 3º), saque mais rápido, melhor palpiteiro, tempo médio dos vencedores e a classificação (quem caiu mais tarde fica na frente). Olimpíada: prova "🤠 Duelo" (desligada por padrão), 3 pontos por vitória + 1 por palpite certo + medalhas.
-- Banco: `fonte/banco/020_duelo.sql`. Trilha: tema `duelo` (guitarra, assobio e galope) e efeitos `revolver`, `engatilha`, `sino`, `assobio`, `chapeu`.
+- Banco: `fonte/banco/020_duelo.sql`. Trilha: tema `duelo` (faroeste em orquestra: galope nas cordas) e efeitos `revolver`, `engatilha`, `sino`, `assobio`, `chapeu`.
 - Teste: `ferramentas/teste/duelo.py` (29 conferências).
 
 ## Bomba-Relógio (telão)
@@ -114,8 +114,11 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 
 ## Trilha sonora dos jogos de telão
 
-- `fonte/comum/trilha.js` (inserido no lugar de `/*TRILHA*/` pelo `build.py`): músicas compostas em código e tocadas pelo navegador (Web Audio), sem arquivos de áudio.
-- Cada jogo tem o seu tema (`lobby`, `corrida`, `correnteza`, `arena`, `cabo`, `fortaleza`, `chefe` na última onda, `olimpiada`); a contagem regressiva fica em silêncio, com bipes em cada número e "JÁ!"/gongo.
+- `fonte/comum/trilha.js` (inserido no lugar de `/*TRILHA*/` pelo `build.py`): trilha de orquestra composta em código e tocada pelo navegador (Web Audio), sem arquivos de áudio. Instrumentos sintetizados: cordas (fundo e ostinato), trompas e violinos na melodia, coro, metais graves ("braam"), tímpano, tambores graves, caixa militar, pratos e eco de sala de concerto.
+- Forma de cada tema: 8 compassos por bloco; A = tensão (ostinato, tímpano, melodia baixa nas violas), B = tema completo (trompas, coro, tambores, prato), C = suspense (fundo e pulso grave). Antes de cada B há prato subindo e rufar de tímpano.
+- Modo gravado (o normal): cada trecho de 2 compassos é gravado uma vez em segundo plano (`OfflineAudioContext`, 22 kHz) e depois só repetido; a orquestra fica leve no processador durante o jogo (~3% de um núcleo). Começa a gravar já no `toca()`, antes do primeiro clique; guarda as 3 últimas músicas. Sem `OfflineAudioContext`, toca ao vivo.
+- Amostra para ouvir: `python3 ferramentas/teste/trilha_amostra.py PASTA 30 lobby:6 corrida:2` (grava WAV de cada tema como toca no jogo).
+- Cada jogo tem o seu tema (`lobby`, `corrida`, `correnteza`, `arena`, `cabo`, `fortaleza`, `chefe` na última onda, `voo`, `penalti`, `bomba`, `zumbi`, `duelo`, `olimpiada`); a contagem regressiva fica em silêncio, com bipes em cada número e "JÁ!"/gongo.
 - Efeitos acompanham o jogo: passos, remadas, respingo na queda, socos e K.O., puxões, lasers, explosões, impacto na muralha, torcida e vinheta de vitória/derrota (com limite, para muitos acertos ao mesmo tempo não virarem barulho).
 - Só o telão toca som (o celular do aluno fica em silêncio). O navegador libera o som no primeiro clique na página; o botão **🔊 Som** no canto liga e desliga (fica guardado no navegador).
 - Teste: `/home/claude/trabalho/som/som.py` (não versionado) confere cada tema, os efeitos, o botão e o silêncio no celular.
