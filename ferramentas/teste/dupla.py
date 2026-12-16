@@ -46,6 +46,11 @@ async def main():
         check('já na 1ª onda vêm naves inimigas de lados diferentes',ang[0]>=2 and ang[1]>1.2,ang)
         await A.evaluate('window.ACEL=3');await A.wait_for_function('__d.G.pl.length>0',timeout=20000);await A.evaluate('window.ACEL=1')
         check('as naves inimigas atiram na nave',await A.evaluate('__d.G.pl.length')>0)
+        await A.evaluate('window.ACEL=3');okc=True
+        try:await A.wait_for_function('__d.carregando()>0',timeout=20000)
+        except Exception:okc=False
+        await A.evaluate('window.ACEL=1')
+        check('o inimigo acende antes de atirar (aviso do tiro)',okc)
         await A.screenshot(path=OUT+'dupla-cabine.png');await Bt.screenshot(path=OUT+'dupla-arma.png')
         # a cabine vira a nave
         q0=await A.evaluate('__d.G.n.q.toArray()');await A.evaluate('__d.tec.ArrowLeft=1');await A.wait_for_timeout(900);await A.evaluate('__d.tec.ArrowLeft=0')
@@ -65,11 +70,29 @@ async def main():
         # atira: asteroide pequeno na mira
         await A.evaluate('__d.limpaOnda()');m0=await A.evaluate('__d.G.mets');p0=await A.evaluate('__d.G.pts')
         await A.evaluate('__d.alvoEm(__d.G.mi[0],__d.G.mi[1],28,1)');await A.wait_for_timeout(300)
-        await certa(Bt);await A.wait_for_timeout(700)
+        await certa(Bt);await Bt.wait_for_timeout(150);ef=[await Bt.get_attribute('#hitX','class'),await Bt.evaluate('__d.nEfeitos')];await A.wait_for_timeout(550)
         check('acertar a conta atira e destrói o asteroide na mira',await A.evaluate('__d.G.mets')==m0+1 and await A.evaluate('__d.G.pts')>p0)
+        check('o acerto tem impacto na tela da arma (marca na mira e faíscas)','on' in (ef[0] or '') and ef[1]>=3,ef)
         await Bt.wait_for_timeout(400)
         check('o colega vê os mesmos pontos',await Bt.evaluate('__d.G.pts')==await A.evaluate('__d.G.pts'))
         await Bt.screenshot(path=OUT+'dupla-tiro.png')
+        # inimigo resistente: o tiro acerta, ele pisca e é empurrado, mas continua vivo
+        await A.evaluate('__d.limpaOnda();__d.G.prox=30');iid=await A.evaluate('__d.inimigoEm(__d.G.mi[0],__d.G.mi[1],30,"c")');await A.wait_for_timeout(300)
+        await certa(Bt);await Bt.screenshot(path=OUT+'dupla-impacto.png');efA=0
+        try:await A.wait_for_function('__d.nEfeitos>=2',timeout=2000);efA=2
+        except Exception:pass
+        await A.wait_for_timeout(300)
+        hp=await A.evaluate(f'(__d.G.ini.find(e=>e.id=={iid})||{{}}).hp')
+        check('acertar o cruzador tira vida dele sem destruir (3 tiros)',hp==2,hp)
+        check('o anfitrião também vê o impacto',efA>=2,efA)
+        # atraso da internet: o alvo que o artilheiro viu vale, mesmo um pouco fora do raio no anfitrião
+        await A.evaluate('__d.limpaOnda()')
+        r=await A.evaluate('''(()=>{const G=__d.G,d=[-Math.sin(G.mi[0])*Math.cos(G.mi[1]),Math.sin(G.mi[1]),-Math.cos(G.mi[0])*Math.cos(G.mi[1])];
+          const lado=new THREE.Vector3(...d).cross(new THREE.Vector3(0,1,0)).normalize();
+          const poe=()=>{__d.alvoEm(G.mi[0],G.mi[1],30,1);const m=G.met[G.met.length-1];m.p.addScaledVector(lado,4.6);return m.id};
+          const a=poe();const sem=__d.disparo(d,false,null);const b=poe();const com=__d.disparo(d,false,'m'+b);return [sem,com]})()''')
+        check('o alvo que o colega viu na mira vale (compensa o atraso)',r==[False,True],r)
+        await A.evaluate('__d.limpaOnda();__d.G.prox=2')
         # troca automática de lugar
         await A.evaluate('__d.G.tr=.2');await A.wait_for_timeout(1500)
         check('a troca de lugar acontece sozinha nas duas abas',not await A.evaluate('__d.souPiloto()') and await Bt.evaluate('__d.souPiloto()'))
