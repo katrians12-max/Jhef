@@ -39,6 +39,11 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - Alunos não informam e-mail nem nome completo: só apelido + PIN de 4 números (guardado embaralhado).
 - Testes locais: `ferramentas/teste/` (Postgres local imitando o Supabase + teste completo no navegador).
 
+## Som e música
+- `fonte/comum/trilha.js` toca a trilha de orquestra e os efeitos. No canto de cada jogo ficam dois botões: **🔊 Som** liga e desliga tudo (`bip-som`) e **🎵 Música** tira só a música e deixa os efeitos (`bip-musica`). As duas escolhas ficam guardadas no navegador e valem em todos os jogos.
+- No Robô a opção **Música** fica em Opções (⚙); no Bipuzzle é o botão 🎵 ao lado do 🔊.
+- Teste: `node ferramentas/teste/trilha_musica.js` (sem navegador).
+
 ## Fundamental 1 (contas mais fáceis por turma)
 - No painel do professor, dentro da turma, o botão **🌱 Ligar Fundamental 1** deixa as contas mais fáceis para essa turma (banco: `fonte/banco/018_fund1.sql`).
 - Contas do Fundamental 1 (`BIPV.f1Conta` / `BIPV.f1Par` em `fonte/comum/bipvisual.js`): tabuadas do 2, 3, 5 e 10 no começo, depois também a do 4 (sempre ×1 a ×10); somas e subtrações pequenas que crescem devagar (até 10, 20, 30 e 50), sem resultado negativo.
