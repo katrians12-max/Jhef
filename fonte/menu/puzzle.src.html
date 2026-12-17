@@ -112,7 +112,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 @keyframes pulsa{50%{box-shadow:0 0 0 3px rgba(255,255,255,.05),0 0 6px var(--mc)}}
 .ctrl{margin:16px 0 0;color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 16px}
 .breve{margin-top:14px;color:var(--muted);font-size:.9rem}
-@media (max-width:760px){.fases{grid-template-columns:repeat(5,minmax(0,1fr))}.mundo header em{margin-left:0;width:100%}.titf{max-width:56vw}.titf b{font-size:1.08rem}#tLbl{min-width:60px}.tl{gap:6px;padding:8px 10px 10px}.tl button{width:40px}.tl .so-pc{display:none}}
+@media (max-width:760px){.fases{grid-template-columns:repeat(5,minmax(0,1fr))}.mundo header em{margin-left:0;width:100%}.titf{max-width:56vw}.titf b{font-size:1.08rem}#tLbl{min-width:60px}.tl{gap:6px;padding:8px 10px 10px}.tl button{width:40px}.tl .so-pc{display:none}.ibs{gap:6px}.ib{min-width:40px;height:40px;padding:0 6px}}
 /* cartões */
 .cartao{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(460px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:10px;background:rgba(10,14,36,.94)}
 .cartao h2{font-size:1.9rem}
@@ -140,6 +140,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
     <button class="ib" id="bDica" title="Dica (H) · conta como ajuda" aria-label="Dica">💡</button>
     <button class="ib" id="bLimpa" title="Desfazer todos os giros (R)" aria-label="Desfazer todos os giros">⟲</button>
     <button class="ib" id="bSom" title="Som" aria-label="Som ligado">🔊</button>
+    <button class="ib" id="bMus" title="Música" aria-label="Música ligada">🎵</button>
     <button class="ib" id="bMapa" title="Mapa (Esc)" aria-label="Voltar ao mapa">☰</button>
    </div>
    <div id="medidas" class="glass pe"></div>
@@ -336,6 +337,9 @@ function som(tipo){if(!AC||!somOn)return;const t=AC.currentTime,o=AC.createOscil
  if(tipo==='vitoria'){[880,1100,1320].forEach((f,i)=>{const o2=AC.createOscillator(),g2=AC.createGain();o2.connect(g2);g2.connect(AC.destination);o2.frequency.value=f;g2.gain.setValueAtTime(.12,t+.12*(i+1));g2.gain.exponentialRampToValueAtTime(.001,t+.12*(i+1)+.3);o2.start(t+.12*(i+1));o2.stop(t+.12*(i+1)+.32);});}}
 function marcaSom(){$('bSom').textContent=somOn?'🔊':'🔈';$('bSom').setAttribute('aria-label',somOn?'Som ligado':'Som desligado');}
 $('bSom').onclick=()=>{somOn=!somOn;ss('bipuzzle-som',somOn);marcaSom();TRILHA.silencia(!somOn);};marcaSom();
+/* 🎵 tira só a música (os efeitos continuam); a escolha vale em todos os jogos */
+function marcaMus(){const m=TRILHA.musicaLigada,b=$('bMus');b.style.opacity=m?'1':'.45';b.style.textDecoration=m?'none':'line-through';b.title=m?'Tirar só a música (os efeitos continuam)':'Ligar a música';b.setAttribute('aria-label',m?'Música ligada':'Música desligada');b.setAttribute('aria-pressed',m);}
+$('bMus').onclick=()=>{const v=!TRILHA.musicaLigada;TRILHA.ligaMusica(v);if(v&&!somOn)$('bSom').onclick();marcaMus();};marcaMus();addEventListener('storage',e=>{if(e.key=='bip-musica')marcaMus()});
 /* trilha de orquestra (calma, para pensar): toca dentro da fase; o botão de som do jogo também cala a música */
 TRILHA.prepara();TRILHA.silencia(!somOn);setInterval(()=>TRILHA.toca(estado=='jogo'?'enigma':null),300);
 
