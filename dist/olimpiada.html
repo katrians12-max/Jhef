@@ -205,7 +205,7 @@ const JOGO="olimpiada";
      quando chega um "estado" de outra prova, o celular abre a página dessa prova sozinho.
    - O placar fica guardado no navegador do telão (localStorage "bip-olimp-<sala>"). */
 const OLIMP=(()=>{const H=new URLSearchParams(location.hash.slice(1)),ativo=H.has("olimp");
- const NOMES={corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena",voo:"🪽 Bip Voo",penalti:"⚽ Pênalti",bomba:"💣 Bomba-Relógio",duelo:"🤠 Duelo"};
+ const NOMES={corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena",voo:"🪽 Bip Voo",penalti:"⚽ Pênalti",bomba:"💣 Bomba-Relógio",duelo:"🤠 Duelo",naval:"⚓ Batalha Naval"};
  const chave=s=>"bip-olimp-"+s;
  const ler=s=>{try{return JSON.parse(localStorage.getItem(chave(s))||"null")}catch(e){return null}};
  const grava=(s,o)=>{try{localStorage.setItem(chave(s),JSON.stringify(o))}catch(e){}};
@@ -353,6 +353,9 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
    mel:["69 - 72 - 76 - 74 72","71 - 69 - 64 - - .","65 - 69 - 72 - 71 69","68 - - - 64 - - .","69 - 72 - 76 - 79 77","76 - 72 - 67 - 72 74","71 - 74 - 79 - 77 74","76 - - - 68 - - ."]},
   oficina:{bpm:100,forma:"CACB",vol:.5,leve:true,sinos:true,ac:[[50,"M"],[47,"m"],[43,"M"],[45,"M"],[50,"M"],[54,"m"],[43,"M"],[45,"M"]],
    mel:["74 - 78 - 81 - 78 76","74 - 71 - 66 - - .","71 - 74 - 79 - 78 76","73 - - - 69 - - .","74 - 78 - 81 - 83 81","78 - 76 - 73 - 74 76","79 - 78 - 76 - 74 73","74 - - - 66 - 69 ."]},
+  /* batalha naval: mar épico em ré menor */
+  naval:{bpm:104,forma:"CABA",vol:.7,ac:[[50,"m"],[46,"M"],[48,"M"],[50,"m"],[53,"M"],[48,"M"],[46,"M"],[45,"M"]],
+   mel:["62 - 65 69 - 67 65 64","65 - - 62 70 - 69 67","67 - 64 60 - 64 67 72","69 - - - 62 - - .","74 - 72 70 - 69 67 65","72 - 69 65 - 67 69 72","70 - 69 67 - 65 64 62","61 - - 64 69 - - ."]},
   /* olimpíada: fanfarra vitoriosa */
   olimpiada:{bpm:108,forma:"ABAB",ac:[[48,"M"],[53,"M"],[55,"M"],[48,"M"],[45,"m"],[53,"M"],[55,"M"],[48,"M"]],
    mel:["72 - 76 79 - 84 - 79","77 - 81 84 - 81 - 77","79 - 83 86 - 83 81 79","84 - - 79 - 76 - .","76 - 79 84 - 83 81 79","77 - 81 84 - 86 - 84","83 - 81 79 - 77 74 71","72 - - - 67 - 72 ."],
@@ -507,7 +510,7 @@ const RT={hs:{},ch:null,bc:null,
  envia(ev,p){try{if(this.bc)this.bc.postMessage({ev,p});else if(this.ch)this.ch.send({type:"broadcast",event:ev,payload:p})}catch(e){}}};
 /* provas disponíveis e quanto tempo cada uma costuma levar (minutos) */
 const PROVAS=[{j:"corrida",d:"Corrida individual: cada acerto é um impulso",min:2.5,on:true},{j:"cabo",d:"Dois times puxando a corda",min:2,on:true},
- {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false},{j:"voo",d:"Cada acerto é uma batida de asa: quem voa mais alto",min:2.5,on:true},{j:"penalti",d:"Pênaltis em revezamento: todos batem e defendem (mais longo)",min:0,on:false},{j:"bomba",d:"Bomba-relógio na roda: o último Bip de pé vence",min:4,on:false},{j:"duelo",d:"Duelos de faroeste em chave, um por vez (bem mais longo)",min:0,on:false}];
+ {j:"correnteza",d:"Canoas em equipe pelo rio",min:3.5,on:true},{j:"fortaleza",d:"A turma toda contra 5 ondas de monstros",min:5,on:true},{j:"arena",d:"Torneio de luta, uma por vez (bem mais longo)",min:0,on:false},{j:"voo",d:"Cada acerto é uma batida de asa: quem voa mais alto",min:2.5,on:true},{j:"penalti",d:"Pênaltis em revezamento: todos batem e defendem (mais longo)",min:0,on:false},{j:"bomba",d:"Bomba-relógio na roda: o último Bip de pé vence",min:4,on:false},{j:"duelo",d:"Duelos de faroeste em chave, um por vez (bem mais longo)",min:0,on:false},{j:"naval",d:"Plano cartesiano: afunde a frota com menos tiros",min:4,on:true}];
 if(HASH.has("telao"))telao();else controle();
 
 function telao(){if(/[#&]f1\b/.test(location.hash)){const d=document.createElement("div");d.id="f1selo";d.textContent="🌱 Fundamental 1 · contas mais fáceis";d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:40;pointer-events:none;background:rgba(20,60,30,.82);color:#d9ffe0;border:1px solid rgba(120,230,140,.6);border-radius:999px;padding:4px 12px;font:700 13px/1.4 system-ui,sans-serif";document.body.appendChild(d)}$("telao").hidden=false;TRILHA.botao();TRILHA.toca("olimpiada");
