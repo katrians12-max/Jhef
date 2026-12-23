@@ -898,6 +898,9 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
    mel:["69 - 72 - 76 - 74 72","71 - 69 - 64 - - .","65 - 69 - 72 - 71 69","68 - - - 64 - - .","69 - 72 - 76 - 79 77","76 - 72 - 67 - 72 74","71 - 74 - 79 - 77 74","76 - - - 68 - - ."]},
   oficina:{bpm:100,forma:"CACB",vol:.5,leve:true,sinos:true,ac:[[50,"M"],[47,"m"],[43,"M"],[45,"M"],[50,"M"],[54,"m"],[43,"M"],[45,"M"]],
    mel:["74 - 78 - 81 - 78 76","74 - 71 - 66 - - .","71 - 74 - 79 - 78 76","73 - - - 69 - - .","74 - 78 - 81 - 83 81","78 - 76 - 73 - 74 76","79 - 78 - 76 - 74 73","74 - - - 66 - 69 ."]},
+  /* batalha naval: mar épico em ré menor */
+  naval:{bpm:104,forma:"CABA",vol:.7,ac:[[50,"m"],[46,"M"],[48,"M"],[50,"m"],[53,"M"],[48,"M"],[46,"M"],[45,"M"]],
+   mel:["62 - 65 69 - 67 65 64","65 - - 62 70 - 69 67","67 - 64 60 - 64 67 72","69 - - - 62 - - .","74 - 72 70 - 69 67 65","72 - 69 65 - 67 69 72","70 - 69 67 - 65 64 62","61 - - 64 69 - - ."]},
   /* olimpíada: fanfarra vitoriosa */
   olimpiada:{bpm:108,forma:"ABAB",ac:[[48,"M"],[53,"M"],[55,"M"],[48,"M"],[45,"m"],[53,"M"],[55,"M"],[48,"M"]],
    mel:["72 - 76 79 - 84 - 79","77 - 81 84 - 81 - 77","79 - 83 86 - 83 81 79","84 - - 79 - 76 - .","76 - 79 84 - 83 81 79","77 - 81 84 - 86 - 84","83 - 81 79 - 77 74 71","72 - - - 67 - 72 ."],
@@ -1060,12 +1063,12 @@ window.TRILHA=TRILHA;
    Todos usam a mesma semente: as contas e obstáculos saem iguais para todos (por número da conta/trecho). */
 const AOVIVO=(()=>{
  let cfg=null;try{cfg=JSON.parse(localStorage.getItem("bip-aovivo"))}catch(e){}
- const on=/[#&]ao\b/.test(location.hash)&&!!(cfg&&cfg.sala&&cfg.token)&&typeof NUVEM!="undefined"&&NUVEM.on;
+ const on=/[#&]ao\b/.test(location.hash)&&!/[#&](olimp|telao)\b/.test(location.hash)&&!!(cfg&&cfg.sala&&cfg.token)&&typeof NUVEM!="undefined"&&NUVEM.on;
  if(!on)return {on:false,t:()=>0,rng:()=>Math.random};
  /* tempo de cada jogo: o servidor manda (10 min no desafio de um jogo, 3 min por jogo na maratona).
     Aos 80% do tempo vem a morte súbita (nos jogos que têm); no fim do tempo o jogo acaba para todos. */
  const LIM=()=>(P&&P.limite)||600;
- const NOMES={runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space",zombies:"Bip Zombies"},OPC={tabuada:"Tabuada",somasub:"Adição e subtração",misto:"Misturado",regras:"Só regras",contas:"Só contas"};
+ const NOMES={runner:"Bip Runner",snake:"Bip Snake",defesa:"Bip Defesa",bomber:"Bip Bomber",space:"Bip Space",zombies:"Bip Zombies",naval:"Bip Batalha Naval"},OPC={tabuada:"Tabuada",somasub:"Adição e subtração",misto:"Misturado",regras:"Só regras",contas:"Só contas"};
  const UNID={snake:"vagões",space:"de altitude"};
  const PAGINA=(location.pathname.split("/").pop()||"").replace(/\.html$/,"");
  const MARA=()=>!!(P&&P.etapas);
@@ -1114,7 +1117,7 @@ const AOVIVO=(()=>{
  const titulo=()=>MARA()?`🏁 Maratona · jogo ${P.etapa+1} de ${P.etapas.length}`:`${NOMES[cfg.jogo]||"Desafio"}${OPC[cfg.opcao]?" · "+OPC[cfg.opcao]:""}`;
  const nomeJogo=()=>`${NOMES[(P&&P.jogo)||cfg.jogo]||""}${OPC[(P&&P.opcao)||cfg.opcao]?" · "+OPC[(P&&P.opcao)||cfg.opcao]:""}`;
  let cdTimer=0;
- const linha=r=>`<li class="${r.eu?"eu":""}${r.vivo?"":" caiu"}"><span>${r.pos}º</span><i style="background:${esc(r.cor||"#f2c230")}"></i><span>${esc(r.apelido)}${r.eu?" (você)":""}${r.vivo||fase=="fim"?"":" · caiu"}</span><span>${Number(r.pontos||0).toLocaleString("pt-BR")}</span></li>`;
+ const linha=r=>`<li class="${r.eu?"eu":""}${r.vivo?"":" caiu"}"><span>${r.pos}º</span><i style="background:${esc(r.cor||"#f2c230")}"></i><span>${esc(r.apelido)}${r.eu?" (você)":""}${r.vivo||fase=="fim"?"":(G.caiu||" · caiu")}</span><span>${Number(r.pontos||0).toLocaleString("pt-BR")}</span></li>`;
  const med=["🥇","🥈","🥉"],cores=["#f5c518","#cfd8e3","#e0955a"];
  function tela(){if(!P)return;
   if(fase=="espera"){const n=P.total||0;box.hidden=false;
@@ -1142,7 +1145,7 @@ const AOVIVO=(()=>{
     box.querySelector("#aoVolta").onclick=()=>{fase="saiu";box.hidden=true;G.voltar&&G.voltar()};box.querySelector("#aoVer").onclick=()=>{box.hidden=true};return}
    const pod=fase=="fim"?`<div class="pod">${[1,0,2].map(i=>{const r=(P.ranking||[])[i];return r?`<div><span style="font-size:1.6rem">${med[i]}</span><b>${esc(r.apelido)}</b><small>${Number(r.pontos).toLocaleString("pt-BR")}</small><em style="height:${[70,52,40][i]}px;background:${cores[i]};color:#172536">${i+1}º</em></div>`:"<div></div>"}).join("")}</div>`:"";
    box.innerHTML=`<div class="cx"><span class="tag">${fase=="fim"?"🏆 FIM DO DESAFIO":"⚡ AO VIVO"}</span>
-    <h2>${fase=="fim"?(eu.pos==1?"Você venceu! 🎉":`Você ficou em ${eu.pos||"—"}º`):"Você caiu!"}</h2>
+    <h2>${fase=="fim"?(eu.pos==1?"Você venceu! 🎉":`Você ficou em ${eu.pos||"—"}º`):(G.tituloFora?G.tituloFora():"Você caiu!")}</h2>
     <div><div class="big">${Number(pts).toLocaleString("pt-BR")}</div><p>${UNID[PAGINA]||"pontos"}${fase=="fora"?` · agora você está em <b>${eu.pos||"—"}º de ${P.total}</b>`:` · ${P.total} ${P.total==1?"jogador":"jogadores"}`}</p></div>
     ${fase=="fora"?`<p><span class="esp"></span>Ainda jogando: <b>${P.vivos}</b>. ${M?(P.etapa+1<P.etapas.length?`Depois vem o <b>${esc(NOMES[String(P.etapas[P.etapa+1]).split(":")[0]]||"")}</b>.`:"Este é o último jogo da maratona!"):"Torça pelos colegas!"}</p>`:pod}
     <ol>${(P.ranking||[]).map(linha).join("")}${P.eu&&P.eu.pos>5?linha(Object.assign({apelido:"Você",cor:"#f2c230",eu:true},P.eu)):""}</ol>

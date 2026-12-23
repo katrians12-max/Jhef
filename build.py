@@ -115,13 +115,14 @@ page('fortaleza.src.html','fortaleza.html','<meta name="robots" content="noindex
 page('olimpiada.src.html','olimpiada.html','<meta name="robots" content="noindex">\n')
 page('zombies.src.html','zombies.html','<meta name="robots" content="noindex">\n')
 page('dupla.src.html','dupla.html','<meta name="robots" content="noindex">\n')
+page('naval.src.html','naval.html','<meta name="robots" content="noindex">\n')
 
 # ---------- conferência ----------
-for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','puzzle.html','criador.html','correnteza.html','corrida.html','arena.html','cabo.html','fortaleza.html','olimpiada.html','voo.html','penalti.html','bomba.html','zombies.html','dupla.html','duelo.html']:
+for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','puzzle.html','criador.html','correnteza.html','corrida.html','arena.html','cabo.html','fortaleza.html','olimpiada.html','voo.html','penalti.html','bomba.html','zombies.html','naval.html','dupla.html','duelo.html']:
     h=rd(OUT+'/'+f)
     for js in re.findall(r'<script>(.*?)</script>',h,re.S):
         p=os.path.join(tempfile.gettempdir(),'chk.js');wr(p,js)
         r=subprocess.run(['node','--check',p],capture_output=True,text=True);assert r.returncode==0,(f,r.stderr[:400])
 assert len(ACADT)==len(ACAD) and len(ACADW)>=2 and len(ROBOW)>=5,(len(ACADT),ACADW,ROBOW)
 print(f"dist/ pronto · {len(ROBO)} fases do robô · {len(ACAD)} aulas da academia · {len(PUZ)} fases do Bipuzzle")
-for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','puzzle.html','criador.html','correnteza.html','corrida.html','arena.html','cabo.html','fortaleza.html','olimpiada.html','voo.html','penalti.html','bomba.html','zombies.html','dupla.html','duelo.html']:print(f"  {f}: {os.path.getsize(OUT+'/'+f)//1024} KB")
+for f in ['index.html','professor.html','robo.html','academia.html','runner.html','snake.html','defesa.html','bomber.html','space.html','puzzle.html','criador.html','correnteza.html','corrida.html','arena.html','cabo.html','fortaleza.html','olimpiada.html','voo.html','penalti.html','bomba.html','zombies.html','naval.html','dupla.html','duelo.html']:print(f"  {f}: {os.path.getsize(OUT+'/'+f)//1024} KB")

@@ -28,7 +28,7 @@ async def main():
         tid=db("select id from turmas where nome='8º D'");db(f"update turmas set aberta=true where id='{tid}'")
         A=[aluno(tid,'Ana','#e0408f'),aluno(tid,'Davi','#2f9bff')]
         await PR.click('#bAoVivo');await PR.wait_for_selector('#aoTel:not([hidden])')
-        await PR.click('[data-aoj="9"]');await PR.click('#aoCria');await PR.wait_for_selector('.codigo')
+        await PR.click('[data-aoj="10"]');await PR.click('#aoCria');await PR.wait_for_selector('.codigo')
         cod=(await PR.inner_text('.codigo')).strip()
         check('Maratona: telão mostra a sequência dos 6 jogos','Runner' in await PR.inner_text('#aoTitle') and 'Zombies' in await PR.inner_text('#aoTitle'))
         C=[];E=[]

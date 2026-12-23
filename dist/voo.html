@@ -749,7 +749,7 @@ const JOGO="voo";
      quando chega um "estado" de outra prova, o celular abre a página dessa prova sozinho.
    - O placar fica guardado no navegador do telão (localStorage "bip-olimp-<sala>"). */
 const OLIMP=(()=>{const H=new URLSearchParams(location.hash.slice(1)),ativo=H.has("olimp");
- const NOMES={corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena",voo:"🪽 Bip Voo",penalti:"⚽ Pênalti",bomba:"💣 Bomba-Relógio",duelo:"🤠 Duelo"};
+ const NOMES={corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena",voo:"🪽 Bip Voo",penalti:"⚽ Pênalti",bomba:"💣 Bomba-Relógio",duelo:"🤠 Duelo",naval:"⚓ Batalha Naval"};
  const chave=s=>"bip-olimp-"+s;
  const ler=s=>{try{return JSON.parse(localStorage.getItem(chave(s))||"null")}catch(e){return null}};
  const grava=(s,o)=>{try{localStorage.setItem(chave(s),JSON.stringify(o))}catch(e){}};
@@ -901,6 +901,9 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
    mel:["69 - 72 - 76 - 74 72","71 - 69 - 64 - - .","65 - 69 - 72 - 71 69","68 - - - 64 - - .","69 - 72 - 76 - 79 77","76 - 72 - 67 - 72 74","71 - 74 - 79 - 77 74","76 - - - 68 - - ."]},
   oficina:{bpm:100,forma:"CACB",vol:.5,leve:true,sinos:true,ac:[[50,"M"],[47,"m"],[43,"M"],[45,"M"],[50,"M"],[54,"m"],[43,"M"],[45,"M"]],
    mel:["74 - 78 - 81 - 78 76","74 - 71 - 66 - - .","71 - 74 - 79 - 78 76","73 - - - 69 - - .","74 - 78 - 81 - 83 81","78 - 76 - 73 - 74 76","79 - 78 - 76 - 74 73","74 - - - 66 - 69 ."]},
+  /* batalha naval: mar épico em ré menor */
+  naval:{bpm:104,forma:"CABA",vol:.7,ac:[[50,"m"],[46,"M"],[48,"M"],[50,"m"],[53,"M"],[48,"M"],[46,"M"],[45,"M"]],
+   mel:["62 - 65 69 - 67 65 64","65 - - 62 70 - 69 67","67 - 64 60 - 64 67 72","69 - - - 62 - - .","74 - 72 70 - 69 67 65","72 - 69 65 - 67 69 72","70 - 69 67 - 65 64 62","61 - - 64 69 - - ."]},
   /* olimpíada: fanfarra vitoriosa */
   olimpiada:{bpm:108,forma:"ABAB",ac:[[48,"M"],[53,"M"],[55,"M"],[48,"M"],[45,"m"],[53,"M"],[55,"M"],[48,"M"]],
    mel:["72 - 76 79 - 84 - 79","77 - 81 84 - 81 - 77","79 - 83 86 - 83 81 79","84 - - 79 - 76 - .","76 - 79 84 - 83 81 79","77 - 81 84 - 86 - 84","83 - 81 79 - 77 74 71","72 - - - 67 - 72 ."],
