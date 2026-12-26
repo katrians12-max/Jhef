@@ -256,7 +256,7 @@ function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRI
  $("tGo").onclick=comeca;$("tFim").onclick=()=>termina(Math.abs(X)<.2?null:X<0?0:1);
  $("tDeNovo").onclick=()=>{fase="espera";$("tPod").hidden=true;equilibra();comeca()};
  $("tMist").onclick=()=>{mistura();lobby();manda()};$("tMist2").onclick=()=>{fase="espera";$("tPod").hidden=true;mistura();comeca()};
- const sair=async()=>{RT.envia("estado",{fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA})}catch(e){}location.href="professor.html"};
+ const sair=async()=>{RT.envia("estado",{fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA},await OLIMP.tokenProf())}catch(e){}location.href="professor.html"};
  $("tSair").onclick=sair;$("tSair2").onclick=sair;
  function passo(dt){tJ+=dt;tRest-=dt;V-=V*KD*dt;X+=V*dt;
   if(X<=-WIN)termina(0);else if(X>=WIN)termina(1);else if(tRest<=0)termina(Math.abs(X)<.2?null:X<0?0:1)}

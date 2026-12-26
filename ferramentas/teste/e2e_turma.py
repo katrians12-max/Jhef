@@ -32,7 +32,7 @@ async def main():
         await A.goto(B+'/');await A.wait_for_timeout(300);check('botão Entrar na turma aparece',await A.is_visible('#ctaTurma'))
         await A.screenshot(path=OUT+'t-aluno-inicio.png')
         await A.click('#bTurma');await A.click('#bTurmaNova')
-        await A.fill('#nCod',code.lower().replace('-',''));await A.fill('#nApe','  ana7 ');await A.fill('#nPin','1234');await A.fill('#nPin2','1243');await A.click('#bNovaOk')
+        await A.fill('#nCod',code.lower().replace('-',''));await A.fill('#nReal','Aluno Teste');await A.fill('#nApe','  ana7 ');await A.fill('#nPin','1234');await A.fill('#nPin2','1243');await A.click('#bNovaOk')
         check('PINs diferentes avisam','diferentes' in await A.inner_text('#errNova'))
         await A.fill('#nPin2','1234');await A.screenshot(path=OUT+'t-aluno-cadastro.png');await A.click('#bNovaOk');await A.wait_for_timeout(600)
         check('com a turma fechada, o aluno não entra (e é mandado para o modo normal)','fechada' in await A.inner_text('#errNova') and 'modo normal' in await A.inner_text('#errNova'),await A.inner_text('#errNova'))

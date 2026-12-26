@@ -16,7 +16,7 @@ async def ctx(b,w=1280,h=800,mob=False):
         else:await r.abort()
     await c.route('**/*',rt);pg=await c.new_page();pg.set_default_timeout(15000);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));return c,pg,errs
 def aluno(tid,ap,cor):
-    aid=db(f"insert into alunos(turma_id,apelido,cor,pin_hash,ultimo_acesso) values('{tid}','{ap}','{cor}','x',now()) returning id").split('\n')[0]
+    aid=db(f"insert into alunos(turma_id,apelido,nome_real,cor,pin_hash,ultimo_acesso) values('{tid}','{ap}','Aluno {ap}','{cor}','x',now()) returning id").split('\n')[0]
     tok=db(f"insert into sessoes(aluno_id) values('{aid}') returning token").split('\n')[0]
     return aid,tok
 async def entra(P,aid,tok,ap,cor,codigo):

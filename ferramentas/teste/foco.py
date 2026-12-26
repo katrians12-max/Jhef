@@ -34,7 +34,7 @@ async def main():
         print('ALUNO')
         c1,A,e1=await ctx(b)
         await A.goto(B+'/');await A.click('#bTurma');await A.click('#bTurmaNova')
-        await A.fill('#nCod',code);await A.fill('#nApe','Bia');await A.fill('#nPin','1234');await A.fill('#nPin2','1234');await A.click('#bNovaOk')
+        await A.fill('#nCod',code);await A.fill('#nReal','Aluno Teste');await A.fill('#nApe','Bia');await A.fill('#nPin','1234');await A.fill('#nPin2','1234');await A.click('#bNovaOk')
         await A.wait_for_selector('#scrMenu:not([hidden])',timeout=12000);await A.wait_for_timeout(400)
         check('saguão mostra a barra de energia com 0',await A.is_visible('#focoBar') and 'Modo foco: 0' in await A.inner_text('#focoBar'),await A.inner_text('#focoBar'))
         check('sem energia: os 6 jogos rápidos ficam travados',await A.locator('.game .semE').count()==6 and all([await A.is_disabled('#'+g) for g in ['uGo','sGo','dGo','bGo','xGo','mGo']]))

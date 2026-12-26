@@ -31,7 +31,7 @@ async def main():
         print('ALUNO')
         c1,A,e1=await ctx(b)
         await A.goto(B+'/');await A.click('#bTurma');await A.click('#bTurmaNova')
-        await A.fill('#nCod',code);await A.fill('#nApe','Bia');await A.fill('#nPin','1234');await A.fill('#nPin2','1234');await A.click('#bNovaOk')
+        await A.fill('#nCod',code);await A.fill('#nReal','Aluno Teste');await A.fill('#nApe','Bia');await A.fill('#nPin','1234');await A.fill('#nPin2','1234');await A.click('#bNovaOk')
         await A.wait_for_selector('#scrMenu:not([hidden])',timeout=12000)
         check('começo: nenhum jogo descansando nem da vez',await A.locator('.game .desc').count()==0 and await A.locator('.game .vez').count()==0)
 

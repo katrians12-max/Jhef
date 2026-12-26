@@ -159,7 +159,7 @@ function telao(){if(/[#&]f1\b/.test(location.hash)){const d=document.createEleme
   $("tTempo").textContent=ps.length?`${ps.length} ${ps.length>1?"provas":"prova"} · mais ou menos ${Math.round(min)} minutos.`:"Escolha pelo menos uma prova.";$("tGo").disabled=!ps.length}
  document.querySelectorAll("[data-pv]").forEach(c=>c.onchange=atualiza);setInterval(atualiza,500);
  $("tGo").onclick=()=>{const ps=escolhidas();if(!ps.length)return;OLIMP.grava(SALA,{etapas:ps.map(p=>p.j),i:-1,pts:{},modo});$("tGo").disabled=true;OLIMP.vai(RT,SALA,COD,modo)};
- const sair=async()=>{RT.envia("estado",{jogo:JOGO,fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA})}catch(e){}location.href="professor.html"};
+ const sair=async()=>{RT.envia("estado",{jogo:JOGO,fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA},await OLIMP.tokenProf())}catch(e){}location.href="professor.html"};
  $("tSair").onclick=sair;$("tSair2").onclick=sair;
  /* quadro de medalhas (ordem: ouro, prata, bronze e, no empate, pontos) */
  let final=null;

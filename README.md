@@ -36,8 +36,16 @@ Site no ar: https://mundodobip.com.br (hospedado no Cloudflare Pages: publica a 
 - `fonte/config.json`: endereço do projeto e a chave **publishable/anon** (pública por natureza). **Nunca** coloque a chave secreta/service_role aqui.
 - `fonte/menu/nuvem.js`: conexão com o banco (só `fetch`, sem biblioteca).
 - `professor.html`: área do professor (criar turmas, ver progresso, trocar PIN).
-- Alunos não informam e-mail nem nome completo: só apelido + PIN de 4 números (guardado embaralhado).
+- Alunos não informam e-mail: entram com apelido + PIN de 4 números (guardado embaralhado).
+- **Nome verdadeiro** (`fonte/banco/023_nome_real_aovivo.sql`): o cadastro pede o nome verdadeiro ("só o professor vê") além do apelido. Quem já tinha acesso escreve uma vez ao entrar (`aluno_tem_nome` / `aluno_nome_real`), e o professor corrige na aba 👥 Alunos (✏️ Nome → `professor_aluno_nome`). Nos jogos e no telão projetado aparece só o **apelido**; no painel o professor vê "Nome verdadeiro (apelido)", e a planilha tem as duas colunas.
 - Testes locais: `ferramentas/teste/` (Postgres local imitando o Supabase + teste completo no navegador).
+
+## Ranking do professor (5 botões) e jogos ao vivo no ranking
+- Botões: ⭐ Geral · 📚 Atividades ▾ (todas, estrelas do Robô, aulas, Bipuzzle) · 🎮 Jogos ▾ (recorde de cada um em cada jogo, incluindo Bip Dupla) · ⚡ Ao vivo ▾ (todas as partidas, 🏅 Olimpíada e cada jogo ao vivo separado) · 🪙 Bipcoins. O menu lembra o último item escolhido em cada botão.
+- **⚡ Ao vivo** é a 10ª área do placar geral. Em cada partida (Desafio ao vivo, Maratona, jogos de telão, provas da Olimpíada) o aluno ganha pontos de colocação: participantes − posição + 1 (com 25 jogando, o 1º ganha 25 e o último 1). No Desafio ao vivo, 1º/2º/3º contam como medalhas.
+- O telão grava cada partida ao terminar: `OLIMP.registra` (em `fonte/comum/olimpiada.js`) chama `professor_aovivo_resultado` com a sessão do professor guardada pelo painel (`bipsite-prof`). O servidor só aceita alunos da turma da sala cujo id de tempo real (8 letras do token + "c" + id do aluno) bate com uma sessão real. O Desafio ao vivo e a Maratona já ficam nas tabelas das salas. `professor_turma_aovivo` junta tudo por aluno e por jogo.
+- **📋 Ficha do aluno**: todos os recordes de um aluno num lugar só (geral, atividades, cada jogo, cada jogo ao vivo e medalhas). Abre pelo botão ou tocando no nome na tabela.
+- Teste: `ferramentas/teste/nomes_aovivo.py` (e `placar.py` para o placar geral).
 
 ## Fundamental 1 (contas mais fáceis por turma)
 - No painel do professor, dentro da turma, o botão **🌱 Ligar Fundamental 1** deixa as contas mais fáceis para essa turma (banco: `fonte/banco/018_fund1.sql`).

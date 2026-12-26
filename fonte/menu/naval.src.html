@@ -441,7 +441,7 @@ function telao(){$("telao").hidden=false;$("tLogo").innerHTML=document.querySele
   /* Olimpíada: 1 ponto por acerto + bônus de pódio (15, 10, 6) */
   OLIMP.registra(SALA,rk.map((a,k)=>({id:a.id,nome:a.nome,pts:a.ac+([15,10,6][k]||0),m:["o","p","b"][k]})));OLIMP.botoes($("tPod").querySelector(".acts"),RT,SALA,COD,modo);manda()}
  $("tGo").onclick=comeca;$("tDeNovo").onclick=()=>{fase="espera";$("tPod").hidden=true;$("tLob").hidden=false;manda()};$("tFim").onclick=termina;
- const sair=async()=>{RT.envia("estado",{jogo:JOGO,fase:"fechada",c:[]});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA})}catch(e){}location.href="professor.html"};
+ const sair=async()=>{RT.envia("estado",{jogo:JOGO,fase:"fechada",c:[]});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA},await OLIMP.tokenProf())}catch(e){}location.href="professor.html"};
  $("tSair").onclick=sair;$("tSair2").onclick=sair;
  OLIMP.selo($("tLob").querySelector(".card"),SALA,JOGO);
  setInterval(()=>{const ag=performance.now();

@@ -138,6 +138,7 @@ body.full .brand{display:none}
 .aoent h2{margin:0;font-family:var(--display);font-size:1.8rem}
 .aoent p{margin:0;color:var(--muted,#c9d3f5);line-height:1.45}
 .aoent input{font:inherit;font-family:var(--display);font-weight:800;font-size:2.6rem;letter-spacing:.3em;text-align:center;padding:8px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;width:100%}
+.nrent input{font-family:inherit;font-weight:600;font-size:1.2rem;letter-spacing:0;text-align:left;padding:12px 14px}
 .aoent .err{color:#ff8a8a;font-weight:700;min-height:1.2em;margin:0}
 .hud-btn:hover{background:rgba(40,50,90,.75)}
 .coins{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;font-family:var(--display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.05}
@@ -455,8 +456,9 @@ body.full .foot{padding:0 16px 30px}
   <form class="form" id="fTurmaNova" hidden>
    <h2>Criar meu acesso na turma</h2>
    <label for="nCod">Código da turma<input id="nCod" class="code" maxlength="7" autocomplete="off" placeholder="ABC-DEF"></label>
-   <label for="nApe">Escolha um apelido<input id="nApe" maxlength="20" autocomplete="off" placeholder="Ex.: Ana7"></label>
-   <p class="hint">Use um apelido, não o seu nome completo.</p>
+   <label for="nReal">Seu nome verdadeiro <small>(só o professor vê)</small><input id="nReal" maxlength="60" autocomplete="off" placeholder="Ex.: Ana Clara Souza"></label>
+   <label for="nApe">Escolha um apelido <small>(é o que os colegas veem)</small><input id="nApe" maxlength="20" autocomplete="off" placeholder="Ex.: Ana7"></label>
+   <p class="hint">Nos jogos e nos rankings aparece só o apelido. O nome verdadeiro fica guardado para o professor saber quem é quem.</p>
    <label for="nPin">Crie um PIN de 4 números<input id="nPin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
    <label for="nPin2">Repita o PIN<input id="nPin2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
    <div><b>Cor do seu Bip</b><div class="colors" id="colors2"></div></div>
@@ -718,6 +720,11 @@ body.full .foot{padding:0 16px 30px}
 </div>
 
 <div id="play" hidden><iframe id="frame" title="Jogo" allow="fullscreen"></iframe></div>
+<div class="aoent nrent" id="nrEnt" hidden role="dialog" aria-modal="true" aria-labelledby="nrT"><form id="fNr" novalidate>
+ <h2 id="nrT">Qual é o seu nome?</h2><p>Escreva seu <b>nome verdadeiro</b>. Só o professor vê. Nos jogos, os colegas continuam vendo o seu apelido.</p>
+ <input id="nrNome" maxlength="60" autocomplete="off" placeholder="Ex.: Ana Clara Souza" aria-label="Nome verdadeiro">
+ <p class="err" id="nrErr" aria-live="assertive"></p>
+ <div class="acts"><button class="btn main" type="submit" id="nrOk">Salvar</button></div></form></div>
 <div class="aoent" id="aoEnt" hidden role="dialog" aria-modal="true" aria-labelledby="aoT"><form id="fAo" novalidate>
  <h2 id="aoT">⚡ Desafio ao vivo</h2><p id="aoTx">Digite o código de 4 números que o professor mostrou no telão.</p>
  <input id="aoCod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Código da sala">
@@ -832,8 +839,8 @@ function absorb(p,remote){/* junta o que está na nuvem com o que está neste co
  const l=mergeLoja(ls.get(KEYS.loja(p.id),null),remote.loja||null);if(l)ls.set(KEYS.loja(p.id),l);
  const u=mergeRunner(ls.get(KEYS.runner(p.id),null),remote.runner||null);if(u)ls.set(KEYS.runner(p.id),u);
  const tp=BIPV.mergeTempo(ls.get(BIPV.tempoKey(p.id),null),(remote.runner||{}).tempo||null);if(tp)ls.set(BIPV.tempoKey(p.id),tp)}
-function cloudLogin(res){const id=cid(res.aluno_id);let p=profiles.find(q=>q.id==id);
- const c={token:res.token,turma:res.turma,apelido:res.apelido,vista:Date.now()};
+function cloudLogin(res,nomeOk){const id=cid(res.aluno_id);let p=profiles.find(q=>q.id==id);
+ const c={token:res.token,turma:res.turma,apelido:res.apelido,vista:Date.now()};if(nomeOk||(p&&p.cloud&&p.cloud.nomeOk))c.nomeOk=true;
  if(p){p.name=res.apelido;p.color=res.cor;p.cloud=c}else{p={id,name:res.apelido,color:res.cor,cloud:c};profiles.push(p)}
  saveProfiles();absorb(p,res.progresso||{});pushed={};enter(id,true);push(p)}
 async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent="Aguarde…";try{await fn()}finally{btn.disabled=false;btn.textContent=t}}
@@ -848,10 +855,12 @@ $("fTurma").onsubmit=e=>{e.preventDefault();const err=$("errTurma");err.textCont
   catch(x){err.textContent=erroBip(x)+(x.code=="pin_errado"&&x.restam!=null?` Você ainda tem ${x.restam} tentativa${x.restam==1?"":"s"}.`:"");$("tPin").value=""}})};
 $("fTurmaNova").onsubmit=e=>{e.preventDefault();const err=$("errNova");err.textContent="";
  if(codeOf("nCod").length!=6)return err.textContent="O código da turma tem 6 letras e números, como ABC-DEF.";
+ const real=clean($("nReal").value);if(real.length<2||!/\p{L}/u.test(real))return err.textContent="Escreva seu nome verdadeiro. Só o professor vê.";
  const ape=clean($("nApe").value);if(ape.length<2)return err.textContent="Escolha um apelido com pelo menos 2 letras.";
  if($("nPin").value.length!=4)return err.textContent="O PIN precisa ter 4 números.";
  if($("nPin").value!=$("nPin2").value)return err.textContent="Os dois PINs estão diferentes. Digite de novo.";
- busy($("bNovaOk"),async()=>{try{cloudLogin(await NUVEM.rpc("aluno_cadastrar",{p_codigo:codeOf("nCod"),p_apelido:ape,p_pin:$("nPin").value,p_cor:pick}))}
+ busy($("bNovaOk"),async()=>{try{const r=await NUVEM.rpc("aluno_cadastrar",{p_codigo:codeOf("nCod"),p_apelido:ape,p_pin:$("nPin").value,p_cor:pick});
+   let ok=false;try{await NUVEM.rpc("aluno_nome_real",{p_token:r.token,p_nome:real});ok=true}catch(e){}cloudLogin(r,ok)}
   catch(x){err.textContent=erroBip(x)}})};
 
 /* envia o progresso para a nuvem (só o que mudou) */
@@ -889,7 +898,15 @@ window.addEventListener("pagehide",()=>push(curP(),true));
 /* ---- tela: menu ---- */
 async function enter(id,fresh){const p=profiles.find(q=>q.id==id);if(!p)return;
  if(p.cloud&&NUVEM.on&&!fresh){if(!(await pull(p)))return}
- cur=id;ls.raw("bipsite-cur",id);drawMenu();if(p.cloud)push(p)}
+ cur=id;ls.raw("bipsite-cur",id);drawMenu();if(p.cloud){push(p);pedeNome(p)}}
+/* quem já tinha acesso antes do "nome verdadeiro": pergunta uma vez (só o professor vê) */
+async function pedeNome(p){if(!p.cloud||p.cloud.nomeOk||!NUVEM.on)return;
+ try{const r=await NUVEM.rpc("aluno_tem_nome",{p_token:p.cloud.token});if(r&&r.tem){p.cloud.nomeOk=true;saveProfiles();return}}catch(e){return}
+ if(cur!=p.id||!$("nrEnt").hidden)return;$("nrErr").textContent="";$("nrNome").value="";$("nrEnt").hidden=false;$("nrNome").focus();
+ $("fNr").onsubmit=async e=>{e.preventDefault();const n=clean($("nrNome").value);
+  if(n.length<2||!/\p{L}/u.test(n))return $("nrErr").textContent="Escreva seu nome verdadeiro (pelo menos 2 letras).";
+  $("nrOk").disabled=true;try{await NUVEM.rpc("aluno_nome_real",{p_token:p.cloud.token,p_nome:n});p.cloud.nomeOk=true;saveProfiles();$("nrEnt").hidden=true}
+  catch(x){$("nrErr").textContent=erroBip(x)}finally{$("nrOk").disabled=false}}}
 function drawMenu(){const p=profiles.find(q=>q.id==cur);if(!p)return drawWho();
  $("scrWho").hidden=true;$("scrMenu").hidden=false;document.body.classList.add("full");
  if(!$("hudBrand").firstChild){const lg=document.querySelector(".brand h1 svg");if(lg)$("hudBrand").appendChild(lg.cloneNode(true))}

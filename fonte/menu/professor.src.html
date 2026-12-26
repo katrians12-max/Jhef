@@ -100,6 +100,22 @@ tr:last-child td{border-bottom:none}
 .tabbar .sp{flex:1}
 .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--warn);color:#fff;font-size:.78rem;margin-left:4px}
 .cnt:empty{display:none}
+.critbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.critbar select{font:inherit;font-weight:700;font-size:.9rem;border:2px solid var(--line);border-radius:12px;padding:7px 10px;background:var(--panel);color:var(--ink);max-width:100%}
+.ape{color:var(--muted);font-weight:600;font-size:.86em}
+.semnome{display:block;color:var(--warn,#c47f00);font-size:.78rem;font-weight:700}
+.medais{white-space:nowrap;font-weight:700}
+.nomebox{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.nomebox input{width:200px;max-width:100%;border:2px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--soft)}
+.lnk{border:none;background:none;padding:0;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer}.lnk:hover b,.lnk:focus-visible b{text-decoration:underline}
+.ficha{position:fixed;inset:0;z-index:55;display:grid;place-items:start center;overflow:auto;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));background:rgba(8,14,24,.55)}
+.ficha[hidden]{display:none}
+.ficha .in{width:min(860px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.ficha .fh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ficha h2{margin:0;flex:1;font-size:1.4rem}
+.ficha select{font:inherit;font-weight:700;border:2px solid var(--line);border-radius:12px;padding:7px 10px;background:var(--soft);color:var(--ink);max-width:100%}
+.ficha h3{margin:4px 0 0;font-size:1.05rem}
+.ficha .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.ficha .fc{border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--soft);min-width:0}
+.ficha .fc b{display:block;font-size:1.05rem}.ficha .fc span{color:var(--muted);font-size:.85rem}.ficha .fc small{display:block;color:var(--muted);font-size:.78rem}
 .seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--soft);border:1px solid var(--line);flex-wrap:wrap}
 .seg button{border:none;background:transparent;border-radius:9px;padding:6px 12px;font-weight:700;font-size:.9rem;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -111,6 +127,8 @@ tr:last-child td{border-bottom:none}
 .pod .bipav{width:clamp(64px,12vw,92px);margin:0}
 .pod.p1 .bipav{width:clamp(80px,15vw,116px)}
 .pod b{font-family:var(--display);font-size:1.15rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod b .ape{display:block}
+@media (max-width:600px){#tabRank .pod b{white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:1rem}}
 .pod .val{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
 .pod .step{width:100%;border-radius:14px 14px 4px 4px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:2rem;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
 .pod.p1 .step{height:110px;background:linear-gradient(180deg,#ffd24a,#e9a500)}
@@ -221,7 +239,8 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
 .telao .rlist li{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);grid-template-columns:48px minmax(0,1fr) auto;font-size:clamp(1rem,1.7vw,1.35rem)}
 .telao .rlist .rb{display:none}
 .telao .rlist .pos{color:#cfd8ff}
-.telao .seg button{color:rgba(255,255,255,.8)}.telao .seg button[aria-pressed=true]{color:#172536}
+.telao .critbar select{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}.telao .critbar select option{color:#172536}
+.telao .seg{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}.telao .seg button{color:rgba(255,255,255,.8)}.telao .seg button[aria-pressed=true]{color:#172536}
 .telao .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
 @media (max-width:760px){.auth{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top .who{margin-left:0}
  .grid2{grid-template-columns:1fr}.rlist li{grid-template-columns:34px minmax(0,1fr) auto}.rlist .rb{display:none}.tabbar .sp{display:none}}
@@ -307,7 +326,8 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
    <button class="btn sm" id="bReload">↻ Atualizar</button>
   </div>
   <div role="tabpanel" id="tabRank" aria-labelledby="tb-rank">
-   <div class="acts" style="justify-content:space-between"><div class="seg" role="group" aria-label="Ordenar o ranking por" id="crit"></div><span class="hint" id="rankHint"></span></div>
+   <div class="acts" style="justify-content:space-between"><div class="critbar" id="crit"></div><button class="btn sm" id="bFicha">📋 Ver a ficha de cada aluno: todos os recordes</button></div>
+   <p class="hint" id="rankHint" style="margin:6px 0 0"></p>
    <div id="rankBox"></div>
    <p class="note" id="rankNote"></p>
   </div>
@@ -323,6 +343,7 @@ th button[data-dir]::after{content:attr(data-dir);font-size:.9em}
  </section>
 </div>
 <div class="telao" id="telao" hidden role="dialog" aria-modal="true" aria-labelledby="telTitle"></div>
+<div class="ficha" id="ficha" hidden role="dialog" aria-modal="true" aria-labelledby="fiT"></div>
 <div class="telao" id="aoTel" hidden role="dialog" aria-modal="true" aria-labelledby="aoTitle"></div>
 
 <script>/*BIPV*/</script>
@@ -390,7 +411,7 @@ $("fTurma").onsubmit=e=>{e.preventDefault();const n=$("tNome").value.trim();$("e
  busy($("bTurma"),async()=>{try{const t=await rpc("professor_criar_turma",{p_nome:n});$("tNome").value="";turmas.unshift(t);drawTurmas();openTurma(t)}catch(x){$("errTurma").textContent=erroBip(x)}})};
 
 /* ---- uma turma ---- */
-let pinOpen=null,delOpen=null,dzOpen=null;
+let pinOpen=null,delOpen=null,nomeOpen=null,dzOpen=null;
 function openTurma(t){turma=t;pinOpen=delOpen=dzOpen=null;$("tTitle").textContent=t.nome;$("tCode").textContent=fmtCode(t.codigo);go("turma");drawAula();loadAlunos()}
 /* ---- abrir e fechar a aula: com a turma fechada, os alunos só jogam no modo normal (não conta para a turma) ---- */
 const hora=d=>new Date(d).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
@@ -417,7 +438,24 @@ function drawFoco(){const t=turma,el=$("foco");
 $("bBack").onclick=()=>go("turmas");
 $("bReload").onclick=()=>busy($("bReload"),loadAlunos);
 $("bCopy").onclick=()=>{const t=$("tCode").textContent;try{navigator.clipboard.writeText(t).then(()=>{$("bCopy").textContent="Copiado!";setTimeout(()=>$("bCopy").textContent="Copiar",1500)})}catch(e){}};
-async function loadAlunos(){$("errRows").textContent="";try{alunos=await rpc("professor_alunos",{p_turma:turma.id});drawAlunos()}catch(x){$("errRows").textContent=erroBip(x)}}
+let AOV=[];
+async function loadAlunos(){$("errRows").textContent="";try{const [a,v]=await Promise.all([rpc("professor_alunos",{p_turma:turma.id}),rpc("professor_turma_aovivo",{p_turma:turma.id}).catch(()=>[])]);
+ alunos=a;AOV=Array.isArray(v)?v:[];drawAlunos()}catch(x){$("errRows").textContent=erroBip(x)}}
+/* ---- nome: o professor vê "Nome verdadeiro (apelido)"; no telão (que os alunos veem) aparece só o apelido ---- */
+const nomeH=(a,pub)=>pub||!a.nome_real?esc(a.apelido):`${esc(a.nome_real)} <span class="ape">(${esc(a.apelido)})</span>`;
+const nomeT=a=>a.nome_real?`${a.nome_real} (${a.apelido})`:a.apelido;
+const nk=S=>S.a.nome_real||S.a.apelido,porNome=(x,y)=>nk(x).localeCompare(nk(y),"pt-BR");
+/* ---- jogos ao vivo: Desafio ao vivo, Maratona, jogos de telão e provas da Olimpíada ---- */
+const AV_NOME={runner:"🏃 Bip Runner",snake:"🐍 Bip Snake",defesa:"🛡️ Bip Defesa",bomber:"💣 Bip Bomber",space:"🚀 Bip Space",zombies:"🧟 Bip Zombies",naval:"⚓ Batalha Naval",maratona:"🏁 Maratona",
+ corrida:"🏃 100 metros",cabo:"🪢 Cabo de Guerra",correnteza:"🚣 Correnteza",fortaleza:"🏰 Fortaleza",arena:"🥊 Arena",voo:"🪽 Bip Voo",penalti:"⚽ Pênalti",bomba:"💣 Bomba-Relógio",duelo:"🤠 Duelo"};
+const avZ=()=>({partidas:0,melhor:0,pc:0,o:0,p:0,b:0});
+function avDe(id){const R={...avZ(),j:{},ol:avZ()};
+ for(const r of AOV){if(r.aluno!=id)continue;const add=t=>{t.partidas+=+r.partidas||0;t.melhor=Math.max(t.melhor,+r.melhor||0);for(const k of ["pc","o","p","b"])t[k]+=+r[k]||0};
+  add(R);add(R.j[r.jogo]||(R.j[r.jogo]=avZ()));if(r.modo=="olimpiada")add(R.ol)}
+ return R}
+const medH=t=>t&&(t.o||t.p||t.b)?`<span class="medais">${t.o?`🥇${t.o} `:""}${t.p?`🥈${t.p} `:""}${t.b?`🥉${t.b}`:""}</span>`:"";
+const medT=t=>`${t.o?`🥇${t.o} `:""}${t.p?`🥈${t.p} `:""}${t.b?`🥉${t.b}`:""}`.trim();
+const avTie=t=>t.o*1e8+t.p*1e5+t.b*100+Math.min(99,t.partidas);
 /* ---- números de cada aluno (tudo calculado do progresso que o banco já guarda) ---- */
 function stat(a){const pg=a.progresso||{},r=pg.robo||{},ac=pg.academia||{},lj=pg.loja||{},ru=pg.runner||{},st=r.stars||{};
  const feitas=new Set([...Object.keys(st).filter(k=>+st[k]>0),...Object.keys(r.skip||{})]);
@@ -425,7 +463,7 @@ function stat(a){const pg=a.progresso||{},r=pg.robo||{},ac=pg.academia||{},lj=pg
  const owned=Array.isArray(lj.owned)?lj.owned:[],ganhos=BIPV.ganhos(r,ac,ru),pzF=BIPV.puzzleFeitas(ru),pzE=BIPV.puzzleEstrelas(ru),gastos=BIPV.gasto(owned,lj.kits);
  const dias=a.ultimo_acesso?(Date.now()-new Date(a.ultimo_acesso))/864e5:Infinity;
  return {a,feitas,done,fases:feitas.size,est,aulas:done.size,pzF,pzE,ativ:feitas.size+done.size+pzF,ganhos,gastos,saldo:ganhos-gastos,itens:owned.filter(id=>!BIPV.gratis(id)).length,look:lj.look||{},dias,
-  run:+((ru.best||{}).tabuada)||0,run2:+((ru.best||{}).somasub)||0,runs:+ru.runs||0,rerr:ru.err||{},rtot:["tabuada","somasub"].reduce((o,k)=>{const t=(ru.tot||{})[k]||{};o.ok+=+t.ok||0;o.bad+=+t.bad||0;return o},{ok:0,bad:0}),snake:BIPV.snakeBest(ru),sruns:+ru.sruns||0,defesa:BIPV.defesaBest(ru),dfx:BIPV.defesaDec(BIPV.defesaBest(ru)),druns:+ru.druns||0,bomber:BIPV.bomberBest(ru),bfx:BIPV.bomberDec(BIPV.bomberBest(ru)),bruns:+ru.bruns||0,best_:+((ru.bmeta||{}).est)||0,space:BIPV.spaceBest(ru),xruns:+ru.xruns||0,xtot:Object.assign({ok:0,bad:0},(ru.tot||{}).space||{}),zombies:BIPV.zombiesBest(ru),zfx:BIPV.zombiesDec(BIPV.zombiesBest(ru)),zruns:+ru.zruns||0,ztot:Object.assign({ok:0,bad:0,cab:0},(ru.tot||{}).zombies||{}),
+  run:+((ru.best||{}).tabuada)||0,run2:+((ru.best||{}).somasub)||0,runs:+ru.runs||0,rerr:ru.err||{},rtot:["tabuada","somasub"].reduce((o,k)=>{const t=(ru.tot||{})[k]||{};o.ok+=+t.ok||0;o.bad+=+t.bad||0;return o},{ok:0,bad:0}),snake:BIPV.snakeBest(ru),sruns:+ru.sruns||0,defesa:BIPV.defesaBest(ru),dfx:BIPV.defesaDec(BIPV.defesaBest(ru)),druns:+ru.druns||0,bomber:BIPV.bomberBest(ru),bfx:BIPV.bomberDec(BIPV.bomberBest(ru)),bruns:+ru.bruns||0,best_:+((ru.bmeta||{}).est)||0,space:BIPV.spaceBest(ru),xruns:+ru.xruns||0,xtot:Object.assign({ok:0,bad:0},(ru.tot||{}).space||{}),zombies:BIPV.zombiesBest(ru),zfx:BIPV.zombiesDec(BIPV.zombiesBest(ru)),zruns:+ru.zruns||0,dupla:BIPV.duplaBest(ru),wruns:+ru.wruns||0,av:avDe(a.id),ztot:Object.assign({ok:0,bad:0,cab:0},(ru.tot||{}).zombies||{}),
   t7:BIPV.tempo7(ru.tempo),eq:BIPV.equilibrio(ru.tempo),concl:BIPV.concluidas(r,ac,ru),mestre:BIPV.progressoAulas(r,ac,ru).mestre,fo:(ru.tempo||{}).foco||null}}
 /* energia do Modo foco de um aluno (só vale se ele já entrou com o foco ligado desta vez) */
 function energiaDe(S){if(!turma||!turma.foco||!S.fo||String(S.fo.id)!=String(turma.foco_em))return null;const g=BIPV.FOCO_AULA*Math.max(0,S.concl-(+S.fo.base||0))+(+S.fo.bonus||0),x=+S.fo.gasto||0,v=+S.fo.volta||0;return {g,x,v,tem:g-x+v}}
@@ -435,12 +473,13 @@ let SS=[],tab=ls.get("bipsite-prof-tab")||"rank",crit=ls.get("bipsite-prof-crit"
 
 /* ---- ranking ---- */
 /* ---- PLACAR GERAL: junta a plataforma inteira ----
-   9 áreas (Robô, Academia, Bipuzzle, Runner, Snake, Defesa, Bomber, Space, Zombies). Em cada área o 1º da turma ganha nota 100 e os outros
+   10 áreas (Robô, Academia, Bipuzzle, Runner, Snake, Defesa, Bomber, Space, Zombies e Ao vivo). Em cada área o 1º da turma ganha nota 100 e os outros
    ganham nota pela posição: com m alunos pontuando, o 2º tem 100·(m−1)/m, o 3º 100·(m−2)/m… Quem nunca jogou a área fica com 0.
-   A pontuação geral é a MÉDIA das 9 notas: para ficar no topo é preciso ir bem em tudo, não só em um jogo.
+   Ao vivo: em cada partida (Desafio ao vivo, Maratona, telão, Olimpíada) o aluno ganha pontos de colocação: com 25 jogando, o 1º ganha 25 e o último 1.
+   A pontuação geral é a MÉDIA das 10 notas: para ficar no topo é preciso ir bem em tudo, não só em um jogo.
    Usar a posição (e não os pontos) deixa justo comparar jogos com escalas muito diferentes (pontos, vagões, ondas, km…). */
 const AREAS=[{k:"robo",ic:"🤖",n:"Robô",c:["est"]},{k:"acad",ic:"📚",n:"Academia",c:["aulas"]},{k:"puzzle",ic:"🧩",n:"Bipuzzle",c:["puzzle"]},{k:"run",ic:"🏃",n:"Runner",c:["run","run2"]},
- {k:"snake",ic:"🐍",n:"Snake",c:["snake"]},{k:"defesa",ic:"🛡️",n:"Defesa",c:["defesa"]},{k:"bomber",ic:"💣",n:"Bomber",c:["bomber"]},{k:"space",ic:"🚀",n:"Space",c:["space"]},{k:"zombies",ic:"🧟",n:"Zombies",c:["zombies"]}];
+ {k:"snake",ic:"🐍",n:"Snake",c:["snake"]},{k:"defesa",ic:"🛡️",n:"Defesa",c:["defesa"]},{k:"bomber",ic:"💣",n:"Bomber",c:["bomber"]},{k:"space",ic:"🚀",n:"Space",c:["space"]},{k:"zombies",ic:"🧟",n:"Zombies",c:["zombies"]},{k:"aovivo",ic:"⚡",n:"Ao vivo",c:["aovivo"]}];
 function calcGeral(){for(const S of SS){S.notas={};S.posA={}}
  for(const A of AREAS)for(const ck of A.c){const c=CRIT[ck],P=SS.filter(S=>c.v(S)>0).sort((x,y)=>c.v(y)-c.v(x)||c.tie(y)-c.tie(x)),m=P.length;
   P.forEach((S,i)=>{const ant=P[i-1],pos=ant&&c.v(S)==c.v(ant)&&c.tie(S)==c.tie(ant)?ant.__p:i+1;S.__p=pos;const n=100*(m-pos+1)/m;
@@ -451,40 +490,80 @@ const nota=x=>Math.round(x||0);
 const CRIT={
  geral:{n:"⭐ Geral",v:S=>S.geral||0,tie:S=>(S.jogos||0)*1e7+S.ganhos,fmt:S=>`${nota(S.geral)} pontos · ${S.jogos} de ${AREAS.length} áreas`,
   det:S=>AREAS.map(A=>`${A.ic}${nota(S.notas[A.k])}`).join(" "),
-  note:"Pontuação geral (0 a 100) = média das notas nas 9 áreas: Robô Programador, Academia, Bipuzzle, Bip Runner, Bip Snake, Bip Defesa, Bip Bomber, Bip Space e Bip Zombies. Em cada área, o 1º da turma ganha 100 e os outros ganham nota pela posição; quem ainda não jogou a área fica com 0 nela. Por isso só chega ao topo quem vai bem em tudo. Empate: quem jogou mais áreas."},
- ativ:{n:"Atividades",v:S=>S.ativ,tie:S=>S.est+S.pzE,fmt:S=>pl(S.ativ,"atividade","atividades"),note:"Atividades = fases do Robô Programador + aulas da Academia + fases do Bipuzzle concluídas. Empate: quem tem mais estrelas."},
- coins:{n:"Bipcoins ganhos",v:S=>S.ganhos-BIPV.BONUS,tie:S=>S.ativ,fmt:S=>`${nf(S.ganhos)} ${COIN}`,note:"Conta tudo o que o aluno já ganhou, e não o saldo: gastar na loja não faz ninguém cair no ranking."},
- est:{n:"Estrelas",v:S=>S.est,tie:S=>S.fases,fmt:S=>`${nf(S.est)} ★`,note:"Estrelas do Robô Programador: até 3 por fase."},
- puzzle:{n:"Bipuzzle",v:S=>S.pzE,tie:S=>S.pzF,fmt:S=>`${pl(S.pzF,"fase","fases")} · ${nf(S.pzE)} ★`,note:"Estrelas no Bipuzzle (até 3 por fase): setas, contas, portas e linha do tempo. A estrela máxima vem de resolver com o mínimo (menos cubos, menos giros, portal certo na primeira). Empate: quem resolveu mais fases."},
- aulas:{n:"Aulas",v:S=>S.aulas,tie:S=>S.ganhos,fmt:S=>pl(S.aulas,"aula","aulas"),note:"Aulas concluídas na Academia do Bip."},
- run:{n:"Bip Runner",v:S=>S.run,tie:S=>S.runs,fmt:S=>`${nf(S.run)} pontos`,note:"Recorde de cada aluno no Bip Runner (trilha da tabuada)."},
- run2:{n:"Runner + e −",v:S=>S.run2,tie:S=>S.runs,fmt:S=>`${nf(S.run2)} pontos`,note:"Recorde de cada aluno no Bip Runner, trilha de adição e subtração."},
- snake:{n:"Bip Snake",v:S=>S.snake,tie:S=>S.sruns,fmt:S=>pl(S.snake,"vagão","vagões"),note:"Maior trem de cada aluno no Bip Snake (o melhor entre os modos Misturado, Só regras e Só contas)."},
- defesa:{n:"Bip Defesa",v:S=>S.defesa,tie:S=>S.druns,fmt:S=>`onda ${S.dfx.onda} · ${nf(S.dfx.pts)} pts`,note:"Até onde cada aluno chegou no Bip Defesa (as ondas não acabam e ficam cada vez mais difíceis). Empate na onda: ganha quem fez mais pontos. Os pontos vêm dos Bugs destruídos e das contas certas no Poder do Bip."},
- bomber:{n:"Bip Bomber",v:S=>S.bomber,tie:S=>S.bruns,fmt:S=>`arena ${S.bfx.arena} · ${nf(S.bfx.pts)} pts`,note:"Quantas arenas cada aluno venceu seguidas no Bip Bomber (as arenas não acabam). Empate: ganha quem fez mais pontos. Só destrói caixas e robôs quem escolhe a bomba certa (o número tem que ser múltiplo)."},
- space:{n:"Bip Space",v:S=>S.space,tie:S=>S.xruns,fmt:S=>`${BIPV.spaceFmt(S.space)} · ${BIPV.spaceZona(S.space)}`,note:"Altitude máxima que o foguete de cada aluno alcançou no Bip Space. O combustível só se mantém acertando contas (tabuada ou adição e subtração): quem acerta mais e mais rápido sai da atmosfera e chega aos planetas."},
- zombies:{n:"Bip Zombies",v:S=>S.zombies,tie:S=>S.zruns,fmt:S=>`onda ${S.zfx.onda} · ${nf(S.zfx.pts)} pts`,note:"Até onde cada aluno chegou no Bip Zombies (as ondas não acabam e ficam cada vez mais difíceis). Empate na onda: ganha quem fez mais pontos. Cada tiro só sai com a conta certa (tabuada ou adição e subtração), e o aluno ainda precisa mirar: cabeça, corpo e perna dão danos diferentes."}};
-function ranking(c){const R=SS.slice().sort((x,y)=>c.v(y)-c.v(x)||c.tie(y)-c.tie(x)||x.a.apelido.localeCompare(y.a.apelido,"pt-BR"));
+  note:"Pontuação geral (0 a 100) = média das notas nas 10 áreas: Robô Programador, Academia, Bipuzzle, Bip Runner, Bip Snake, Bip Defesa, Bip Bomber, Bip Space, Bip Zombies e ⚡ Ao vivo (Desafio ao vivo, Maratona, jogos de telão e Olimpíada). Em cada área, o 1º da turma ganha 100 e os outros ganham nota pela posição; quem ainda não jogou a área fica com 0 nela. Por isso só chega ao topo quem vai bem em tudo. Empate: quem jogou mais áreas."},
+ ativ:{n:"Atividades",o:"Todas as atividades",v:S=>S.ativ,tie:S=>S.est+S.pzE,fmt:S=>pl(S.ativ,"atividade","atividades"),note:"Atividades = fases do Robô Programador + aulas da Academia + fases do Bipuzzle concluídas. Empate: quem tem mais estrelas."},
+ coins:{n:"🪙 Bipcoins ganhos",v:S=>S.ganhos-BIPV.BONUS,tie:S=>S.ativ,fmt:S=>`${nf(S.ganhos)} ${COIN}`,note:"Conta tudo o que o aluno já ganhou, e não o saldo: gastar na loja não faz ninguém cair no ranking."},
+ est:{n:"Estrelas",o:"🤖 Estrelas do Robô",v:S=>S.est,tie:S=>S.fases,fmt:S=>`${nf(S.est)} ★`,note:"Estrelas do Robô Programador: até 3 por fase."},
+ puzzle:{n:"Bipuzzle",o:"🧩 Bipuzzle",v:S=>S.pzE,tie:S=>S.pzF,fmt:S=>`${pl(S.pzF,"fase","fases")} · ${nf(S.pzE)} ★`,note:"Estrelas no Bipuzzle (até 3 por fase): setas, contas, portas e linha do tempo. A estrela máxima vem de resolver com o mínimo (menos cubos, menos giros, portal certo na primeira). Empate: quem resolveu mais fases."},
+ aulas:{n:"Aulas",o:"📚 Aulas da Academia",v:S=>S.aulas,tie:S=>S.ganhos,fmt:S=>pl(S.aulas,"aula","aulas"),note:"Aulas concluídas na Academia do Bip."},
+ run:{n:"Bip Runner",o:"🏃 Bip Runner (tabuada)",v:S=>S.run,tie:S=>S.runs,fmt:S=>`${nf(S.run)} pontos`,note:"Recorde de cada aluno no Bip Runner (trilha da tabuada)."},
+ run2:{n:"Runner + e −",o:"🏃 Bip Runner (+ e −)",v:S=>S.run2,tie:S=>S.runs,fmt:S=>`${nf(S.run2)} pontos`,note:"Recorde de cada aluno no Bip Runner, trilha de adição e subtração."},
+ snake:{n:"Bip Snake",o:"🐍 Bip Snake",v:S=>S.snake,tie:S=>S.sruns,fmt:S=>pl(S.snake,"vagão","vagões"),note:"Maior trem de cada aluno no Bip Snake (o melhor entre os modos Misturado, Só regras e Só contas)."},
+ defesa:{n:"Bip Defesa",o:"🛡️ Bip Defesa",v:S=>S.defesa,tie:S=>S.druns,fmt:S=>`onda ${S.dfx.onda} · ${nf(S.dfx.pts)} pts`,note:"Até onde cada aluno chegou no Bip Defesa (as ondas não acabam e ficam cada vez mais difíceis). Empate na onda: ganha quem fez mais pontos. Os pontos vêm dos Bugs destruídos e das contas certas no Poder do Bip."},
+ bomber:{n:"Bip Bomber",o:"💣 Bip Bomber",v:S=>S.bomber,tie:S=>S.bruns,fmt:S=>`arena ${S.bfx.arena} · ${nf(S.bfx.pts)} pts`,note:"Quantas arenas cada aluno venceu seguidas no Bip Bomber (as arenas não acabam). Empate: ganha quem fez mais pontos. Só destrói caixas e robôs quem escolhe a bomba certa (o número tem que ser múltiplo)."},
+ space:{n:"Bip Space",o:"🚀 Bip Space",v:S=>S.space,tie:S=>S.xruns,fmt:S=>`${BIPV.spaceFmt(S.space)} · ${BIPV.spaceZona(S.space)}`,note:"Altitude máxima que o foguete de cada aluno alcançou no Bip Space. O combustível só se mantém acertando contas (tabuada ou adição e subtração): quem acerta mais e mais rápido sai da atmosfera e chega aos planetas."},
+ zombies:{n:"Bip Zombies",o:"🧟 Bip Zombies",v:S=>S.zombies,tie:S=>S.zruns,fmt:S=>`onda ${S.zfx.onda} · ${nf(S.zfx.pts)} pts`,note:"Até onde cada aluno chegou no Bip Zombies (as ondas não acabam e ficam cada vez mais difíceis). Empate na onda: ganha quem fez mais pontos. Cada tiro só sai com a conta certa (tabuada ou adição e subtração), e o aluno ainda precisa mirar: cabeça, corpo e perna dão danos diferentes."},
+ dupla:{n:"Bip Dupla",o:"🧑‍🚀 Bip Dupla",v:S=>S.dupla,tie:S=>S.wruns,fmt:S=>`${nf(S.dupla)} pontos`,note:"Recorde da dupla no Bip Dupla (os dois alunos jogam juntos na mesma nave: um pilota e o outro atira). O recorde fica com os dois. O Bip Dupla não entra no placar geral."},
+ aovivo:{n:"⚡ Ao vivo",o:"Todas as partidas",v:S=>S.av.pc,tie:S=>avTie(S.av),fmt:S=>`${nf(S.av.pc)} pts de colocação · ${pl(S.av.partidas,"partida","partidas")}`,det:S=>medT(S.av),
+  note:"Todas as partidas ao vivo: Desafio ao vivo, Maratona, jogos de telão e provas da Olimpíada. Em cada partida o aluno ganha pontos de colocação: com 25 jogando, o 1º ganha 25, o 2º ganha 24… e o último ganha 1. Quem joga mais partidas e fica bem colocado sobe. 🥇🥈🥉 = medalhas (no Desafio ao vivo, 1º, 2º e 3º lugar). Empate: mais medalhas de ouro."},
+ av_olimp:{n:"🏅 Olimpíada",o:"🏅 Olimpíada (só as provas)",v:S=>S.av.ol.pc,tie:S=>avTie(S.av.ol),fmt:S=>`${nf(S.av.ol.pc)} pts de colocação · ${pl(S.av.ol.partidas,"prova","provas")}`,det:S=>medT(S.av.ol),
+  note:"Só as provas da Olimpíada. Pontos de colocação em cada prova (com 25 jogando, o 1º ganha 25 e o último 1) e as medalhas que o aluno ganhou."}};
+for(const j in AV_NOME)CRIT["av_"+j]={n:AV_NOME[j],o:AV_NOME[j],v:S=>(S.av.j[j]||{}).pc||0,tie:S=>avTie(S.av.j[j]||avZ()),
+ fmt:S=>{const t=S.av.j[j]||avZ();return `${nf(t.pc)} pts de colocação · ${pl(t.partidas,"partida","partidas")} · recorde ${nf(t.melhor)}`},det:S=>medT(S.av.j[j]||avZ()),
+ note:`${AV_NOME[j]} ao vivo: pontos de colocação somados em todas as partidas (com 25 jogando, o 1º ganha 25 e o último 1), o recorde de pontos numa partida e as medalhas.`};
+/* ---- 5 botões; Atividades, Jogos e Ao vivo abrem a escolha do jogo ---- */
+const GRUPOS=[{k:"geral",n:"⭐ Geral",s:["geral"]},{k:"ativ",n:"📚 Atividades",s:["ativ","est","aulas","puzzle"]},{k:"jogos",n:"🎮 Jogos",s:["run","run2","snake","defesa","bomber","space","zombies","dupla"]},
+ {k:"ao",n:"⚡ Ao vivo",s:["aovivo","av_olimp",...Object.keys(AV_NOME).map(j=>"av_"+j)]},{k:"coins",n:"🪙 Bipcoins",s:["coins"]}];
+const grupoDe=c=>GRUPOS.find(g=>g.s.includes(c))||GRUPOS[0];
+let ULT=ls.get("bipsite-prof-ult")||{};if(!CRIT[crit])crit="geral";
+function ranking(c){const R=SS.slice().sort((x,y)=>c.v(y)-c.v(x)||c.tie(y)-c.tie(x)||porNome(x,y));
  R.forEach((S,i)=>{const P=R[i-1];S.pos=P&&c.v(S)==c.v(P)&&c.tie(S)==c.tie(P)?P.pos:i+1});return R}
-function rankHTML(c,max){const R=ranking(c),top=R.filter(S=>c.v(S)>0),zero=R.filter(S=>c.v(S)<=0);
+function rankHTML(c,max,pub){const R=ranking(c),top=R.filter(S=>c.v(S)>0),zero=R.filter(S=>c.v(S)<=0);
  if(!top.length)return '<p class="empty">Ninguém pontuou ainda. Assim que os alunos jogarem, o ranking aparece aqui.</p>';
  const best=c.v(top[0])||1,lim=max||top.length;
- const pod=[top[1],top[0],top[2]].map((S,i)=>S?`<div class="pod p${[2,1,3][i]}">${av(S)}<b>${esc(S.a.apelido)}</b><span class="val">${c.fmt(S)}</span>${c.det?`<span class="det" title="Nota em cada área">${c.det(S)}</span>`:""}<div class="step">${S.pos}º</div></div>`:"<div></div>").join("");
- const rest=top.slice(3,lim).map(S=>`<li><span class="pos">${S.pos}º</span><span class="nm">${av(S)}<span>${esc(S.a.apelido)}${c.det?`<span class="det">${c.det(S)}</span>`:""}</span></span><span class="rb"><i style="width:${c.v(S)/best*100}%"></i></span><span class="v">${c.fmt(S)}</span></li>`).join("");
- return `<div class="podium">${pod}</div>${rest?`<ol class="rlist">${rest}</ol>`:""}`+(!max&&zero.length?`<p class="note">Ainda sem pontos aqui: ${zero.map(S=>esc(S.a.apelido)).join(", ")}.</p>`:"")}
-function segHTML(){return Object.entries(CRIT).map(([k,c])=>`<button data-crit="${k}" aria-pressed="${k==crit}">${c.n}</button>`).join("")}
+ const pod=[top[1],top[0],top[2]].map((S,i)=>S?`<div class="pod p${[2,1,3][i]}">${av(S)}<b>${nomeH(S.a,pub)}</b><span class="val">${c.fmt(S)}</span>${c.det?`<span class="det" title="Nota em cada área">${c.det(S)}</span>`:""}<div class="step">${S.pos}º</div></div>`:"<div></div>").join("");
+ const rest=top.slice(3,lim).map(S=>`<li><span class="pos">${S.pos}º</span><span class="nm">${av(S)}<span>${nomeH(S.a,pub)}${c.det?`<span class="det">${c.det(S)}</span>`:""}</span></span><span class="rb"><i style="width:${c.v(S)/best*100}%"></i></span><span class="v">${c.fmt(S)}</span></li>`).join("");
+ return `<div class="podium">${pod}</div>${rest?`<ol class="rlist">${rest}</ol>`:""}`+(!max&&zero.length?`<p class="note">Ainda sem pontos aqui: ${zero.map(S=>nomeH(S.a,pub)).join(", ")}.</p>`:"")}
+function segHTML(){const g=grupoDe(crit),tem=k=>!/^av_/.test(k)||k=="av_olimp"||SS.some(S=>CRIT[k].v(S)>0);
+ return `<div class="seg" role="group" aria-label="O que ver no ranking">${GRUPOS.map(G=>`<button data-grp="${G.k}" aria-pressed="${G==g}">${G.n}${G.s.length>1?" ▾":""}</button>`).join("")}</div>`+
+  (g.s.length>1?`<select data-critsel aria-label="Escolher em ${g.n.replace(/^\S+ /,"")}">${g.s.map(k=>`<option value="${k}"${k==crit?" selected":""}>${esc(CRIT[k].o||CRIT[k].n)}${tem(k)?"":" (ainda sem partidas)"}</option>`).join("")}</select>`:"")}
 function geralHTML(){const R=ranking(CRIT.geral).filter(S=>S.geral>0);if(!R.length)return"";
  const cel=(S,A)=>{const n=S.notas[A.k];return n?`<td class="nt" style="background:rgba(123,92,255,${(.06+n/100*.32).toFixed(2)})">${nota(n)}<small>${S.posA[A.k]}º</small></td>`:'<td class="nt"><small>—</small></td>'};
  return `<div class="gtab"><h3>Como cada um somou</h3><p>Nota de 0 a 100 em cada área (embaixo, a posição na turma). A pontuação geral é a média das ${AREAS.length} notas.</p>
  <div class="tbl"><table><thead><tr><th>#</th><th>Aluno</th><th class="ar">⭐ Geral</th>${AREAS.map(A=>`<th class="ar" title="${A.n}">${A.ic} ${A.n}</th>`).join("")}</tr></thead>
- <tbody>${R.map(S=>`<tr><td>${S.pos}º</td><td>${esc(S.a.apelido)}${S.top?` <span title="1º lugar nestas áreas">${S.top}</span>`:""}</td><td class="gg">${nota(S.geral)}</td>${AREAS.map(A=>cel(S,A)).join("")}</tr>`).join("")}</tbody></table></div></div>`}
+ <tbody>${R.map(S=>`<tr><td>${S.pos}º</td><td><button class="lnk" data-ficha="${S.a.id}">${nomeH(S.a)}</button>${S.top?` <span title="1º lugar nestas áreas">${S.top}</span>`:""}</td><td class="gg">${nota(S.geral)}</td>${AREAS.map(A=>cel(S,A)).join("")}</tr>`).join("")}</tbody></table></div></div>`}
 function drawRank(){const c=CRIT[crit];$("crit").innerHTML=segHTML();$("rankBox").innerHTML=rankHTML(c)+(crit=="geral"?geralHTML():"");$("rankNote").textContent=c.note;
- $("rankHint").textContent=SS.length?"No telão aparecem só os 10 primeiros.":""}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-crit]");if(!b)return;crit=b.dataset.crit;ls.set("bipsite-prof-crit",crit);drawRank();if(!$("telao").hidden)drawTelao()});
+ const sem=SS.filter(S=>!S.a.nome_real).length;
+ $("rankHint").textContent=SS.length?`Aqui você vê o nome verdadeiro e o apelido. No telão aparecem só os apelidos e os 10 primeiros.${sem?` ${pl(sem,"aluno ainda não escreveu","alunos ainda não escreveram")} o nome verdadeiro (ele${sem==1?"":"s"} escreve${sem==1?"":"m"} na próxima entrada, ou você escreve na aba 👥 Alunos).`:""}`:""}
+function mudaCrit(k){crit=k;const g=grupoDe(k);ULT[g.k]=k;ls.set("bipsite-prof-crit",crit);ls.set("bipsite-prof-ult",ULT);drawRank();if(!$("telao").hidden)drawTelao()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-grp]");if(!b)return;const G=GRUPOS.find(g=>g.k==b.dataset.grp);if(!G)return;
+ const onde=b.closest("#telao")?"#telao":"#crit",k=ULT[G.k]&&G.s.includes(ULT[G.k])?ULT[G.k]:G.s[0];mudaCrit(k);
+ const el=document.querySelector(`${onde} [data-critsel]`)||document.querySelector(`${onde} [data-grp="${G.k}"]`);el&&el.focus()});
+document.addEventListener("change",e=>{const s=e.target.closest("[data-critsel]");if(s)mudaCrit(s.value)});
 
+/* ---- ficha do aluno: todos os recordes num lugar só ---- */
+let fichaId=null,fichaVolta=null;
+function posEm(S,k){const c=CRIT[k];if(!(c.v(S)>0))return "";ranking(c);return `${S.pos}º da turma`}
+function fichaHTML(){const L=SS.slice().sort(porNome),S=SS.find(x=>x.a.id==fichaId)||L[0];if(!S)return '<div class="in"><p class="empty">Nenhum aluno ainda.</p><button class="btn" data-fx>Fechar</button></div>';fichaId=S.a.id;
+ const C=(t,v,sub)=>`<div class="fc"><span>${t}</span><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`,a=S.a,jo=(k,runs,u)=>C(CRIT[k].o,runs?CRIT[k].fmt(S):"—",runs?[pl(runs,u[0],u[1]),posEm(S,k)].filter(Boolean).join(" · "):"ainda não jogou");
+ const geralPos=posEm(S,"geral");
+ const avJ=Object.keys(AV_NOME).filter(j=>S.av.j[j]).map(j=>{const t=S.av.j[j];return C(AV_NOME[j],`${nf(t.pc)} pts`,[pl(t.partidas,"partida","partidas"),`recorde ${nf(t.melhor)}`,medT(t),posEm(S,"av_"+j)].filter(Boolean).join(" · "))}).join("");
+ return `<div class="in"><div class="fh">${av(S)}<h2 id="fiT">${a.nome_real?esc(a.nome_real):esc(a.apelido)}<small style="display:block;font-size:.85rem;color:var(--muted);font-weight:600">apelido: ${esc(a.apelido)}${a.nome_real?"":" · ainda sem nome verdadeiro"} · último acesso: ${ago(a.ultimo_acesso)}</small></h2>
+  <select id="fiSel" aria-label="Escolher aluno">${L.map(x=>`<option value="${x.a.id}"${x==S?" selected":""}>${esc(nomeT(x.a))}</option>`).join("")}</select><button class="btn sm" data-fx>✕ Fechar</button></div>
+ <div class="fg">${C("⭐ Placar geral",`${nota(S.geral)} de 100`,[`${S.jogos} de ${AREAS.length} áreas`,geralPos].filter(Boolean).join(" · "))}${C("🪙 Bipcoins",`${COIN}${nf(S.saldo)}`,`ganhou ${nf(S.ganhos)} · gastou ${nf(S.gastos)} · ${pl(S.itens,"item","itens")} da loja`)}</div>
+ <h3>📚 Atividades</h3><div class="fg">${C("🤖 Robô Programador",`${S.fases} fases · ${S.est} ★`,posEm(S,"est"))}${C("📚 Academia do Bip",pl(S.aulas,"aula","aulas"),posEm(S,"aulas"))}${C("🧩 Bipuzzle",`${S.pzF} fases · ${S.pzE} ★`,posEm(S,"puzzle"))}</div>
+ <h3>🎮 Jogos (recordes)</h3><div class="fg">${jo("run",S.run?S.runs||1:0,["corrida","corridas"])}${jo("run2",S.run2?S.runs||1:0,["corrida","corridas"])}${jo("snake",S.sruns,["partida","partidas"])}${jo("defesa",S.druns,["partida","partidas"])}${jo("bomber",S.bruns,["partida","partidas"])}${jo("space",S.xruns,["decolagem","decolagens"])}${jo("zombies",S.zruns,["partida","partidas"])}${jo("dupla",S.wruns,["partida","partidas"])}</div>
+ <h3>⚡ Ao vivo</h3><div class="fg">${C("Todas as partidas",`${nf(S.av.pc)} pts de colocação`,S.av.partidas?[pl(S.av.partidas,"partida","partidas"),medT(S.av),posEm(S,"aovivo")].filter(Boolean).join(" · "):"ainda não jogou ao vivo")}${C("🏅 Olimpíada",`${nf(S.av.ol.pc)} pts`,S.av.ol.partidas?[pl(S.av.ol.partidas,"prova","provas"),medT(S.av.ol),posEm(S,"av_olimp")].filter(Boolean).join(" · "):"ainda não participou")}${avJ}</div></div>`}
+function abreFicha(id){fichaId=id||fichaId;fichaVolta=document.activeElement;drawFicha();$("ficha").hidden=false;document.body.style.overflow="hidden";const s_=$("fiSel");(s_||$("ficha").querySelector("[data-fx]")).focus()}
+function drawFicha(){$("ficha").innerHTML=fichaHTML();const s_=$("fiSel");if(s_)s_.onchange=()=>{fichaId=s_.value;drawFicha();$("fiSel").focus()};ranking(CRIT[crit])}
+function fechaFicha(){$("ficha").hidden=true;document.body.style.overflow="";if(fichaVolta&&fichaVolta.isConnected)fichaVolta.focus();else $("bFicha").focus()}
+$("bFicha").onclick=()=>abreFicha();
+document.addEventListener("click",e=>{const f=e.target.closest("[data-ficha]");if(f){abreFicha(f.dataset.ficha);return}
+ if(!$("ficha").hidden&&(e.target.closest("[data-fx]")||e.target==$("ficha")))fechaFicha()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("ficha").hidden)fechaFicha()});
 /* ---- telão (para projetar na sala) ---- */
 function drawTelao(){const c=CRIT[crit];$("telao").innerHTML=`<div class="in"><div class="th"><h2 id="telTitle">🏆 ${crit=="geral"?"Placar geral":"Ranking da turma"}<small>${esc(turma.nome)} · ${crit=="geral"?"todos os jogos e aulas":esc(c.n)}</small></h2>
- <div class="seg" role="group" aria-label="Ordenar o ranking por" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)">${segHTML()}</div><button class="btn" id="telX">✕ Fechar</button></div>${rankHTML(c,10)}</div>`;
+ <div class="critbar">${segHTML()}</div><button class="btn" id="telX">✕ Fechar</button></div>${rankHTML(c,10,true)}</div>`;
  $("telX").onclick=closeTelao}
 function openTelao(){drawTelao();$("telao").hidden=false;document.body.style.overflow="hidden";const t=$("telao");try{t.requestFullscreen&&t.requestFullscreen().catch(()=>{})}catch(e){}$("telX").focus()}
 function closeTelao(){$("telao").hidden=true;document.body.style.overflow="";try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$("bTelao").focus()}
@@ -582,8 +661,8 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("aoTel").hidden&&
 
 /* ---- planilha (abre no Excel e no Google Planilhas) ---- */
 $("bCsv").onclick=()=>{const RG=new Map(ranking(CRIT.geral).map(S=>[S,S.pos])),R=ranking(CRIT.ativ),q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const L=[["Posição","Apelido","Pontuação geral (0-100)","Posição no placar geral",...AREAS.map(A=>"Nota "+A.n),"Fases do Robô","Estrelas","Aulas da Academia","Fases do Bipuzzle","Estrelas do Bipuzzle","Atividades","Recorde no Bip Runner","Corridas no Bip Runner","Recorde no Bip Snake (vagões)","Partidas no Bip Snake","Bip Defesa: onda alcançada","Bip Defesa: pontos","Partidas no Bip Defesa","Bip Bomber: arenas vencidas","Bip Bomber: pontos","Bip Bomber: estrelas","Partidas no Bip Bomber","Bip Space: altitude máxima","Bip Space: até onde chegou","Decolagens no Bip Space","Bip Zombies: onda alcançada","Bip Zombies: pontos","Bip Zombies: tiros na cabeça","Partidas no Bip Zombies","Bipcoins ganhos","Bipcoins gastos","Saldo de Bipcoins","Itens comprados","Último acesso"],
-  ...R.map(S=>[S.pos,S.a.apelido,nota(S.geral),RG.get(S),...AREAS.map(A=>nota(S.notas[A.k])),S.fases,S.est,S.aulas,S.pzF,S.pzE,S.ativ,S.run,S.runs,S.snake,S.sruns,S.dfx.onda,S.dfx.pts,S.druns,S.bfx.arena,S.bfx.pts,S.best_,S.bruns,S.space?BIPV.spaceFmt(S.space):"",S.space?BIPV.spaceZona(S.space):"",S.xruns,S.zfx.onda||"",S.zfx.pts||"",S.ztot.cab||0,S.zruns,S.ganhos,S.gastos,S.saldo,S.itens,S.a.ultimo_acesso?new Date(S.a.ultimo_acesso).toLocaleString("pt-BR"):"nunca"])].map(r=>r.map(q).join(";"));
+ const L=[["Posição","Nome verdadeiro","Apelido","Pontuação geral (0-100)","Posição no placar geral",...AREAS.map(A=>"Nota "+A.n),"Fases do Robô","Estrelas","Aulas da Academia","Fases do Bipuzzle","Estrelas do Bipuzzle","Atividades","Recorde no Bip Runner","Corridas no Bip Runner","Recorde no Bip Snake (vagões)","Partidas no Bip Snake","Bip Defesa: onda alcançada","Bip Defesa: pontos","Partidas no Bip Defesa","Bip Bomber: arenas vencidas","Bip Bomber: pontos","Bip Bomber: estrelas","Partidas no Bip Bomber","Bip Space: altitude máxima","Bip Space: até onde chegou","Decolagens no Bip Space","Bip Zombies: onda alcançada","Bip Zombies: pontos","Bip Zombies: tiros na cabeça","Partidas no Bip Zombies","Recorde no Bip Dupla","Ao vivo: pontos de colocação","Ao vivo: partidas","Ao vivo: ouros","Ao vivo: pratas","Ao vivo: bronzes","Olimpíada: pontos de colocação","Olimpíada: provas","Olimpíada: medalhas","Bipcoins ganhos","Bipcoins gastos","Saldo de Bipcoins","Itens comprados","Último acesso"],
+  ...R.map(S=>[S.pos,S.a.nome_real||"",S.a.apelido,nota(S.geral),RG.get(S),...AREAS.map(A=>nota(S.notas[A.k])),S.fases,S.est,S.aulas,S.pzF,S.pzE,S.ativ,S.run,S.runs,S.snake,S.sruns,S.dfx.onda,S.dfx.pts,S.druns,S.bfx.arena,S.bfx.pts,S.best_,S.bruns,S.space?BIPV.spaceFmt(S.space):"",S.space?BIPV.spaceZona(S.space):"",S.xruns,S.zfx.onda||"",S.zfx.pts||"",S.ztot.cab||0,S.zruns,S.dupla,S.av.pc,S.av.partidas,S.av.o,S.av.p,S.av.b,S.av.ol.pc,S.av.ol.partidas,medT(S.av.ol),S.ganhos,S.gastos,S.saldo,S.itens,S.a.ultimo_acesso?new Date(S.a.ultimo_acesso).toLocaleString("pt-BR"):"nunca"])].map(r=>r.map(q).join(";"));
  const u=URL.createObjectURL(new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
  a.href=u;a.download=`mundo-do-bip_${turma.nome.replace(/[^\p{L}\p{N}]+/gu,"-")}_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 
@@ -593,16 +672,19 @@ function showTab(t){tab=t;ls.set("bipsite-prof-tab",t);document.querySelectorAll
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 /* ---- tabela de alunos (ordenável) ---- */
-const COLS=[["apelido","Aluno"],["fases","Robô Programador"],["aulas","Academia do Bip"],["pzE","Bipuzzle"],["run","Bip Runner"],["snake","Bip Snake"],["defesa","Bip Defesa"],["bomber","Bip Bomber"],["space","Bip Space"],["zombies","Bip Zombies"],["saldo","Bipcoins"],["itens","Loja"],["dias","Último acesso"],[null,"Ações"]];
+const COLS=[["apelido","Aluno"],["aovivo","⚡ Ao vivo"],["fases","Robô Programador"],["aulas","Academia do Bip"],["pzE","Bipuzzle"],["run","Bip Runner"],["snake","Bip Snake"],["defesa","Bip Defesa"],["bomber","Bip Bomber"],["space","Bip Space"],["zombies","Bip Zombies"],["saldo","Bipcoins"],["itens","Loja"],["dias","Último acesso"],[null,"Ações"]];
 $("thead").onclick=e=>{const b=e.target.closest("[data-sort]");if(!b)return;const k=b.dataset.sort;sortK=[k,sortK[0]==k?-sortK[1]:(k=="apelido"||k=="dias"?1:-1)];drawTable()};
 function drawTable(){const [k,d]=sortK,n=SS.length;
  $("thead").innerHTML=COLS.map(([c,l])=>c?`<th aria-sort="${c==k?(d>0?"ascending":"descending"):"none"}"><button data-sort="${c}"${c==k?` data-dir="${d>0?"▲":"▼"}"`:""}>${l}</button></th>`:`<th>${l}</th>`).join("");
- const L=SS.slice().sort((x,y)=>(k=="apelido"?x.a.apelido.localeCompare(y.a.apelido,"pt-BR"):(x[k]==y[k]?0:x[k]<y[k]?-1:1))*d||x.a.apelido.localeCompare(y.a.apelido,"pt-BR"));
+ const val=(S,k)=>k=="aovivo"?S.av.pc:S[k];
+ const L=SS.slice().sort((x,y)=>(k=="apelido"?porNome(x,y):(val(x,k)==val(y,k)?0:val(x,k)<val(y,k)?-1:1))*d||porNome(x,y));
  $("rows").innerHTML=n?L.map(S=>{const a=S.a,on=S.dias<7;
   const acts=pinOpen==a.id?`<form class="pinbox" data-pinf="${a.id}"><input inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Novo PIN de ${esc(a.apelido)}" required><button class="btn sm main">Salvar</button><button class="btn sm ghost" type="button" data-cancel>✕</button></form>`
    :delOpen==a.id?`<span class="confirm" style="padding:4px 8px">Remover e apagar o progresso? <button class="btn sm danger" data-delok="${a.id}">Remover</button><button class="btn sm ghost" data-cancel>Cancelar</button></span>`
-   :`<span class="rowact"><button class="btn sm" data-pin="${a.id}">Novo PIN</button><button class="btn sm danger" data-del="${a.id}">Remover</button></span>`;
-  return `<tr><td><span class="mini">${av(S)}<b>${esc(a.apelido)}</b></span></td>
+   :nomeOpen==a.id?`<form class="nomebox" data-nomef="${a.id}"><input maxlength="60" value="${esc(a.nome_real||"")}" placeholder="Nome verdadeiro" aria-label="Nome verdadeiro de ${esc(a.apelido)}"><button class="btn sm main">Salvar</button><button class="btn sm ghost" type="button" data-cancel>✕</button></form>`
+   :`<span class="rowact"><button class="btn sm" data-nome="${a.id}">✏️ Nome</button><button class="btn sm" data-pin="${a.id}">Novo PIN</button><button class="btn sm danger" data-del="${a.id}">Remover</button></span>`;
+  return `<tr><td><button class="lnk mini" data-ficha="${a.id}" title="Ver a ficha com todos os recordes">${av(S)}<span><b>${a.nome_real?esc(a.nome_real):esc(a.apelido)}</b>${a.nome_real?`<span class="sub">apelido: ${esc(a.apelido)}</span>`:'<span class="semnome">sem nome verdadeiro ainda</span>'}</span></button></td>
+   <td>${S.av.partidas?`${nf(S.av.pc)} pts ${medH(S.av)}<span class="sub">${pl(S.av.partidas,"partida","partidas")}</span>`:'<span class="sub">ainda não jogou</span>'}</td>
    <td><div class="mini"><span class="bar"><i style="width:${S.fases/ROBO_N*100}%;background:var(--run)"></i></span>${S.fases} fases · ${S.est} ★</div></td>
    <td><div class="mini"><span class="bar"><i style="width:${ACAD.length?S.aulas/ACAD.length*100:0}%;background:var(--turn)"></i></span>${S.aulas} aulas</div></td>
    <td><div class="mini"><span class="bar"><i style="width:${PUZ_N?S.pzF/PUZ_N*100:0}%;background:#ff4fd8"></i></span>${S.pzF} fases · ${S.pzE} ★</div></td>
@@ -615,7 +697,7 @@ function drawTable(){const [k,d]=sortK,n=SS.length;
    <td><span class="coinv">${COIN}${nf(S.saldo)}</span><span class="sub">ganhou ${nf(S.ganhos)} · gastou ${nf(S.gastos)}</span></td>
    <td>${pl(S.itens,"item","itens")}</td>
    <td><span class="dot${on?" on":""}"></span>${ago(a.ultimo_acesso)}</td><td>${acts}</td></tr>`}).join("")
-  :`<tr><td colspan="12" class="empty">Nenhum aluno ainda. Passe o código <b>${fmtCode(turma.codigo)}</b> para a turma.</td></tr>`}
+  :`<tr><td colspan="15" class="empty">Nenhum aluno ainda. Passe o código <b>${fmtCode(turma.codigo)}</b> para a turma.</td></tr>`}
 
 /* ---- por atividade: até onde cada aluno chegou e onde a turma está agora ---- */
 function drawAtiv(){const n=SS.length;if(!n){$("tabAtiv").innerHTML='<p class="empty">Os gráficos aparecem quando os alunos começarem a jogar.</p>';return}
@@ -654,7 +736,7 @@ function drawAten(){const v=SS.map(S=>S.ativ).sort((x,y)=>x-y),med=v.length?v[Ma
   if(S.ativ>0&&med>=4&&S.ativ<med/2){why.push(`<span class="chip w">${pl(S.ativ,"atividade","atividades")}: bem abaixo da turma (mediana: ${med})</span>`);g=Math.max(g,1)}
   return {S,why,g}}).filter(x=>x.g).sort((x,y)=>y.g-x.g||x.S.ativ-y.S.ativ);
  $("nAten").textContent=L.length||"";
- $("tabAten").innerHTML=L.length?`<p class="hint" style="margin-bottom:10px">Alunos que talvez precisem de um empurrãozinho. Isso não é nota: é só um aviso para você conversar com eles.</p><ul class="alist">${L.map(({S,why})=>`<li><span class="mini">${av(S)}<b>${esc(S.a.apelido)}</b></span>${why.join("")}</li>`).join("")}</ul>`
+ $("tabAten").innerHTML=L.length?`<p class="hint" style="margin-bottom:10px">Alunos que talvez precisem de um empurrãozinho. Isso não é nota: é só um aviso para você conversar com eles.</p><ul class="alist">${L.map(({S,why})=>`<li><span class="mini">${av(S)}<b>${nomeH(S.a)}</b></span>${why.join("")}</li>`).join("")}</ul>`
   :'<p class="empty">Ninguém precisa de atenção agora. 🎉</p>'}
 
 /* ---- tempo de jogo: minutos jogados em cada jogo nos últimos 7 dias (o Equilíbrio do Bip age sozinho) ---- */
@@ -668,10 +750,10 @@ function drawTempo(){const J=BIPV.JOGOS,n=SS.length;
  const bar=t=>{const s=J.reduce((a,g)=>a+t[g],0);return `<div class="segbar">${s?J.filter(g=>t[g]>0).map(g=>`<i style="width:${t[g]/s*100}%;background:${CORJ[g]}" title="${BIPV.NOME_JOGO[g]}: ${mins(t[g])} min"></i>`).join(""):""}</div>`};
  const menos=J.slice().sort((x,y)=>tot[x]-tot[y])[0];
  const call=`<div class="callout">📊 A turma jogou <b>${nf(mins(T))} min</b> nesta semana. O jogo menos jogado é o <b>${BIPV.NOME_JOGO[menos]}</b> (${nf(mins(tot[menos]))} min).</div>`;
- const L=SS.slice().sort((x,y)=>y.eq.T-x.eq.T||x.a.apelido.localeCompare(y.a.apelido,"pt-BR")),FO=turma&&turma.foco;
+ const L=SS.slice().sort((x,y)=>y.eq.T-x.eq.T||porNome(x,y)),FO=turma&&turma.foco;
  const enTd=S=>{if(!FO)return "";if(S.mestre)return '<td class="nw" title="Terminou todas as aulas e fases: jogos rápidos liberados">🏆 terminou tudo</td>';const e=energiaDe(S);return e?`<td class="nw" title="ganhou ⚡${e.g} fazendo e revisando aulas, gastou ⚡${e.x} em partidas${e.v?`, recebeu ⚡${e.v} de volta jogando o jogo da vez`:""}">⚡ <b>${e.tem}</b> <span class="sub">(+${e.g} −${e.x}${e.v?` +${e.v}★`:""})</span></td>`:'<td><span class="sub">ainda não entrou</span></td>'};
  const rows=L.map(S=>{const E=S.eq,lado=E.T?J.slice().sort((x,y)=>S.t7[x]-S.t7[y])[0]:null,desc=Object.keys(E.bloq);
-  return `<tr><td><span class="mini">${av(S)}<b>${esc(S.a.apelido)}</b></span></td><td class="nw"><b>${nf(mins(E.T))}</b> min</td><td>${bar(S.t7)}</td>
+  return `<tr><td><span class="mini">${av(S)}<b>${nomeH(S.a)}</b></span></td><td class="nw"><b>${nf(mins(E.T))}</b> min</td><td>${bar(S.t7)}</td>
    ${J.map(g=>`<td>${mins(S.t7[g])}</td>`).join("")}
    <td>${!E.T?'<span class="sub">ainda não jogou</span>':`<span class="chip">${BIPV.NOME_JOGO[lado]}</span>`}</td>${enTd(S)}<td><span class="chips">${desc.map(g=>`<span class="chip w" title="Descansando até o aluno jogar os outros">💤 ${BIPV.NOME_JOGO[g]}</span>`).join("")||'<span class="sub">—</span>'}</span></td></tr>`}).join("");
  $("tabTempo").innerHTML=head+leg+call+`<div class="tbl"><table class="tt"><thead><tr><th>Aluno</th><th>Total</th><th>Divisão</th>${J.map(g=>`<th title="${BIPV.NOME_JOGO[g]} (min)">${BIPV.NOME_JOGO[g].replace("Bip ","").replace(" Programador","").replace(" do Bip","")}</th>`).join("")}<th>Menos jogado</th>${FO?'<th title="Modo foco: energia que o aluno tem agora (ganhou com aulas − gastou em partidas)">⚡ Energia</th>':""}<th>Descansando</th></tr></thead>
@@ -688,12 +770,17 @@ function drawDZ(){const t=turma;$("dz").innerHTML=dzOpen?`<span class="confirm">
  if(dzOpen){$("dzNo").onclick=()=>{dzOpen=null;drawDZ()};$("dzOk").onclick=()=>{if($("dzIn").value.toUpperCase().replace(/[^0-9A-Z]/g,"")!=t.codigo)return $("errRows").textContent="O código digitado não confere.";
    busy($("dzOk"),async()=>{try{await rpc("professor_apagar_turma",{p_turma:t.id});turmas=turmas.filter(x=>x.id!=t.id);go("turmas")}catch(x){$("errRows").textContent=erroBip(x)}})}}
  else{$("dzDel").onclick=()=>{dzOpen=1;drawDZ();$("dzIn").focus()};$("dzPause").onclick=()=>busy($("dzPause"),async()=>{try{await rpc("professor_editar_turma",{p_turma:t.id,p_ativa:!t.ativa});t.ativa=!t.ativa;drawDZ()}catch(x){$("errRows").textContent=erroBip(x)}})}}
-$("rows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.pin){pinOpen=b.dataset.pin;delOpen=null;drawAlunos();const i=document.querySelector(`[data-pinf="${b.dataset.pin}"] input`);i&&i.focus()}
- else if(b.dataset.del){delOpen=b.dataset.del;pinOpen=null;drawAlunos()}
- else if(b.dataset.cancel!=null){pinOpen=delOpen=null;drawAlunos()}
+$("rows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.ficha)return;
+ if(b.dataset.nome){nomeOpen=b.dataset.nome;pinOpen=delOpen=null;drawAlunos();const i=document.querySelector(`[data-nomef="${b.dataset.nome}"] input`);i&&i.focus()}
+ else if(b.dataset.pin){pinOpen=b.dataset.pin;delOpen=nomeOpen=null;drawAlunos();const i=document.querySelector(`[data-pinf="${b.dataset.pin}"] input`);i&&i.focus()}
+ else if(b.dataset.del){delOpen=b.dataset.del;pinOpen=nomeOpen=null;drawAlunos()}
+ else if(b.dataset.cancel!=null){pinOpen=delOpen=nomeOpen=null;drawAlunos()}
  else if(b.dataset.delok){busy(b,async()=>{try{await rpc("professor_remover_aluno",{p_aluno:b.dataset.delok});alunos=alunos.filter(a=>a.id!=b.dataset.delok);delOpen=null;drawAlunos()}catch(x){$("errRows").textContent=erroBip(x)}})}});
-$("rows").addEventListener("submit",e=>{e.preventDefault();const f=e.target,id=f.dataset.pinf,pin=f.querySelector("input").value;
+$("rows").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+ if(f.dataset.nomef){const id=f.dataset.nomef,v=f.querySelector("input").value.trim().replace(/\s+/g," ");if(v&&v.length<2)return $("errRows").textContent="O nome precisa ter pelo menos 2 letras.";
+  return busy(f.querySelector("button"),async()=>{try{const r=await rpc("professor_aluno_nome",{p_aluno:id,p_nome:v});const a=alunos.find(x=>x.id==id);a.nome_real=r.nome_real||null;nomeOpen=null;drawAlunos();
+   $("errRows").innerHTML=`<span class="ok">${r.nome_real?`Nome salvo: <b>${esc(r.nome_real)}</b> (${esc(a.apelido)}).`:`Nome apagado de ${esc(a.apelido)}.`}</span>`}catch(x){$("errRows").textContent=x.code=="erro_404"?"Falta atualizar o banco (023) para guardar o nome verdadeiro.":erroBip(x)}})}
+ const id=f.dataset.pinf,pin=f.querySelector("input").value;
  if(!/^\d{4}$/.test(pin))return $("errRows").textContent="O PIN precisa ter 4 números.";
  busy(f.querySelector("button"),async()=>{try{await rpc("professor_novo_pin",{p_aluno:id,p_pin:pin});const a=alunos.find(x=>x.id==id);pinOpen=null;drawAlunos();
   $("errRows").innerHTML=`<span class="ok">Novo PIN de ${esc(a.apelido)}: <b>${pin}</b>. Avise o aluno.</span>`}catch(x){$("errRows").textContent=erroBip(x)}})});

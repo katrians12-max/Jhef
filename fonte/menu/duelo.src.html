@@ -364,7 +364,7 @@ function telao(){if(F1T)BIPV.f1Selo();$("telao").hidden=false;TRILHA.botao();TRI
  $("tVerCh2").onclick=()=>{$("tChv").hidden=false;desenhaChaves();setTimeout(()=>{if(fase=="duelo")$("tChv").hidden=true},5000)};
  $("tGo").onclick=()=>{if(conectados().length<2)return;sorteia();$("tLob").hidden=true;vaiChaves()};
  $("tDeNovo").onclick=()=>{fase="espera";rod=[];du=null;campeao=null;naChave=new Set();$("tPod").hidden=true;$("tLob").hidden=false;limpaRua();TRILHA.toca("lobby");desenhaLobby();manda()};
- const sair=async()=>{RT.envia("estado",{fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA})}catch(e){}location.href="professor.html"};
+ const sair=async()=>{RT.envia("estado",{fase:"fechada"});try{if(!LOCAL&&window.NUVEM&&SALA!="local")await NUVEM.rpc("professor_aovivo_encerrar",{p_sala:SALA},await OLIMP.tokenProf())}catch(e){}location.href="professor.html"};
  $("tSair").onclick=sair;$("tSair2").onclick=sair;
 
  /* ================= cena 3D: a rua principal de uma cidadezinha do velho oeste ao pôr do sol ================= */

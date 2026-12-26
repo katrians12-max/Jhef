@@ -1,4 +1,4 @@
-# Placar geral do professor: junta todos os jogos (notas pela posição em cada área, média das 7).
+# Placar geral do professor: junta todos os jogos (notas pela posição em cada área, média das 10).
 import asyncio,sys,json,subprocess
 from playwright.async_api import async_playwright
 B='http://localhost:8767';OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/'
@@ -30,11 +30,13 @@ async def main():
             for jogo,x in prog:db(f"insert into progresso(aluno_id,jogo,dados) values('{aid}','{jogo}','{json.dumps(x)}'::jsonb)")
         await P.click('#bReload');await P.wait_for_timeout(900)
         seg=await P.inner_text('#crit')
-        check('“⭐ Geral” é o primeiro critério e já vem selecionado',seg.strip().startswith('⭐ Geral') and await P.get_attribute('[data-crit="geral"]','aria-pressed')=='true',seg[:80])
+        check('“⭐ Geral” é o primeiro botão e já vem selecionado',seg.strip().startswith('⭐ Geral') and await P.get_attribute('#crit [data-grp="geral"]','aria-pressed')=='true',seg[:80])
+        nb=await P.evaluate("[...document.querySelectorAll('#crit [data-grp]')].map(b=>b.textContent)")
+        check('só 5 botões: Geral, Atividades, Jogos, Ao vivo, Bipcoins',nb==['⭐ Geral','📚 Atividades ▾','🎮 Jogos ▾','⚡ Ao vivo ▾','🪙 Bipcoins'],nb)
         g=await P.evaluate("Object.fromEntries(SS.map(S=>[S.a.apelido,[Math.round(S.geral),S.jogos]]))")
-        check('contas: Davi 56 (7 de 9), Ana 46, Lia 26, Theo 0',g=={'Davi':[56,7],'Ana':[46,5],'Lia':[26,3],'Theo':[0,0]},g)
+        check('contas: Davi 50 (7 de 10), Ana 42, Lia 23, Theo 0',g=={'Davi':[50,7],'Ana':[42,5],'Lia':[23,3],'Theo':[0,0]},g)
         t=await P.inner_text('#rankBox')
-        check('pódio: Davi 1º, Ana 2º, Lia 3º',all(x in t for x in ['Davi','Ana','Lia']) and '56 pontos · 7 de 9 áreas' in t,t[:300])
+        check('pódio: Davi 1º, Ana 2º, Lia 3º',all(x in t for x in ['Davi','Ana','Lia']) and '50 pontos · 7 de 10 áreas' in t,t[:300])
         pod=await P.evaluate("[...document.querySelectorAll('.pod')].map(e=>e.className+':'+(e.querySelector('b')||{}).textContent)")
         check('degraus certos (1º no meio)',pod==['pod p2:Ana','pod p1:Davi','pod p3:Lia'],pod)
         check('notas de cada área aparecem no pódio','🤖50' in t and '🚀50' in t,t[:400])
@@ -44,14 +46,16 @@ async def main():
         check('Lia: 100 no Runner (+ e −) e no Space, 33 no Snake',any('Lia' in r and '🚀' in r for r in lia) or any(r.startswith('3º Lia') for r in lia),lia)
         check('quem não jogou nada fica de fora do pódio','Ainda sem pontos aqui: Theo' in await P.inner_text('#tabRank'))
         await P.screenshot(path=OUT+'placar.png',full_page=True)
-        await P.click('[data-crit="snake"]');check('outros critérios continuam funcionando (Snake)','25 vagões' in await P.inner_text('#rankBox'))
-        await P.click('[data-crit="geral"]');await P.click('#bTelao');await P.wait_for_timeout(400)
+        await P.click('#crit [data-grp="jogos"]');await P.select_option('#crit [data-critsel]','snake');check('🎮 Jogos ▾ → Bip Snake: recorde de cada um','25 vagões' in await P.inner_text('#rankBox'))
+        await P.click('#crit [data-grp="ativ"]');check('📚 Atividades abre a escolha (fases + aulas + Bipuzzle)',await P.input_value('#crit [data-critsel]')=='ativ')
+        await P.click('#crit [data-grp="jogos"]');check('volta no último jogo escolhido',await P.input_value('#crit [data-critsel]')=='snake')
+        await P.click('#crit [data-grp="geral"]');await P.click('#bTelao');await P.wait_for_timeout(400)
         tt=await P.inner_text('#telao');check('telão mostra “Placar geral”','Placar geral' in tt and 'todos os jogos e aulas' in tt and 'Davi' in tt,tt[:200])
         await P.screenshot(path=OUT+'placar-telao.png');await P.click('#telX')
         async with P.expect_download() as d:await P.click('#bCsv')
         csv=open(await (await d.value).path(),encoding='utf-8-sig').read().splitlines()
         h=csv[0].split(';');dv=[l for l in csv if ';Davi;' in l][0].split(';')
-        check('planilha tem pontuação geral e as notas',h[2]=='Pontuação geral (0-100)' and dv[2]=='56' and dv[3]=='1' and 'Nota Space' in h and 'Nota Zombies' in h and 'Nota Bipuzzle' in h,(h[:12],dv[:12]))
+        check('planilha tem nome verdadeiro, pontuação geral e as notas',h[1]=='Nome verdadeiro' and h[3]=='Pontuação geral (0-100)' and dv[3]=='50' and dv[4]=='1' and 'Nota Ao vivo' in h and 'Nota Space' in h and 'Nota Zombies' in h and 'Nota Bipuzzle' in h,(h[:12],dv[:12]))
         await P.set_viewport_size({'width':390,'height':844});await P.wait_for_timeout(300)
         r=await P.evaluate("[document.documentElement.scrollWidth,innerWidth]");check('celular: a página não vaza para o lado',r[0]<=r[1],r)
         await P.screenshot(path=OUT+'placar-cel.png',full_page=True)
