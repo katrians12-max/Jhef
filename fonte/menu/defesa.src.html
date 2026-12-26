@@ -809,7 +809,7 @@ function fim(){state="end";$("hud").hidden=true;fecharMenu();$("sPause").hidden=
 
 /* ---------- som ---------- */
 let AC=null;
-function tone(f,d,type="sine",v=.1,when=0,slide=0){if(!TRILHA.ligado)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tone(f,d,type="sine",v=.1,when=0,slide=0){if(!TRILHA.efeitosOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 
 /* trilha de orquestra: toca durante a partida, para na pausa e no fim (o botão 🔊 Som no canto liga e desliga música e efeitos) */
 TRILHA.botao();{let ant=false;setInterval(()=>{const j=!!(state=="wave"||state=="plan");if(j!==ant){TRILHA.toca(j?"defesa":null);if(ant&&(state=="over"||state=="end"))TRILHA.vinheta("derrota");ant=j}},250)}

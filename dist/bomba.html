@@ -788,7 +788,10 @@ const OLIMP=(()=>{const H=new URLSearchParams(location.hash.slice(1)),ativo=H.ha
    acompanham o que acontece na tela. O navegador só deixa tocar som depois de um clique: a música começa
    no primeiro clique na página (por exemplo em "Começar"). Botão 🔊 no canto liga e desliga (fica guardado). */
 const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=null,mestre=null,musG=null,sfxG=null,ruido=null,ligado=true,musAtual=null,passo=0,prox=0,relogio=0,ult={},ultCont="",botaoEl=null,calado=false,preparado=false;
- try{ligado=localStorage.getItem("bip-som")!=="0"}catch(e){}
+ /* três escolhas guardadas: som geral, música de fundo e efeitos (tiros, explosões, acertos) */
+ let musOn=true,efOn=true;
+ try{ligado=localStorage.getItem("bip-som")!=="0";const m=localStorage.getItem("bip-musica"),e=localStorage.getItem("bip-efeitos");
+  if(m!==null)musOn=m!=="0";else musOn=ligado;if(e!==null)efOn=e!=="0";else efOn=ligado;ligado=musOn||efOn}catch(e){}
  const VOL=1.6,MV=.6;/* volume geral (a TV costuma ficar longe) e da música */
  const mtof=m=>440*Math.pow(2,(m-69)/12);
  function monta(offline){const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=6;comp.attack.value=.004;comp.release.value=.2;mestre=ctx.createGain();mestre.gain.value=((ligado&&!calado)||offline)?VOL:0;mestre.connect(comp);
@@ -796,8 +799,8 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
    const lim=ctx.createWaveShaper(),cu=new Float32Array(2049);for(let i=0;i<cu.length;i++){const x=i/1024-1,a=Math.abs(x);cu[i]=Math.sign(x)*(a<.7?a:.7+.3*Math.tanh((a-.7)/.3))}lim.curve=cu;lim.oversample="2x";comp.connect(lim);
    ana=ctx.createAnalyser();ana.fftSize=2048;lim.connect(ana);ana.connect(ctx.destination);saida=lim;
    /* equalização da música: tira o subgrave que caixinha de som não toca e abre o brilho */
-   musG=ctx.createGain();musG.gain.value=MV;const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=55;const ls=ctx.createBiquadFilter();ls.type="lowshelf";ls.frequency.value=180;ls.gain.value=-5;const hs=ctx.createBiquadFilter();hs.type="peaking";hs.frequency.value=3000;hs.Q.value=.7;hs.gain.value=4;
-   musG.connect(hp);hp.connect(ls);ls.connect(hs);hs.connect(mestre);sfxG=ctx.createGain();sfxG.gain.value=1;sfxG.connect(mestre);
+   musG=ctx.createGain();musG.gain.value=musOn||offline?MV:0;const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=55;const ls=ctx.createBiquadFilter();ls.type="lowshelf";ls.frequency.value=180;ls.gain.value=-5;const hs=ctx.createBiquadFilter();hs.type="peaking";hs.frequency.value=3000;hs.Q.value=.7;hs.gain.value=4;
+   musG.connect(hp);hp.connect(ls);ls.connect(hs);hs.connect(mestre);sfxG=ctx.createGain();sfxG.gain.value=efOn||offline?1:0;sfxG.connect(mestre);
    fazRuido(ctx)}
  function fazRuido(c){if(ruido)return;ruido=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  /* sala de concerto: eco gerado na hora (ruído que some devagar, 2,4 s) */
@@ -917,7 +920,7 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
    p:{A:{tim:"x.......x.......",cx:"....x.......x..x"},B:{tim:"x...x...x...x...",tai:"x.......x.......",cx:"x.xxx.x.x.xxx.xx"}}}};
  const evMel=str=>{const tk=str.split(/\s+/),ev=[];tk.forEach((x,i)=>{if(x=="-"){if(ev.length&&ev[ev.length-1].fim==i)ev[ev.length-1].fim=i+1}else if(x!=".")ev.push({m:+x,ini:i,fim:i+1})});return ev};
  for(const k in S)S[k].ev=S[k].mel.map(evMel);
- function agenda(){if(!ctx||ctx.state!="running"||!musAtual)return;if(modoPre){if(!fio)novoFio();tocaGravado();return}const M=S[musAtual],dp=60/M.bpm/4;if(prox<ctx.currentTime)prox=ctx.currentTime+.05;
+ function agenda(){if(!ctx||ctx.state!="running"||!musAtual||!musOn)return;if(modoPre){if(!fio)novoFio();tocaGravado();return}const M=S[musAtual],dp=60/M.bpm/4;if(prox<ctx.currentTime)prox=ctx.currentTime+.05;
   while(prox<ctx.currentTime+1){toca1(M,passo,prox,dp);prox+=dp;passo++}}
  /* um passo de semicolcheia */
  function toca1(M,p,t,dp){const st=p%16,barAbs=Math.floor(p/16),bar=barAbs%8,bloco=Math.floor(barAbs/8);passoMus(M,st,bar,M.forma[bloco%M.forma.length],M.forma[(bloco+1)%M.forma.length],t,dp)}
@@ -975,7 +978,7 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
    const s=ctx.createBufferSource(),f=fio;s.buffer=b;s.connect(f);s.start(tPed);f.fontes.push(s);s.onended=()=>{const i=f.fontes.indexOf(s);if(i>=0)f.fontes.splice(i,1)};tPed+=dur;iPed++}}
  function toca(nome){if(nome=="lobby"&&/(^|&)olimp(&|$)/.test(location.hash.slice(1)))nome="olimpiada";
   if(!S[nome]){if(musAtual&&ctx){if(modoPre)novoFio();else novoBus()}musAtual=null;return}if(musAtual==nome)return;musAtual=nome;passo=0;
-  if(modoPre){filaR=filaR.filter(x=>x[0]==nome);ordem(S[nome]).slice(0,4).forEach(k=>pede(nome,k));if(ctx)novoFio()}/* começa a gravar já, mesmo antes do primeiro clique */
+  if(modoPre){filaR=filaR.filter(x=>x[0]==nome);if(musOn)ordem(S[nome]).slice(0,4).forEach(k=>pede(nome,k));if(ctx)novoFio()}/* começa a gravar já, mesmo antes do primeiro clique */
   else if(ctx){novoBus();prox=ctx.currentTime+.08}}
  /* amostra do modo gravado: junta os trechos exatamente como tocam no jogo (para conferir o som) */
  async function amostraGravada(nome,seg,ini=0){const M=S[nome],dur=60/M.bpm/4*32,seq=ordem(M);seq.forEach(k=>pede(nome,k));while(seq.some(k=>!(cache[nome]||{})[k]))await new Promise(r=>setTimeout(r,100));
@@ -987,7 +990,7 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
   const buf=await ctx.startRendering();({ctx,mestre,musG,sfxG,ruido,bus,revIn,saida,ana,ladoE,ladoD,vibL,vibF}=sv);return buf}
  /* ---- efeitos (com limite: muitos alunos acertando ao mesmo tempo não viram barulho) ---- */
  function pode(nome,ms){const a=performance.now();if(a-(ult[nome]||0)<ms)return false;ult[nome]=a;return true}
- function efeito(nome,x=0){if(!ctx||ctx.state!="running"||!ligado||calado)return;const t=ctx.currentTime+.01,D={dest:sfxG};
+ function efeito(nome,x=0){if(!ctx||ctx.state!="running"||!ligado||calado||!efOn)return;const t=ctx.currentTime+.01,D={dest:sfxG};
   switch(nome){
    case "bip":nota(t,81,.12,{...D,tipo:"sine",vol:.35,qd:.05,su:.6});break;
    case "ja":nota(t,88,.45,{...D,tipo:"sine",vol:.4,qd:.1,su:.6});nota(t,76,.45,{...D,tipo:"square",vol:.08,filtro:2000});break;
@@ -1030,7 +1033,7 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
    case "erro":if(!pode(nome,150))return;nota(t,43,.12,{...D,tipo:"square",vol:.05,filtro:600,qd:.05,su:.4});break}}
  /* vinhetas: a música baixa um pouco enquanto toca */
  const VIN={vitoria:[[72,0,.15],[76,.15,.15],[79,.3,.15],[84,.45,.9],[79,.45,.9],[76,.45,.9]],derrota:[[67,0,.3],[66,.3,.3],[65,.6,.3],[64,.9,1]],largada:[[72,0,.12],[76,.12,.12],[79,.24,.12],[84,.36,.5]]};
- function vinheta(nome){if(!ctx||ctx.state!="running"||!VIN[nome])return;const t=ctx.currentTime+.02;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(.08,t+.1);musG.gain.setValueAtTime(.08,t+2.2);musG.gain.linearRampToValueAtTime(MV,t+3);
+ function vinheta(nome){if(!ctx||ctx.state!="running"||!VIN[nome]||!efOn)return;const t=ctx.currentTime+.02,alvo=musOn?MV:0,baixo=Math.min(.08,alvo);musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(baixo,t+.1);musG.gain.setValueAtTime(baixo,t+2.2);musG.gain.linearRampToValueAtTime(alvo,t+3);
   /* em metais: trompas e trombones, com tímpano e prato */
   for(const [m,dt,d] of VIN[nome]){voz(t+dt,m,d+.15,{n:2,det:6,at:.04,rel:.45,f:600,f2:2600,fAt:.12,q:1,vol:.08,dest:sfxG,vib:4.5,vibP:5});voz(t+dt,m-12,d+.15,{n:2,det:8,at:.05,rel:.5,f:400,f2:1600,fAt:.2,vol:.07,dest:sfxG})}
   const fim=VIN[nome].reduce((a,[,dt])=>Math.max(a,dt),0);bumbo(t+fim,.6,sfxG);
@@ -1038,16 +1041,38 @@ const TRILHA=(()=>{let revIn=null,saida=null,gravar=null,bus=null,ana=null,ctx=n
   if(nome=="derrota")voz(t+fim,40,1.6,{n:3,det:12,at:.05,rel:1,f:200,f2:900,fAt:.4,f3:250,vol:.08,dest:sfxG})}
  /* contagem regressiva: bip em cada número e um som diferente no "JÁ!"/"LUTA!" */
  function contagem(txt){txt=String(txt);if(txt!=ultCont){ultCont=txt;if(/^\d+$/.test(txt))efeito("bip");else if(txt)efeito(/LUTA/.test(txt)?"gongo":"ja")}return txt}
- function aplica(){if(mestre)mestre.gain.setTargetAtTime(ligado&&!calado?VOL:0,ctx.currentTime,.05)}
+ function aplica(){if(!mestre)return;const t=ctx.currentTime;mestre.gain.setTargetAtTime(ligado&&!calado?VOL:0,t,.05);musG.gain.cancelScheduledValues(t);musG.gain.setTargetAtTime(musOn?MV:0,t,.05);sfxG.gain.setTargetAtTime(efOn?1:0,t,.05)}
  /* jogo que tem o próprio botão de som: cala ou solta a trilha sem mexer na escolha guardada */
  function silencia(v){calado=!!v;aplica();if(!v&&ligado)inicia()}
  /* libera o som no primeiro clique ou tecla (o navegador exige), sem criar o botão */
  function prepara(){if(preparado)return;preparado=true;addEventListener("pointerdown",()=>{if(ligado&&!calado)inicia()},true);addEventListener("keydown",()=>{if(ligado&&!calado)inicia()},true)}
- function liga(v){ligado=v;try{localStorage.setItem("bip-som",v?"1":"0")}catch(e){}aplica();if(botaoEl)botaoEl.textContent=v?"🔊 Som":"🔇 Som";if(v)inicia()}
- function botao(lugar){/* lugar: CSS para mudar a posição quando o canto de baixo já tem controles do jogo */if(botaoEl)return botaoEl;prepara();if(ligado)inicia();const b=document.createElement("button");b.className="somBt";b.type="button";b.textContent=ligado?"🔊 Som":"🔇 Som";b.setAttribute("aria-label","Ligar ou desligar a música e os efeitos");
-  b.style.cssText="position:fixed;left:16px;bottom:16px;z-index:9;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,40,.85);color:#fff;font:700 1rem system-ui,sans-serif;cursor:pointer";
-  if(lugar)b.style.cssText+=";bottom:auto;min-height:34px;padding:4px 12px;font-size:.85rem;"+lugar;b.onclick=()=>liga(!ligado);document.body.appendChild(b);botaoEl=b;return b}
- return {inicia,toca,efeito,vinheta,contagem,botao,liga,silencia,prepara,get ligado(){return ligado&&!calado},get ctx(){return ctx},get musica(){return musAtual},get gravado(){return modoPre},prontos:n=>Object.keys(cache[n]||{}).length,renderiza,amostraGravada,gravacao(){/* só para gerar a amostra de áudio */if(!gravar&&saida){gravar=ctx.createMediaStreamDestination();saida.connect(gravar)}return gravar},nivel(){if(!ana)return 0;const d=new Float32Array(ana.fftSize);ana.getFloatTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x));return m},S}})();
+ function guarda(){ligado=musOn||efOn;try{localStorage.setItem("bip-som",ligado?"1":"0");localStorage.setItem("bip-musica",musOn?"1":"0");localStorage.setItem("bip-efeitos",efOn?"1":"0")}catch(e){}aplica();rotulo();if(ligado)inicia()}
+ /* liga ou desliga tudo de uma vez */
+ function liga(v){musOn=efOn=!!v;guarda()}
+ /* só a música de fundo, ou só os efeitos */
+ function musica(v){musOn=!!v;guarda()}
+ function efeitos(v){efOn=!!v;guarda()}
+ function rotulo(){if(!botaoEl)return;botaoEl.textContent=!ligado?"🔇 Som":musOn&&efOn?"🔊 Som":musOn?"🎵 Só música":"💥 Só efeitos";
+  if(painelEl)painelEl.querySelectorAll("[data-som]").forEach(b=>{const on=b.dataset.som=="m"?musOn:efOn;b.setAttribute("aria-checked",on);b.querySelector("i").textContent=on?"Ligado":"Desligado";b.classList.toggle("on",on)})}
+ /* botão de som: abre um menu com duas chaves (música de fundo e efeitos); "lugar" muda a posição quando o canto de baixo já tem controles do jogo */
+ let painelEl=null;
+ function botao(lugar){if(botaoEl)return botaoEl;prepara();if(ligado)inicia();const b=document.createElement("button");b.className="somBt";b.type="button";b.setAttribute("aria-label","Som: escolher música de fundo e efeitos");b.setAttribute("aria-haspopup","true");b.setAttribute("aria-expanded","false");
+  b.style.cssText="position:fixed;left:16px;bottom:16px;z-index:9;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,40,.85);color:#fff;font:700 1rem system-ui,sans-serif;cursor:pointer;white-space:nowrap";
+  if(lugar)b.style.cssText+=";bottom:auto;min-height:34px;padding:4px 12px;font-size:.85rem;"+lugar;
+  const p=document.createElement("div");p.className="somPainel";p.hidden=true;p.setAttribute("role","group");p.setAttribute("aria-label","Som");
+  p.style.cssText="position:fixed;z-index:10;width:250px;padding:10px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,40,.96);color:#fff;font:600 .95rem system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.45);display:grid;gap:6px";
+  const linha=(k,ic,tx,sub)=>`<button type="button" role="switch" data-som="${k}" style="display:grid;grid-template-columns:1.6em 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer"><span style="font-size:1.2rem">${ic}</span><span>${tx}<small style="display:block;color:#b9c3e6;font-weight:500;font-size:.78rem">${sub}</small></span><i style="font-style:normal;font-size:.78rem;font-weight:800;padding:3px 8px;border-radius:99px"></i></button>`;
+  p.innerHTML=`<b style="font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#b9c3e6;padding:2px 4px">Som</b>`+linha("m","🎵","Música de fundo","a trilha de orquestra")+linha("e","💥","Efeitos","tiros, explosões, acertos");
+  const pinta=()=>p.querySelectorAll("[data-som]").forEach(x=>{const on=x.classList.contains("on"),i=x.querySelector("i");i.style.background=on?"#2fd47a":"rgba(255,255,255,.14)";i.style.color=on?"#062a14":"#dfe6ff";x.style.borderColor=on?"rgba(47,212,122,.6)":"rgba(255,255,255,.18)"});
+  p.addEventListener("click",e=>{const x=e.target.closest("[data-som]");if(!x)return;e.stopPropagation();if(x.dataset.som=="m")musica(!musOn);else efeitos(!efOn);pinta()});
+  const fecha=()=>{if(p.hidden)return;p.hidden=true;b.setAttribute("aria-expanded","false");if(document.activeElement&&p.contains(document.activeElement)||document.activeElement==b)document.activeElement.blur()};
+  const abre=()=>{const r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight;p.hidden=false;const h=p.offsetHeight,w=p.offsetWidth;
+   p.style.left=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2))+"px";p.style.top=(r.top>H/2?Math.max(8,r.top-h-8):Math.min(H-h-8,r.bottom+8))+"px";b.setAttribute("aria-expanded","true")};
+  b.onclick=e=>{e.stopPropagation();if(p.hidden)abre();else fecha()};
+  addEventListener("pointerdown",e=>{if(!p.hidden&&!p.contains(e.target)&&e.target!=b)fecha()},true);
+  addEventListener("keydown",e=>{if(e.key=="Escape")fecha()},true);
+  document.body.appendChild(b);document.body.appendChild(p);botaoEl=b;painelEl=p;rotulo();pinta();return b}
+ return {inicia,toca,efeito,vinheta,contagem,botao,liga,musica,efeitos,silencia,prepara,get ligado(){return ligado&&!calado},get musicaOn(){return ligado&&!calado&&musOn},get efeitosOn(){return ligado&&!calado&&efOn},get ctx(){return ctx},get musica(){return musAtual},get gravado(){return modoPre},prontos:n=>Object.keys(cache[n]||{}).length,renderiza,amostraGravada,gravacao(){/* só para gerar a amostra de áudio */if(!gravar&&saida){gravar=ctx.createMediaStreamDestination();saida.connect(gravar)}return gravar},nivel(){if(!ana)return 0;const d=new Float32Array(ana.fftSize);ana.getFloatTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x));return m},S}})();
 window.TRILHA=TRILHA;
 
 const RT={hs:{},ch:null,bc:null,

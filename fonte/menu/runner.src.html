@@ -262,7 +262,7 @@ function perguntaTab(lv){
 
 /* ---------- som (curtinho, sintetizado) ---------- */
 let AC=null,mute=!!ls.get("bipsite-runner-mute");
-function tone(f,d,type="sine",v=.12,when=0,slide=0){if(mute||!TRILHA.ligado)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tone(f,d,type="sine",v=.12,when=0,slide=0){if(mute||!TRILHA.efeitosOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 
 /* trilha de orquestra: toca durante a partida, para na pausa e no fim (o botão 🔊 Som no canto liga e desliga música e efeitos) */
 TRILHA.botao("top:calc(env(safe-area-inset-top,0px) + 64px);left:12px");{let ant=false;setInterval(()=>{const j=!!(state=="run"||state=="count");if(j!==ant){TRILHA.toca(j?"runner":null);if(ant&&(state=="over"||state=="end"))TRILHA.vinheta("derrota");ant=j}},250)}
