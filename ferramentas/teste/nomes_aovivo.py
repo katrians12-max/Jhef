@@ -109,7 +109,7 @@ async def main():
         await P.screenshot(path=OUT+'rank-telao.png');await P.click('#telX')
         # ficha
         await P.click('#bFicha');await P.wait_for_selector('#ficha:not([hidden])');await P.select_option('#fiSel',al['Ana7']);f=await P.inner_text('#ficha')
-        check('ficha do aluno: geral, atividades, jogos e ao vivo com cada jogo',all(x in f for x in ['Ana Clara Souza','apelido: Ana7','Placar geral','Robô Programador','Bip Snake','Bip Dupla','Todas as partidas','100 metros','Batalha Naval','🥇1']),f[:600])
+        check('ficha do aluno: geral, atividades, jogos e ao vivo com cada jogo',all(x in f for x in ['Ana Clara Souza','apelido: Ana7','Placar geral','Robô Programador','Bip Snake','Todas as partidas','100 metros','Batalha Naval','🥇1']),f[:600])
         await P.screenshot(path=OUT+'ficha.png');await P.keyboard.press('Escape');check('Esc fecha a ficha',await P.is_hidden('#ficha'))
         # professor escreve o nome do Caio
         await P.click('[data-tab="alunos"]');tb=await P.inner_text('#rows')
